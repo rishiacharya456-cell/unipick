@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UNI PICK - Diamond Gallery</title>
+  
+  {% load static %}
+  
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style (2).css' %}" />
+
+<style>
+
+/* ---------------------------
+   MOBILE SVG SCROLLER
+----------------------------*/
+
+/* Hidden on Desktop */
+.mobile-svg-slider {
+    display: none;
+}
+
+/* Mobile Only */
+@media (max-width: 768px) {
+    /* Hide desktop carousel */
+    .carousel-wrapper,
+    .dots {
+        display: none !important;
+    }
+
+    .mobile-svg-slider {
+        display: block;
+        width: 100%;
+        overflow-x: hidden;
+        white-space: nowrap;
+        padding: 10px 0;
+    }
+
+    .mobile-scroll-container {
+        display: flex;
+        gap: 10px;
+        width: max-content;
+        animation: autoScroll 18s linear infinite;
+    }
+
+    .mobile-svg-img {
+        width: 85vw;
+        height: auto;
+        border-radius: 12px;
+        flex-shrink: 0;
+    }
+
+    @keyframes autoScroll {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+}
+
+</style>
+
+</head>
+<body>
+
+  <!-- =============================
+        DIAMOND GALLERY
+  ============================== -->
+
+  <div class="diamond-gallery">
+
+    <!-- 1. Anklets -->
+    <div class="diamond-wrapper">
+      <a href="{% url 'shop:anklets' %}" class="diamond-wrapper">
+        <div class="diamond">
+          <div class="face front"><img src="{% static 'images/Anklets1.jpg' %}" alt=""></div>
+          <div class="face back"><img src="{% static 'images/Anklets2.jpg' %}" alt=""></div>
+          <div class="face top"><img src="{% static 'images/Anklets3.jpg' %}" alt=""></div>
+          <div class="face bottom"><img src="{% static 'images/Anklets4.jpg' %}" alt=""></div>
+          <div class="face left"><img src="{% static 'images/Anklets5.jpeg' %}" alt=""></div>
+          <div class="face right"><img src="{% static 'images/Anklets6.jpg' %}" alt=""></div>
+        </div>
+        <div class="product-name">Anklets</div>
+      </a>
+    </div>
+
+    <!-- Bracelet -->
+    <div class="diamond-wrapper">
+      <a href="{% url 'shop:bracelet' %}" class="diamond-wrapper">
+        <div class="diamond">
+          <div class="face front"><img src="{% static 'images/bracelet1.jpg' %}" alt=""></div>
+          <div class="face back"><img src="{% static 'images/Bracelet2.jpg' %}" alt=""></div>
+          <div class="face top"><img src="{% static 'images/Bracelet3.jpeg' %}" alt=""></div>
+          <div class="face bottom"><img src="{% static 'images/Bracelet4.jpg' %}" alt=""></div>
+          <div class="face left"><img src="{% static 'images/bracelet5.jpg' %}" alt=""></div>
+          <div class="face right"><img src="{% static 'images/bracelet6.jpg' %}" alt=""></div>
+        </div>
+        <div class="product-name">Bracelet</div>
+      </a>
+    </div>
+
+    <!-- Earring -->
+    <div class="diamond-wrapper">
+      <a href="{% url 'shop:earring' %}" class="diamond-wrapper">
+        <div class="diamond">
+          <div class="face front"><img src="{% static 'images/Earring1.jpg' %}" alt=""></div>
+          <div class="face back"><img src="{% static 'images/Earring2.jpg' %}" alt=""></div>
+          <div class="face top"><img src="{% static 'images/Earring3.jpeg' %}" alt=""></div>
+          <div class="face bottom"><img src="{% static 'images/Earring4.jpg' %}" alt=""></div>
+          <div class="face left"><img src="{% static 'images/Earring5.jpeg' %}" alt=""></div>
+          <div class="face right"><img src="{% static 'images/Earring6.jpg' %}" alt=""></div>
+        </div>
+        <div class="product-name">Earring</div>
+      </a>
+    </div>
+
+    <!-- Male Jewellery -->
+    <div class="diamond-wrapper">
+      <a href="{% url 'shop:male_jewellery' %}" class="diamond-wrapper">
+        <div class="diamond">
+          <div class="face front"><img src="{% static 'images/m1.jpg' %}" alt=""></div>
+          <div class="face back"><img src="{% static 'images/m2.jpg' %}" alt=""></div>
+          <div class="face top"><img src="{% static 'images/m3.jpg' %}" alt=""></div>
+          <div class="face bottom"><img src="{% static 'images/m4.jpeg' %}" alt=""></div>
+          <div class="face left"><img src="{% static 'images/m5.jpg' %}" alt=""></div>
+          <div class="face right"><img src="{% static 'images/m6.jpg' %}" alt=""></div>
+        </div>
+        <div class="product-name">Male Jewellery</div>
+      </a>
+    </div>
+
+    <!-- Female Jewellery -->
+    <div class="diamond-wrapper">
+      <a href="{% url 'shop:female_jewellery' %}" class="diamond-wrapper">
+        <div class="diamond">
+          <div class="face front"><img src="{% static 'images/w1.jpeg' %}" alt=""></div>
+          <div class="face back"><img src="{% static 'images/w2.jpg' %}" alt=""></div>
+          <div class="face top"><img src="{% static 'images/w3.jpg' %}" alt=""></div>
+          <div class="face bottom"><img src="{% static 'images/w4.jpeg' %}" alt=""></div>
+          <div class="face left"><img src="{% static 'images/w5.jpg' %}" alt=""></div>
+          <div class="face right"><img src="{% static 'images/w6.jpg' %}" alt=""></div>
+        </div>
+        <div class="product-name">Female Jewellery</div>
+      </a>
+    </div>
+
+    <!-- Rings -->
+    <div class="diamond-wrapper">
+      <a href="{% url 'shop:Rings' %}" class="diamond-wrapper">
+        <div class="diamond">
+          <div class="face front"><img src="{% static 'images/Rings1.jpeg' %}" alt=""></div>
+          <div class="face back"><img src="{% static 'images/Rings2.jpeg' %}" alt=""></div>
+          <div class="face top"><img src="{% static 'images/Rings3.jpg' %}" alt=""></div>
+          <div class="face bottom"><img src="{% static 'images/Rings4.jpeg' %}" alt=""></div>
+          <div class="face left"><img src="{% static 'images/Rings5.jpeg' %}" alt=""></div>
+          <div class="face right"><img src="{% static 'images/Rings.jpeg' %}" alt=""></div>
+        </div>
+        <div class="product-name">Rings</div>
+      </a>
+    </div>
+
+    <!-- Nosepin -->
+    <div class="diamond-wrapper">
+      <a href="{% url 'shop:Nosepin' %}" class="diamond-wrapper">
+        <div class="diamond">
+          <div class="face front"><img src="{% static 'images/N1.jpeg' %}" alt=""></div>
+          <div class="face back"><img src="{% static 'images/N2.jpg' %}" alt=""></div>
+          <div class="face top"><img src="{% static 'images/N3.jpg' %}" alt=""></div>
+          <div class="face bottom"><img src="{% static 'images/N4.jpeg' %}" alt=""></div>
+          <div class="face left"><img src="{% static 'images/N5.jpg' %}" alt=""></div>
+          <div class="face right"><img src="{% static 'images/N6.jpeg' %}" alt=""></div>
+        </div>
+        <div class="product-name">Nosepin</div>
+      </a>
+    </div>
+
+    <!-- Personalized -->
+    <div class="diamond-wrapper">
+      <a href="{% url 'shop:personalized' %}" class="diamond-wrapper">
+        <div class="diamond">
+          <div class="face front"><img src="{% static 'images/personalized1.jpg' %}" alt=""></div>
+          <div class="face back"><img src="{% static 'images/personalized2.jpg' %}" alt=""></div>
+          <div class="face top"><img src="{% static 'images/personalized3.jpg' %}" alt=""></div>
+          <div class="face bottom"><img src="{% static 'images/personalized4.jpg' %}" alt=""></div>
+          <div class="face left"><img src="{% static 'images/personalized5.jpg' %}" alt=""></div>
+          <div class="face right"><img src="{% static 'images/personalized6.jpg' %}" alt=""></div>
+        </div>
+        <div class="product-name">Personalized</div>
+      </a>
+    </div>
+
+  </div>
+
+
+  <!-- ======================================
+      MOBILE SVG SCROLL BANNER
+  ======================================= -->
+
+  <div class="mobile-svg-slider">
+    <div class="mobile-scroll-container">
+        <img src="{% static 'images/jewellery.svg' %}" class="mobile-svg-img">
+        <img src="{% static 'images/jewellery2.svg' %}" class="mobile-svg-img">
+        <img src="{% static 'images/jewellery3.svg' %}" class="mobile-svg-img">
+        <img src="{% static 'images/jewellery4.svg' %}" class="mobile-svg-img">
+        <img src="{% static 'images/jewellery5.svg' %}" class="mobile-svg-img">
+        <img src="{% static 'images/jewellery6.svg' %}" class="mobile-svg-img">
+        <img src="{% static 'images/jewellery7.svg' %}" class="mobile-svg-img">
+    </div>
+  </div>
+
+
+  <!-- ======================================
+      DESKTOP CAROUSEL (HIDDEN ON MOBILE)
+  ======================================= -->
+
+  <div class="carousel-wrapper">
+    <button class="carousel-btn left" onclick="scrollCarousel(-1)">❮</button>
+
+    <div class="carousel-container" id="carousel">
+      <img src="{% static 'images/scrooableimage.png' %}" class="carousel-image" />
+      <img src="{% static 'images/scrooableimage2.png' %}" class="carousel-image" />
+      <img src="{% static 'images/scrooableimage3.png' %}" class="carousel-image" />
+      <img src="{% static 'images/perssonalizedbanner.png' %}" class="carousel-image" />
+    </div>
+
+    <button class="carousel-btn right" onclick="scrollCarousel(1)">❯</button>
+  </div>
+
+  <div class="dots" id="dots">
+    <span class="dot active" onclick="goToSlide(0)"></span>
+    <span class="dot" onclick="goToSlide(1)"></span>
+    <span class="dot" onclick="goToSlide(2)"></span>
+  </div>
+
+  <script src="{% static 'js/script2.js' %}"></script>
+</body>
+</html>

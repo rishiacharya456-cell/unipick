@@ -1,0 +1,429 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>{{ name }} | UniPick</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <!-- optional baseline CSS the project uses -->
+  <link rel="preload" href="{% static 'css/skincare.css' %}" as="style" onload="this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="{% static 'css/skincare.css' %}"></noscript>
+
+  <style>
+    /* ====== GIVA-STYLE CLEANED ====== */
+    :root{
+      --bg: #fff6fb;
+      --card: #ffffff;
+      --muted: #666;
+      --accent: #ff2f80;
+      --gold: #e6a81a;
+      --shadow: 0 18px 45px rgba(0,0,0,0.07);
+      --radius: 14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Poppins,system-ui,Arial;background:linear-gradient(145deg,#fff3fa 0%, #fff 50%);color:#222}
+    .wrap{max-width:1200px;margin:30px auto;padding:18px}
+    .grid{display:grid;grid-template-columns:1fr 1.05fr 0.9fr;gap:22px;align-items:start}
+
+    .card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);overflow:visible}
+
+    /* left column - images */
+    .main-wrap{border-radius:12px;overflow:hidden;min-height:320px;display:flex;align-items:center;justify-content:center;position:relative;background:#fff}
+    #mainImage{width:100%;max-height:560px;object-fit:contain;display:block;transition:filter .28s ease,transform .25s ease}
+    .img-loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.01);visibility:hidden}
+    .thumbs{display:flex;gap:10px;margin-top:12px;overflow:auto;padding-bottom:6px}
+    .thumb{width:72px;height:72px;border-radius:10px;flex:0 0 auto;overflow:hidden;border:2px solid transparent;cursor:pointer}
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .thumb.active{border-color:var(--gold);transform:translateY(-4px);box-shadow:0 12px 26px rgba(230,168,26,0.15)}
+
+    /* middle column - details */
+    .product-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .title{font-size:22px;font-weight:700;margin:0 0 6px}
+    .short{color:var(--muted);font-size:14px}
+    .price-block{text-align:right}
+    .price{font-size:26px;font-weight:800;background:linear-gradient(90deg,var(--accent),#e91e63);-webkit-background-clip:text;color:transparent}
+    .old{color:#9b9b9b;font-size:14px;text-decoration:line-through;margin-top:6px}
+
+    .info-grid{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+    .pill{background:#fff;padding:8px 12px;border-radius:12px;border:1px solid #f1f1f1;color:var(--muted);font-size:13px}
+    .in-stock{color:#2a9d45;font-weight:700}
+
+    .hr{height:1px;background:#f4f4f4;margin:16px 0;border-radius:2px}
+
+    .cta{display:flex;gap:12px;margin-top:12px}
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:none;cursor:pointer;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,0.06)}
+    .btn .ico{font-size:16px}
+    .btn-cart{background:linear-gradient(135deg,#ffb300,#ff9800);color:#111}
+    .btn-buy{background:linear-gradient(135deg,#ff2f80,#e60067);color:#fff}
+    .btn[disabled]{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+
+    /* right column */
+    .related-list{display:flex;flex-direction:column;gap:12px}
+    .related{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;background:#fff;border:1px solid #f3f3f3}
+    .related img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+
+    /* popup */
+    .popup{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:9999;padding:20px}
+    .popup .panel{width:100%;max-width:560px;border-radius:12px;background:#fff;padding:18px;box-shadow:0 24px 44px rgba(0,0,0,0.2)}
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .small-box{background:#fafafa;padding:10px;border-radius:10px;text-align:center;font-size:13px;color:var(--muted)}
+    @media (max-width:980px){.grid{grid-template-columns:1fr 1fr}.grid .right-col{display:none}}
+    @media (max-width:680px){.grid{grid-template-columns:1fr;gap:14px}.btn{width:100%}.cta{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="grid">
+
+      <!-- LEFT : IMAGES -->
+      <div class="card left-col">
+        <div class="main-wrap" aria-live="polite">
+          {# choose main image: prefer product.image, then first additional, then fallback #}
+          {% if product.image %}
+            <img id="mainImage" src="{{ product.image.url }}" alt="{{ name|escape }}" />
+          {% elif additional_images and additional_images|length %}
+            <img id="mainImage" src="{{ additional_images.0 }}" alt="{{ name|escape }}" />
+          {% else %}
+            <img id="mainImage" src="{% static 'images/default-product.png' %}" alt="No image available" />
+          {% endif %}
+
+          <div class="img-loader" id="imgLoader" aria-hidden="true">
+            <svg class="spinner" width="22" height="22" viewBox="0 0 50 50" aria-hidden="true">
+              <circle cx="25" cy="25" r="20" stroke="rgba(0,0,0,0.08)" stroke-width="5" fill="none"></circle>
+            </svg>
+          </div>
+        </div>
+
+        <div class="thumbs" id="thumbRow" aria-label="Product thumbnails">
+          {# main image as thumb if available #}
+          {% if product.image %}
+            <div class="thumb active" data-src="{{ product.image.url }}"><img src="{{ product.image.url }}" alt="thumb"></div>
+          {% elif additional_images and additional_images|length %}
+            <div class="thumb active" data-src="{{ additional_images.0 }}"><img src="{{ additional_images.0 }}" alt="thumb"></div>
+          {% else %}
+            <div class="thumb active" data-src="{% static 'images/default-product.png' %}"><img src="{% static 'images/default-product.png' %}" alt="thumb"></div>
+          {% endif %}
+
+          {# render all additional images passed from view (list of URLs) #}
+          {% for img_url in additional_images %}
+            <div class="thumb" data-src="{{ img_url }}"><img src="{{ img_url }}" alt="thumb-{{ forloop.counter }}"></div>
+          {% endfor %}
+        </div>
+
+        <input type="hidden" id="mainProductImage" value="
+          {% if product.image %}{{ product.image.url }}
+          {% elif additional_images and additional_images|length %}{{ additional_images.0 }}
+          {% else %}{% static 'images/default-product.png' %}{% endif %}">
+      </div>
+
+      <!-- MIDDLE : DETAILS -->
+      <div class="card middle-col">
+        <div class="product-header">
+          <div>
+            <h1 class="title">{{ name }}</h1>
+            <div class="short">{{ description|truncatechars:160 }}</div>
+          </div>
+
+          <div class="price-block" aria-hidden="true">
+            <div class="price">₹{{ price }}</div>
+            {% if old_price %}
+              <div class="old">₹{{ old_price }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="info-grid" role="list">
+          <div class="pill" role="listitem">Stock:
+            <span class="in-stock">
+              {% if stock and stock > 0 %}In Stock{% else %}Out of stock{% endif %}
+            </span>
+          </div>
+          <div class="pill">Mfg: <span class="muted">{{ manufacturing_date|default:"—" }}</span></div>
+          <div class="pill">Expiry: <span class="muted">{{ expiry_date|default:"—" }}</span></div>
+          <div class="pill">Shipping: <span class="muted">₹{{ shipping_cost|default:"0.00" }}</span></div>
+          <div class="pill">Delivery: <span class="muted">{{ delivery_time|default:"1-3 days" }}</span></div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div>
+          <h3 style="margin:0 0 8px 0">About this product</h3>
+          <p class="muted">{{ description|default:"No description provided." }}</p>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="tabs" role="tablist" aria-label="product tabs">
+          <button class="pill" data-tab="reviews" type="button">Reviews</button>
+          <button class="pill" data-tab="ingredients" type="button">Ingredients</button>
+          <button class="pill" data-tab="details" type="button">Details</button>
+        </div>
+
+        <div id="reviewsPanel" class="tab-panel" style="margin-top:12px">
+          {% if reviews %}
+            {% for r in reviews %}
+              <div style="margin-bottom:12px;padding:10px;border-radius:8px;background:#fff;box-shadow:0 8px 18px rgba(0,0,0,0.03)">
+                <div style="display:flex;justify-content:space-between">
+                  <strong>{{ r.user }}</strong>
+                  <small class="muted">{{ r.created_at }}</small>
+                </div>
+                <div style="margin-top:8px">Rating: {{ r.rating }} ★</div>
+                <div style="margin-top:8px" class="muted">{{ r.review_text }}</div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="muted">No reviews yet.</div>
+          {% endif %}
+        </div>
+      <div id="ingredientsPanel" class="tab-panel" style="display:none;margin-top:12px">
+  <h4>Ingredients</h4>
+
+  {% if product.ingredients.exists %}
+    <p class="muted">{{ product.ingredients.all|join:", " }}</p>
+  {% else %}
+    <p class="muted">Not provided.</p>
+  {% endif %}
+</div>
+
+
+        <div id="detailsPanel" class="tab-panel" style="display:none;margin-top:12px">
+          <h4>Product Info</h4>
+          <p class="muted"><strong>Manufacturer:</strong> {{ manufacturer_details|default:"—" }}</p>
+          <p class="muted"><strong>Country:</strong> {{ country_of_origin|default:"—" }}</p>
+        </div>
+
+        <div class="hr"></div>
+
+        <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+          <div style="flex:1;min-width:240px">
+            <div class="small-box">Return Policy<br><strong class="muted">13 days</strong></div>
+          </div>
+          <div style="flex:1;min-width:260px">
+            <div class="small-box">Warranty<br><strong class="muted">No warranty</strong></div>
+          </div>
+        </div>
+
+        <div class="cta">
+          {# Buttons are disabled when out of stock #}
+          <button
+            class="btn btn-cart"
+            id="addCartBtn"
+            data-product-id="{{ product.id }}"
+            onclick="addToCart(this)"
+            {% if not stock or stock <= 0 %}disabled aria-disabled="true"{% endif %}>
+            <span class="ico">🛒</span>
+            <span class="btn-text">Add to Cart</span>
+            <span class="btn-spinner" style="display:none;margin-left:6px"></span>
+          </button>
+
+          <button
+            class="btn btn-buy"
+            id="buyNowBtn"
+            data-product-id="{{ product.id }}"
+            onclick="buyNow(this)"
+            {% if not stock or stock <= 0 %}disabled aria-disabled="true"{% endif %}>
+            <span class="ico">⚡</span> Buy Now
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT : RELATED / SUGGESTED -->
+      <aside class="card right-col" aria-label="Related products">
+        <h3 style="margin:0 0 12px 0">You may also like</h3>
+        <div class="related-list">
+          {% for rel in related_products %}
+            <div class="related">
+              <img src="{% if rel.image %}{{ rel.image.url }}{% else %}{% static 'images/default-product.png' %}{% endif %}" alt="{{ rel.name }}">
+              <div>
+                <strong>{{ rel.name }}</strong>
+                <div class="muted">₹{{ rel.price }}</div>
+              </div>
+            </div>
+          {% empty %}
+            <div class="muted">No related products found.</div>
+          {% endfor %}
+        </div>
+
+        <div style="height:12px"></div>
+
+        <h4 style="margin-bottom:10px">Suggested</h4>
+        <div id="suggestedSidebar">
+          {% if suggestions %}
+            {% for s in suggestions %}
+              <div class="suggested" style="display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;border:1px solid #f1f1f1;margin-bottom:8px">
+                <input type="checkbox" class="suggest-checkbox" value="{{ s.id }}" data-image="{{ s.image }}" />
+                <img src="{{ s.image }}" alt="{{ s.name }}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">
+                <div>
+                  <strong>{{ s.name }}</strong><br><small class="muted">₹{{ s.price }}</small>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="muted">No suggestions available</div>
+          {% endif %}
+        </div>
+      </aside>
+    </div> {# grid #}
+  </div> {# wrap #}
+
+  <!-- SUGGESTED POPUP -->
+  <div id="suggestedPopup" class="popup" aria-hidden="true">
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+      <h3 id="popupTitle" style="margin:0 0 8px 0">People Usually Buy This Together</h3>
+      <p class="muted" style="margin:0 0 12px 0">Select the items to include in checkout.</p>
+      <div id="suggestedProductsContainer">Loading...</div>
+
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button id="continueCheckout" class="btn" style="background:#4caf50;color:#fff;flex:1">Continue</button>
+        <button id="cancelPopup" class="btn" style="background:#d32f2f;color:#fff;flex:1">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS (clean, modular) -->
+  <script>
+    // helper
+    const $ = s => document.querySelector(s);
+    const $$ = s => Array.from(document.querySelectorAll(s));
+
+    // Thumbnail behaviour
+    (function(){
+      const row = document.getElementById('thumbRow');
+      if(!row) return;
+      row.addEventListener('click', e => {
+        const t = e.target.closest('.thumb');
+        if(!t) return;
+        const src = t.dataset.src;
+        if(!src) return;
+        setMainImage(src);
+        $all('.thumb').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        const hidden = $('#mainProductImage');
+        if(hidden) hidden.value = src;
+      });
+    })();
+
+    function setMainImage(src){
+      const main = $('#mainImage');
+      const loader = $('#imgLoader');
+      if(!main) return;
+      loader.style.visibility = 'visible';
+      main.style.filter = 'blur(2px)';
+      const img = new Image();
+      img.onload = () => {
+        main.src = src;
+        main.style.filter = '';
+        loader.style.visibility = 'hidden';
+      };
+      img.onerror = () => { loader.style.visibility = 'hidden'; };
+      img.src = src;
+    }
+
+    // tabs
+    (function(){
+      const tabs = $$('.tabs .pill');
+      if(!tabs.length) return;
+      tabs.forEach(btn => btn.addEventListener('click', () => {
+        tabs.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = btn.dataset.tab;
+        ['reviewsPanel','ingredientsPanel','detailsPanel'].forEach(id => {
+          const el = document.getElementById(id);
+          if(!el) return;
+          el.style.display = id.toLowerCase().includes(t) ? 'block' : 'none';
+        });
+      }));
+    })();
+
+    // Add to cart
+    async function addToCart(button){
+      const id = button.dataset.productId;
+      if(!id) { alert('Product ID missing'); return; }
+      if(button.disabled) return;
+      button.disabled = true;
+      try{
+        const res = await fetch(`/add-to-cart/${id}/`, { method: 'GET', headers: { 'X-Requested-With':'XMLHttpRequest' }});
+        const json = await res.json().catch(()=>null);
+        if(res.ok && json && (json.status==='success' || json.success===true)){
+          alert('✅ Item added to cart!');
+        } else {
+          alert('❌ Could not add to cart');
+        }
+      }catch(e){
+        console.error(e);
+        alert('❌ Network / server error');
+      } finally { button.disabled = false; }
+    }
+
+    // Buy now (popup with suggestions)
+    async function buyNow(button){
+      const id = button.dataset.productId;
+      if(!id) { alert('Product ID missing'); return; }
+      if(button.disabled) return;
+
+      const mainImg = encodeURIComponent($('#mainProductImage')?.value || '');
+      const popup = $('#suggestedPopup');
+      const container = $('#suggestedProductsContainer');
+      popup.style.display = 'flex';
+      popup.setAttribute('aria-hidden','false');
+      container.innerHTML = '<div style="display:flex;gap:10px;align-items:center"><div class="spinner"></div><div class="muted">Loading suggestions...</div></div>';
+
+      try {
+        const resp = await fetch(`/api/suggested-products/${id}/`);
+        const data = await resp.json().catch(()=>({products:[]})); // expects { products: [...] }
+        const items = data.products || [];
+        if(!items.length){
+          window.location.href = `/checkout/buy-now/${id}/?image=${mainImg}`;
+          return;
+        }
+        container.innerHTML = items.map(p => `
+          <label style="display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;border:1px solid #f1f1f1;margin-bottom:8px">
+            <input type="checkbox" class="suggest-checkbox" value="${p.id}" data-image="${p.image}" style="transform:scale(1.1);margin-right:8px">
+            <img src="${p.image}" alt="${p.name}" style="width:64px;height:64px;object-fit:cover;border-radius:8px">
+            <div>
+              <strong>${p.name}</strong><br><small class="muted">₹${p.price}</small>
+            </div>
+          </label>
+        `).join('');
+
+        $('#continueCheckout').onclick = () => {
+          const selected = Array.from(document.querySelectorAll('.suggest-checkbox:checked')).map(cb=>cb.value);
+          const extraImgs = Array.from(document.querySelectorAll('.suggest-checkbox:checked')).map(cb=>cb.dataset.image || '');
+          const extras = selected.join(',');
+          const extraImgsParam = extraImgs.join('|');
+          window.location.href = `/checkout/buy-now/${id}/?image=${mainImg}&extras=${extras}&extra_images=${extraImgsParam}`;
+        };
+        $('#cancelPopup').onclick = () => {
+          popup.style.display = 'none';
+          popup.setAttribute('aria-hidden','true');
+          window.location.href = `/checkout/buy-now/${id}/?image=${mainImg}`;
+        };
+
+      } catch(err){
+        console.error(err);
+        window.location.href = `/checkout/buy-now/${id}/?image=${mainImg}`;
+      }
+    }
+
+    // close popup by clicking outside or Esc
+    (function(){
+      const popup = $('#suggestedPopup');
+      if(!popup) return;
+      popup.addEventListener('click', e => {
+        if(e.target === popup){ popup.style.display='none'; popup.setAttribute('aria-hidden','true'); }
+      });
+      document.addEventListener('keydown', e => { if(e.key === 'Escape'){ popup.style.display='none'; popup.setAttribute('aria-hidden','true'); }});
+    })();
+
+    // ensure hidden main image value initialized
+    document.addEventListener('DOMContentLoaded', () => {
+      const main = $('#mainImage');
+      const hidden = $('#mainProductImage');
+      if(main && hidden && (!hidden.value || hidden.value.trim()==='')) hidden.value = main.src || '';
+    });
+  </script>
+</body>
+</html>

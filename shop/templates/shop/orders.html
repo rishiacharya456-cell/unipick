@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders - EverPick</title>
+  <link rel="stylesheet" href="{% static 'css/orders.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="orders-container">
+    <div class="orders-header">
+      <h2>My Orders</h2>
+      <p>Track all your placed orders and their delivery status here.</p>
+    </div>
+
+    {% if orders %}
+      <div class="orders-list">
+
+        {% for order in orders %}
+          <div class="order-card">
+
+            <div class="order-top">
+              <div>
+                <h3>Order #{{ order.id }}</h3>
+                <p class="order-date">Placed on {{ order.created_at|date:"M d, Y" }}</p>
+              </div>
+
+              <span class="order-status 
+                {% if order.status == 'Delivered' %}delivered
+                {% elif order.status == 'Processing' %}processing
+                {% else %}pending{% endif %}">
+                {{ order.status }}
+              </span>
+            </div>
+
+            {% for item in order.items.all %}
+            <div class="order-item">
+
+              {% if item.replaced_product %}
+                <!-- NEW (Replaced Product) -->
+                <img src="{{ item.replaced_product.image.url }}" alt="{{ item.replaced_product.name }}">
+
+                <div class="item-details">
+                  <h4 style="display:flex;align-items:center;gap:6px;">
+                    {{ item.replaced_product.name }}
+                    <span style="
+                      background:#ff9800;
+                      color:white;
+                      padding:2px 7px;
+                      font-size:10px;
+                      border-radius:5px;
+                      font-weight:600;">
+                      REPLACED
+                    </span>
+                  </h4>
+
+                  <p>Qty: {{ item.quantity }}</p>
+                  <p><strong>Old Product:</strong> {{ item.product.name }}</p>
+                  <p>Price: ₹{{ item.price }}</p>
+                </div>
+
+              {% else %}
+                <!-- NORMAL (Not Replaced) -->
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+
+                <div class="item-details">
+                  <h4>{{ item.product.name }}</h4>
+                  <p>Qty: {{ item.quantity }}</p>
+                  <p>Price: ₹{{ item.price }}</p>
+                  <p><strong>Delivery:</strong> {{ item.product.delivery_time }}</p>
+                </div>
+
+              {% endif %}
+
+            </div>
+            {% endfor %}
+
+            <div class="order-summary">
+              <p><strong>Total:</strong> ₹{{ order.total_price }}</p>
+              <button class="view-btn" onclick="location.href='{% url 'shop:order_details' order.id %}'">View Details</button>
+            </div>
+
+          </div>
+        {% endfor %}
+
+      </div>
+
+    {% else %}
+      <div class="no-orders">
+        <img src="{% static 'images/no-orders.png' %}" alt="No Orders">
+        <h3>No Orders Yet</h3>
+        <p>Looks like you haven’t placed any orders yet.</p>
+        <button class="shop-btn" onclick="location.href='/'">Start Shopping</button>
+      </div>
+    {% endif %}
+  </div>
+
+  <style>
+  /* 🌟 Orders Page Styling */
+  .orders-container {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 20px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .orders-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .orders-list {
+    margin-top: 20px;
+  }
+
+  .order-card {
+    background: #fafafa;
+    border: 1px solid #eee;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 25px;
+    transition: 0.3s ease;
+  }
+
+  .order-card:hover {
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+  }
+
+  .order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+
+  .order-status {
+    font-size: 0.9rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .order-status.delivered { background:#e6f9ec;color:#1a7f37; }
+  .order-status.processing { background:#fff7e6;color:#e6a100; }
+  .order-status.pending { background:#ffe6e6;color:#d63b3b; }
+
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px dashed #ddd;
+    padding: 10px 0;
+  }
+
+  .order-item img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .item-details p {
+    margin: 2px 0;
+    color: #777;
+    font-size: 0.9rem;
+  }
+
+  .order-summary {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 15px;
+  }
+
+  .view-btn {
+    background: linear-gradient(135deg, #ff8ab3, #ff5f9e);
+    color: white;
+    padding: 8px 20px;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .view-btn:hover {
+    background: linear-gradient(135deg, #ff5f9e, #ff3e85);
+  }
+  </style>
+
+</body>
+</html>
+{% endblock %}

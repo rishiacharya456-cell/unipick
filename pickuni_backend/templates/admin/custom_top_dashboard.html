@@ -1,0 +1,547 @@
+{% load static %}
+
+<style>
+/* GENERAL */
+#admin-live-stats {
+    padding: 20px;
+    font-family: 'Inter', sans-serif;
+}
+
+/* GRID */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+/* CARDS */
+.dash-card {
+    padding: 20px;
+    border-radius: 18px;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    transition: 0.3s;
+}
+
+.dash-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+}
+
+.dash-title {
+    margin: 0;
+    font-size: 15px;
+    opacity: 0.85;
+}
+
+.dash-value {
+    margin-top: 10px;
+    font-size: 35px;
+    font-weight: 700;
+}
+
+/* COLORS */
+.bg-blue { background: linear-gradient(135deg, #1976d2, #64b5f6); }
+.bg-green { background: linear-gradient(135deg, #2e7d32, #81c784); }
+.bg-red { background: linear-gradient(135deg, #c62828, #ef5350); }
+.bg-orange { background: linear-gradient(135deg, #ef6c00, #ffb74d); }
+.bg-purple { background: linear-gradient(135deg, #6a1b9a, #ba68c8); }
+
+/* PANELS */
+.panel {
+    margin-top: 25px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.panel-header {
+    background: #f3f4f6;
+    padding: 15px 20px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+}
+
+.panel-content {
+    display: none;
+    padding: 20px;
+    background: white;
+}
+
+/* DARK MODE */
+.dark-mode {
+    background: #1e1e1e;
+    color: white !important;
+}
+
+.dark-mode .panel {
+    background: #2c2c2c;
+}
+
+.dark-toggle {
+    position: fixed;
+    top: 15px;
+    right: 20px;
+    cursor: pointer;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: black;
+    color: white;
+}
+
+/* CANCELLATION CHART */
+.cancel-row {
+    margin: 12px 0;
+}
+.cancel-label {
+    font-weight: 600;
+}
+.cancel-bar {
+    height: 14px;
+    background: #1976d2;
+    border-radius: 6px;
+    margin-top: 6px;
+    transition: width 0.4s ease;
+}
+
+/* REFUND BOX */
+.refund-box {
+    padding: 12px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    background: #fff3cd;
+    border-left: 5px solid #ffca28;
+}
+.refund-status {
+    font-weight: bold;
+    color: #b36b00;
+}
+.refund-order {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+/* CHART CONTAINERS */
+.chart-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+}
+.canvas-wrap {
+    width: 100%;
+    height: 320px;
+}
+@media(min-width:1000px){
+  .chart-row { grid-template-columns: 1fr 1fr; }
+}
+</style>
+
+<div id="admin-live-stats">
+
+    <div class="dark-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</div>
+
+    <h2>📊 Professional Admin Dashboard</h2>
+
+    <!-- MAIN CARDS -->
+    <div class="stats-grid">
+        <div class="dash-card bg-blue">
+            <div class="dash-title">Today Orders</div>
+            <div class="dash-value" id="stat_today_orders">0</div>
+        </div>
+
+        <div class="dash-card bg-purple">
+            <div class="dash-title">Delivery Assigned Today</div>
+            <div class="dash-value" id="stat_assigned_today">0</div>
+        </div>
+
+        <div class="dash-card bg-red">
+            <div class="dash-title">Delivery Not Assigned</div>
+            <div class="dash-value" id="stat_not_assigned">0</div>
+        </div>
+
+        <div class="dash-card bg-orange">
+            <div class="dash-title">Pending Delivery</div>
+            <div class="dash-value" id="stat_pending">0</div>
+        </div>
+
+        <div class="dash-card bg-green">
+            <div class="dash-title">Assigned Delivery</div>
+            <div class="dash-value" id="stat_assigned">0</div>
+        </div>
+    </div>
+
+    <!-- PANELS -->
+    <!-- RIDER PANEL -->
+    <div class="panel">
+        <div class="panel-header" onclick="togglePanel(this)">
+            🚴 Rider Performance
+            <span>▼</span>
+        </div>
+        <div class="panel-content">
+            <div class="stats-grid">
+                <div class="dash-card bg-blue"><div class="dash-title">Total Riders</div><div class="dash-value" id="r_total">0</div></div>
+                <div class="dash-card bg-green"><div class="dash-title">Active Riders</div><div class="dash-value" id="r_active">0</div></div>
+                <div class="dash-card bg-orange"><div class="dash-title">Delayed Riders</div><div class="dash-value" id="r_delayed">0</div></div>
+                <div class="dash-card bg-purple"><div class="dash-title">Completed Deliveries</div><div class="dash-value" id="r_completed">0</div></div>
+                <div class="dash-card bg-red"><div class="dash-title">Top Rated Rider</div><div class="dash-value" id="r_top">—</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOW STOCK -->
+    <div class="panel">
+        <div class="panel-header" onclick="togglePanel(this)">
+            🔴 Low Stock Alerts 
+            <span>▼</span>
+        </div>
+        <div class="panel-content" id="lowStockList"></div>
+    </div>
+
+    <!-- CANCELLATION REASONS -->
+    <div class="panel">
+        <div class="panel-header" onclick="togglePanel(this)">
+            📊 Cancellation Reasons
+            <span>▼</span>
+        </div>
+        <div class="panel-content" id="cancelChart">
+            <div style="font-size:14px; opacity:0.6;">Loading...</div>
+        </div>
+    </div>
+
+    <!-- REFUNDS -->
+    <div class="panel">
+        <div class="panel-header" onclick="togglePanel(this)">
+            💸 Pending Refunds
+            <span>▼</span>
+        </div>
+        <div class="panel-content" id="refundList">
+            <div style="font-size:14px; opacity:0.6;">Loading...</div>
+        </div>
+    </div>
+
+    <!-- STEP-4: Sales & Orders Charts -->
+    <div class="panel">
+        <div class="panel-header" onclick="togglePanel(this)">
+            📈 Daily & Monthly Sales & Orders (Charts)
+            <span>▼</span>
+        </div>
+        <div class="panel-content">
+            <div class="chart-row">
+                <div>
+                    <h4>📅 Daily Sales (Last 7 days)</h4>
+                    <div class="canvas-wrap"><canvas id="dailySalesChart"></canvas></div>
+                </div>
+
+                <div>
+                    <h4>📦 Daily Orders (Last 7 days)</h4>
+                    <div class="canvas-wrap"><canvas id="dailyOrdersChart"></canvas></div>
+                </div>
+
+                <div>
+                    <h4>📅 Monthly Sales (Last 6 months)</h4>
+                    <div class="canvas-wrap"><canvas id="monthlySalesChart"></canvas></div>
+                </div>
+
+                <div>
+                    <h4>📦 Monthly Orders (Last 6 months)</h4>
+                    <div class="canvas-wrap"><canvas id="monthlyOrdersChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPORT / REPORTS (Excel) -->
+    <div class="panel">
+        <div class="panel-header" onclick="togglePanel(this)">
+            📥 Download Reports (Excel)
+            <span>▼</span>
+        </div>
+        <div class="panel-content">
+
+            <!-- Daily Report -->
+            <h4>📅 Daily Summary</h4>
+            <input type="date" id="daily_date" />
+            <button onclick="downloadDaily()" class="btn">Download Daily Excel</button>
+
+            <hr>
+
+            <!-- Range Report -->
+            <h4>📆 Date Range Summary</h4>
+            <label>Start:</label>
+            <input type="date" id="range_start">
+            <label>End:</label>
+            <input type="date" id="range_end">
+            <button onclick="downloadRange()" class="btn">Download Range Excel</button>
+
+            <hr>
+
+            <!-- Month Report -->
+            <h4>🗓️ Monthly Summary</h4>
+            <label>Year:</label>
+            <input type="number" id="rep_year" placeholder="2025" min="2000" style="width:120px;">
+            <label>Month:</label>
+            <input type="number" id="rep_month" placeholder="11" min="1" max="12" style="width:80px;">
+            <button onclick="downloadMonth()" class="btn">Download Monthly Excel</button>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// PANEL TOGGLE
+function togglePanel(header) {
+    const content = header.nextElementSibling;
+    content.style.display = (content.style.display === "block") ? "none" : "block";
+}
+
+// DARK MODE
+function toggleDarkMode() {
+    document.body.classList.toggle("dark-mode");
+}
+
+// ANIMATE NUMBERS
+function animateValue(id, start, end, duration = 800) {
+    const obj = document.getElementById(id);
+    let startTime = null;
+
+    function animate(ts) {
+        if (!startTime) startTime = ts;
+        let progress = ts - startTime;
+        let val = Math.min(start + (end - start) * (progress / duration), end);
+        obj.innerText = Math.floor(val);
+        if (progress < duration) requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+}
+
+// INITIAL DATA LOAD (keeps your existing calls intact)
+document.addEventListener("DOMContentLoaded", function () {
+
+    fetch("/get_admin_stats/")
+        .then(res => res.json())
+        .then(data => {
+            animateValue("stat_today_orders", 0, data.today_orders);
+            animateValue("stat_assigned_today", 0, data.assigned_today);
+            animateValue("stat_not_assigned", 0, data.not_assigned);
+            animateValue("stat_pending", 0, data.pending);
+            animateValue("stat_assigned", 0, data.total_assigned);
+        });
+
+    fetch("/get_rider_stats/")
+        .then(res => res.json())
+        .then(r => {
+            animateValue("r_total", 0, r.total);
+            animateValue("r_active", 0, r.active);
+            animateValue("r_delayed", 0, r.delayed);
+            animateValue("r_completed", 0, r.completed);
+            document.getElementById("r_top").innerText = r.top_rider;
+        });
+
+    fetch("/get_low_stock/")
+        .then(res => res.json())
+        .then(updateLowStock);
+
+    fetch("/get_cancel_reasons/")
+        .then(res => res.json())
+        .then(updateCancelChart);
+
+    fetch("/get_refund_stats/")
+        .then(res => res.json())
+        .then(updateRefunds);
+
+    // === New: sales & orders charts (single endpoint used)
+    fetch("/get_sales_orders_stats/")
+        .then(res => res.json())
+        .then(data => {
+            // backend earlier provided: daily_sales, daily_orders, monthly_sales, monthly_orders
+            if (data.daily_sales) renderDailySalesChart(data.daily_sales);
+            if (data.daily_orders) renderDailyOrdersChart(data.daily_orders);
+            if (data.monthly_sales) renderMonthlySalesChart(data.monthly_sales);
+            if (data.monthly_orders) renderMonthlyOrdersChart(data.monthly_orders);
+        })
+        .catch(err => {
+            console.warn("Sales stats fetch error:", err);
+        });
+});
+
+
+// LOW STOCK UI
+function updateLowStock(data) {
+    const box = document.getElementById("lowStockList");
+    box.innerHTML = "";
+    data.forEach(p => {
+        box.innerHTML += `<div style="margin:6px 0;">🔴 <b>${p.name}</b> (Qty: ${p.stock})</div>`;
+    });
+}
+
+// REFUND UI
+function updateRefunds(data) {
+    const box = document.getElementById("refundList");
+    box.innerHTML = "";
+
+    if (!data || data.length === 0) {
+        box.innerHTML = `<div>No pending refunds ✔️</div>`;
+        return;
+    }
+
+    data.forEach(r => {
+        box.innerHTML += `
+            <div class="refund-box">
+                <div class="refund-status">💸 ${r.status}</div>
+                <div class="refund-order">Order ID: <b>${r.order_id}</b></div>
+            </div>
+        `;
+    });
+}
+
+// CANCELLATION REASONS UI
+function updateCancelChart(data) {
+    const box = document.getElementById("cancelChart");
+    box.innerHTML = "";
+
+    let total = 0;
+    Object.keys(data).forEach(k => total += data[k]);
+
+    Object.keys(data).forEach(key => {
+        let count = data[key];
+        let width = total ? (count / total) * 100 : 0;
+
+        box.innerHTML += `
+            <div class="cancel-row">
+                <div class="cancel-label">${key} — <b>${count}</b></div>
+                <div class="cancel-bar" style="width:${width}%"></div>
+            </div>
+        `;
+    });
+}
+
+/* -------------------------------
+   Charts (Chart.js)
+   Expecting from /get_sales_orders_stats/:
+   {
+     "daily_sales": { "labels": [...], "values":[...] },
+     "daily_orders": { "labels": [...], "values":[...] },
+     "monthly_sales": { "labels": [...], "values":[...] },
+     "monthly_orders": { "labels": [...], "values":[...] }
+   }
+---------------------------------*/
+let chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+        legend: { display: false },
+        tooltip: { mode: 'index', intersect: false }
+    },
+    scales: {
+        x: { grid: { display: false } },
+        y: { ticks: { beginAtZero: true } }
+    }
+};
+
+function renderDailySalesChart(data) {
+    const ctx = document.getElementById("dailySalesChart").getContext("2d");
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: data.labels || [],
+            datasets: [{
+                label: "Daily Sales",
+                data: data.values || [],
+                backgroundColor: "rgba(25,118,210,0.85)"
+            }]
+        },
+        options: chartOptions
+    });
+}
+
+function renderDailyOrdersChart(data) {
+    const ctx = document.getElementById("dailyOrdersChart").getContext("2d");
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: data.labels || [],
+            datasets: [{
+                label: "Daily Orders",
+                data: data.values || [],
+                backgroundColor: "rgba(106,27,154,0.85)"
+            }]
+        },
+        options: chartOptions
+    });
+}
+
+function renderMonthlySalesChart(data) {
+    const ctx = document.getElementById("monthlySalesChart").getContext("2d");
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: data.labels || [],
+            datasets: [{
+                label: "Monthly Sales",
+                data: data.values || [],
+                backgroundColor: "rgba(46,125,50,0.85)"
+            }]
+        },
+        options: chartOptions
+    });
+}
+
+function renderMonthlyOrdersChart(data) {
+    const ctx = document.getElementById("monthlyOrdersChart").getContext("2d");
+    new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: data.labels || [],
+            datasets: [{
+                label: "Monthly Orders",
+                data: data.values || [],
+                backgroundColor: "rgba(230,81,0,0.85)"
+            }]
+        },
+        options: chartOptions
+    });
+}
+
+/* -------------------------------
+   Export buttons (Excel)
+   Uses your existing endpoints (unchanged):
+   - /export_summary_excel/?start=YYYY-MM-DD&end=YYYY-MM-DD
+   - /export_month_excel/?year=YYYY&month=M
+---------------------------------*/
+
+// DAILY DOWNLOAD
+function downloadDaily() {
+    let d = document.getElementById("daily_date").value;
+    if (!d) return alert("Select a date first");
+    // redirect to export endpoint you already have
+    window.location.href = `/export_summary_excel/?start=${d}&end=${d}`;
+}
+
+// RANGE DOWNLOAD
+function downloadRange() {
+    let s = document.getElementById("range_start").value;
+    let e = document.getElementById("range_end").value;
+
+    if (!s || !e) return alert("Select both start & end dates");
+
+    window.location.href = `/export_summary_excel/?start=${s}&end=${e}`;
+}
+
+// MONTHLY DOWNLOAD
+function downloadMonth() {
+    let y = document.getElementById("rep_year").value;
+    let m = document.getElementById("rep_month").value;
+
+    if (!y || !m) return alert("Enter year & month");
+
+    window.location.href = `/export_month_excel/?year=${y}&month=${m}`;
+}
+</script>

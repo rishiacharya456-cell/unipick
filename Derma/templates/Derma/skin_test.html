@@ -1,0 +1,101 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Derma — Skin Test</title>
+  <link rel="stylesheet" href="{% static 'derma/css/derma.css' %}">
+  <style>
+    /* Smooth fade-in for step 2 */
+    .hidden-step {
+        display: none;
+        opacity: 0;
+        transition: opacity .4s ease;
+    }
+    .visible-step {
+        display: block;
+        opacity: 1;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="derma-container">
+
+    <!-- STEP 1 : SKIN TEXTURE -->
+    <h1 class="derma-title">
+        What is your skin texture{% if username %}, {{ username }}{% endif %}?
+    </h1>
+
+    <div class="derma-question-block" id="stepTexture">
+      <h3>Select one texture below</h3>
+
+      <div class="derma-option-grid">
+        <div class="derma-option"
+             data-group="texture"
+             data-value="oily"
+             onclick="selectTexture('oily')">
+          <img src="{% static 'derma/img/oily.png' %}">
+          <div>Oily</div>
+        </div>
+
+        <div class="derma-option"
+             data-group="texture"
+             data-value="dry"
+             onclick="selectTexture('dry')">
+          <img src="{% static 'derma/img/dry.png' %}">
+          <div>Dry</div>
+        </div>
+
+        <div class="derma-option"
+             data-group="texture"
+             data-value="combination"
+             onclick="selectTexture('combination')">
+          <img src="{% static 'derma/img/combination.png' %}">
+          <div>Combination</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 : SKIN SENSITIVITY (Initially hidden) -->
+    <div class="derma-question-block hidden-step" id="stepSensitivity">
+      <h1 class="derma-title">Understanding your skin sensitivity</h1>
+
+      <div class="derma-option-grid">
+        <div class="derma-option"
+             data-group="type"
+             data-value="normal"
+             onclick="selectOption('type','normal')">
+          <img src="{% static 'derma/img/normal.png' %}">
+          <div>Normal</div>
+        </div>
+
+        <div class="derma-option"
+             data-group="type"
+             data-value="sensitive"
+             onclick="selectOption('type','sensitive')">
+          <img src="{% static 'derma/img/sensitive.png' %}">
+          <div>Sensitive</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="derma-submit-btn" onclick="submitSkinTest()">Next</button>
+
+  </div>
+
+  <script src="{% static 'derma/js/derma.js' %}"></script>
+
+  <script>
+    // Overriding the first selection so step 2 appears
+    function selectTexture(value) {
+        selectOption('texture', value);
+
+        const step2 = document.getElementById("stepSensitivity");
+        step2.classList.remove("hidden-step");
+        step2.classList.add("visible-step");
+    }
+  </script>
+
+</body>
+</html>

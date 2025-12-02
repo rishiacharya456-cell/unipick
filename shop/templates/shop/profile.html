@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+  body {
+    background: linear-gradient(135deg, #e0f7fa, #ffffff);
+    font-family: "Poppins", sans-serif;
+  }
+
+  .profile-wrapper {
+    max-width: 950px;
+    margin: 60px auto;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 40px;
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s ease;
+    animation: fadeIn 0.6s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .profile-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .profile-header h2 {
+    font-weight: 700;
+    color: #2e7d32;
+    font-size: 1.8rem;
+  }
+
+  .profile-section {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 50px;
+    flex-wrap: wrap;
+  }
+
+  .profile-avatar img {
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid #66bb6a;
+    box-shadow: 0 8px 20px rgba(102, 187, 106, 0.4);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .profile-avatar img:hover {
+    transform: scale(1.07);
+    box-shadow: 0 10px 25px rgba(102, 187, 106, 0.6);
+  }
+
+  .profile-details p {
+    font-size: 1rem;
+    color: #444;
+    margin: 10px 0;
+  }
+
+  .profile-details strong {
+    color: #2e7d32;
+  }
+
+  .edit-btn {
+    background: linear-gradient(135deg, #4CAF50, #43A047);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 15px;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+  }
+
+  .edit-btn:hover {
+    background: linear-gradient(135deg, #45a049, #2e7d32);
+    transform: scale(1.05);
+  }
+
+  /* ===== Modal ===== */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .modal.active {
+    display: flex;
+  }
+
+  .modal-content {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 40px 35px;
+    border-radius: 20px;
+    width: 95%;
+    max-width: 580px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    animation: slideIn 0.3s ease;
+    backdrop-filter: blur(15px);
+  }
+
+  @keyframes slideIn {
+    from { transform: translateY(-20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .close-btn {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    background: none;
+    border: none;
+    font-size: 25px;
+    color: #555;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .close-btn:hover {
+    color: #43A047;
+  }
+
+  .modal-content h3 {
+    text-align: center;
+    color: #2e7d32;
+    font-weight: 600;
+    margin-bottom: 25px;
+  }
+
+  /* ===== Fancy Form Inputs ===== */
+  form p {
+    position: relative;
+    margin-bottom: 22px;
+  }
+
+  form p input,
+  form p textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #c8e6c9;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.7);
+    transition: 0.3s;
+    font-size: 15px;
+    outline: none;
+  }
+
+  form p input:focus,
+  form p textarea:focus {
+    border-color: #43A047;
+    box-shadow: 0 0 10px rgba(67, 160, 71, 0.2);
+    background: #fff;
+  }
+
+  form p label {
+    position: absolute;
+    top: -8px;
+    left: 15px;
+    background: white;
+    font-size: 13px;
+    color: #2e7d32;
+    padding: 0 5px;
+    pointer-events: none;
+  }
+
+  /* ===== Avatar Grid ===== */
+  .avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+    gap: 14px;
+    margin: 20px 0 25px;
+  }
+
+  .avatar-grid img {
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.07);
+    transition: all 0.3s ease;
+  }
+
+  .avatar-grid img:hover {
+    transform: scale(1.08);
+    border-color: #4CAF50;
+  }
+
+  .avatar-grid img.selected {
+    border: 3px solid #43A047;
+    box-shadow: 0 0 12px rgba(67, 160, 71, 0.7);
+  }
+
+  /* ===== Save Button ===== */
+  .save-btn {
+    display: block;
+    background: linear-gradient(135deg, #43A047, #2e7d32);
+    color: white;
+    border: none;
+    padding: 13px 30px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    width: 100%;
+    letter-spacing: 0.5px;
+    transition: 0.3s;
+    font-weight: 500;
+  }
+
+  .save-btn:hover {
+    background: linear-gradient(135deg, #4CAF50, #43A047);
+    transform: scale(1.03);
+  }
+</style>
+
+<div class="profile-wrapper">
+  <div class="profile-header">
+    <h2>✨ Your Profile Overview ✨</h2>
+  </div>
+
+  <div class="profile-section">
+    <div class="profile-avatar">
+      {% if profile.selected_avatar %}
+        <img id="avatarPreview" src="{{ profile.selected_avatar }}" alt="Avatar">
+      {% elif profile.profile_picture %}
+        <img id="avatarPreview" src="{{ profile.profile_picture.url }}" alt="Profile Picture">
+      {% else %}
+        <img id="avatarPreview" src="{% static 'images/default-avatar.png' %}" alt="Default Avatar">
+      {% endif %}
+    </div>
+
+    <div class="profile-details">
+      <p><strong>Full Name:</strong> <span id="userFullName">{{ user.first_name }} {{ user.last_name }}</span></p>
+      <p><strong>Email:</strong> <span id="userEmail">{{ user.email }}</span></p>
+      <p><strong>Phone:</strong> <span id="userPhone">{{ profile.phone|default:"Not provided" }}</span></p>
+      <p><strong>Address:</strong> <span id="userAddress">{{ profile.address|default:"Not provided" }}</span></p>
+      <button class="edit-btn" id="editBtn">✏️ Edit Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <button class="close-btn" id="closeModal">&times;</button>
+    <h3>🌿 Update Your Details</h3>
+    <form id="editForm" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ user_form.as_p }}
+      {{ profile_form.as_p }}
+
+      <label><strong>Choose an Avatar:</strong></label>
+      <div class="avatar-grid" id="avatarGrid">
+        <img src="{% static 'images/avatars.jpeg' %}" alt="Avatar 1" class="avatar-option">
+        <img src="{% static 'images/avatars2.jpg' %}" alt="Avatar 2" class="avatar-option">
+        <img src="{% static 'images/avatars3.jpg' %}" alt="Avatar 3" class="avatar-option">
+        <img src="{% static 'images/avatars4.jpg' %}" alt="Avatar 4" class="avatar-option">
+        <img src="{% static 'images/avatars5.jpg' %}" alt="Avatar 5" class="avatar-option">
+        <img src="https://i.pravatar.cc/150?img=7" alt="Avatar 6" class="avatar-option">
+      </div>
+
+      <input type="hidden" id="selectedAvatar" name="selected_avatar" value="{{ profile.selected_avatar|default:'' }}">
+      <button type="submit" class="save-btn">💾 Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  const editBtn = document.getElementById("editBtn");
+  const modal = document.getElementById("editModal");
+  const closeModal = document.getElementById("closeModal");
+  const form = document.getElementById("editForm");
+  const grid = document.getElementById("avatarGrid");
+  const preview = document.getElementById("avatarPreview");
+  const hiddenInput = document.getElementById("selectedAvatar");
+
+  editBtn.onclick = () => modal.classList.add("active");
+  closeModal.onclick = () => modal.classList.remove("active");
+  window.onclick = (e) => { if (e.target === modal) modal.classList.remove("active"); };
+
+  grid.addEventListener("click", (e) => {
+    if (e.target.tagName === "IMG") {
+      document.querySelectorAll(".avatar-grid img").forEach((img) => img.classList.remove("selected"));
+      e.target.classList.add("selected");
+      const selected = e.target.getAttribute("src");
+      hiddenInput.value = selected;
+      preview.src = selected;
+    }
+  });
+
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+      const cookies = document.cookie.split(";");
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.startsWith(name + "=")) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  const csrfToken = getCookie("csrftoken");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const formData = new FormData(form);
+
+    const response = await fetch("{% url 'shop:profile' %}", {
+      method: "POST",
+      body: formData,
+      headers: {
+        "X-Requested-With": "XMLHttpRequest",
+        "X-CSRFToken": csrfToken,
+      },
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      document.getElementById("userFullName").textContent = data.full_name;
+      document.getElementById("userEmail").textContent = data.email;
+      document.getElementById("userPhone").textContent = data.phone;
+      document.getElementById("userAddress").textContent = data.address;
+      if (data.selected_avatar) preview.src = data.selected_avatar;
+      modal.classList.remove("active");
+    } else {
+      alert("⚠️ Error updating profile. Please try again.");
+    }
+  });
+</script>
+
+{% endblock %}

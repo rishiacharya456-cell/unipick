@@ -1,0 +1,1078 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Details | UNI PICK</title>
+
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 40px 0;
+      color: #222;
+    }
+    .container {
+      max-width: 850px;
+      background: #fff;
+      margin: auto;
+      padding: 30px 40px;
+      border-radius: 16px;
+      box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+    h2 { text-align: center; color: #333; margin-bottom: 25px; }
+    .order-info p { margin: 6px 0; }
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      margin: 40px 0 50px;
+    }
+    .line {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      height: 5px;
+      width: 100%;
+      background: #ccc;
+      z-index: 0;
+      border-radius: 3px;
+    }
+    .circle {
+      width: 40px;
+      height: 40px;
+      background: #ccc;
+      border-radius: 50%;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .circle.active { background: #4caf50; }
+    .circle.cancelled { background: #e53935 !important; }
+    .tick::before { content: "✔"; font-size: 18px; }
+    .steps {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    .step { text-align: center; width: 16%; font-size: 13px; color: #444; }
+
+    .status-message {
+      background: #f8fff8;
+      padding: 18px;
+      border-radius: 10px;
+      border-left: 5px solid #4caf50;
+      margin-bottom: 20px;
+      font-size: 15px;
+      transition: all 0.4s;
+    }
+    .status-message.cancelled {
+      background: #fff6f6;
+      border-left: 5px solid #e53935;
+      color: #c62828;
+    }
+
+    .rider-box {
+      background: #f9f9ff;
+      border: 1px solid #e3e3ff;
+      padding: 15px;
+      border-radius: 10px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .rider-box img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #4caf50;
+    }
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #666;
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 25px;
+      right: 25px;
+      background: #4caf50;
+      color: #fff;
+      padding: 15px 22px;
+      border-radius: 8px;
+      font-size: 15px;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.4s ease;
+      z-index: 9999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    h3 { font-weight: 600; font-size: 22px; text-align: center; }
+
+    .order-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .order-item-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 220px;
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .order-item-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+    .order-item-card img {
+      width: 160px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      margin-bottom: 10px;
+      user-select: none;
+      pointer-events: none;
+    }
+    .order-item-info h4 { font-size: 16px; font-weight: 600; }
+    .order-item-info p { font-size: 14px; color: #555; margin: 2px 0; }
+
+    #returnPopup { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); backdrop-filter:blur(3px); justify-content:center; align-items:center; z-index:9999; }
+    #returnPopup .popup-content { background:#fff; border-radius:12px; padding:20px; width:420px; text-align:center; box-shadow:0 5px 15px rgba(0,0,0,0.3); animation:fadeIn 0.3s ease; }
+    #returnPopup select, #returnPopup textarea { width:90%; border-radius:8px; border:1px solid #ccc; padding:8px; margin-bottom:10px; font-family:"Poppins",sans-serif; }
+    #returnPopup button { border:none; padding:8px 18px; border-radius:8px; cursor:pointer; font-weight:600; margin:0 5px; }
+    @keyframes fadeIn { from {opacity:0; transform:scale(0.9);} to {opacity:1; transform:scale(1);} }
+
+    #refundPopup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(3px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    #refundPopup .popup-content {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      width: 420px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* Replacement Popup Styles */
+    #replacementReasonPopup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    #replacementReasonPopup .popup-content {
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      animation: popupFade 0.3s ease;
+    }
+
+    #replacementReasonPopup h3 {
+      margin-bottom: 15px;
+      color: #222;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    #replacementReasonPopup select,
+    #replacementReasonPopup input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    #replacementReasonPopup button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 8px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    #confirmReplacementBtn {
+      background-color: #007bff;
+      color: white;
+    }
+
+    #cancelReplacementBtn {
+      background-color: #888;
+      color: white;
+    }
+
+  .delivered-step {
+  position: relative;
+  text-align: center;
+}
+
+.delivered-step .btn {
+  display: inline-block;
+  margin-top: 6px;
+  background: #f06;
+  color: white;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.delivered-step .btn:hover {
+  background: #d40568;
+}
+
+
+
+
+    #confirmReplacementBtn:hover { background-color: #0066d2; }
+    #cancelReplacementBtn:hover { background-color: #666; }
+
+    @keyframes popupFade { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+    /* review popup classes */
+    .review-popup { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); display: flex; align-items: center; justify-content: center; z-index: 10000; opacity: 0; pointer-events:none; transition: opacity 0.3s ease; }
+    .review-popup.show { opacity: 1; pointer-events: auto; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Order #{{ order.id }}</h2>
+
+    <div class="order-info">
+      <p><strong>Status:</strong> {{ order.status }}</p>
+      {% if order.status == "Return Requested" %}
+        <div class="status-message">
+          Your return request has been submitted successfully.<br>
+          🔁 Please visit the <strong>Return/Replacement/Refund</strong> page for details.
+        </div>
+      {% endif %}
+      <p><strong>Total Price:</strong> ₹{{ order.total_price }}</p>
+      <p><strong>Shipping Address:</strong> {{ order.shipping_address }}</p>
+      <p><strong>Payment Method:</strong> {{ order.payment_method }}</p>
+      {% if order.delivery_date %}
+        <p><strong>Delivery Date:</strong> {{ order.delivery_date }}</p>
+      {% endif %}
+      {% if order.delivered_time %}
+        <p><strong>Delivered At:</strong> {{ order.delivered_time }}</p>
+      {% endif %}
+      {% if order.cancelled_time %}
+        <p><strong>Cancelled At:</strong> {{ order.cancelled_time }}</p>
+      {% endif %}
+    </div>
+
+    <!-- 🧩 ACTION BUTTONS -->
+    <div style="text-align:center; margin:25px 0;">
+      {% if order.status == "Pending" or order.status == "Processing" %}
+        <form action="{% url 'shop:cancel_order' order.id %}" method="post" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" style="background:#e53935;color:#fff;padding:10px 20px;border-radius:8px;cursor:pointer;">❌ Cancel Order</button>
+        </form>
+      {% endif %}
+    </div>
+
+<h3>🛍️ Ordered Products</h3>
+<div class="order-items" style="display: flex; flex-wrap: wrap; gap: 15px;">
+  {% for item in order.items.all %}
+  <div class="order-item-card" data-item-id="{{ item.id }}" 
+       style="position: relative; border: 1px solid #ccc; border-radius: 10px; padding: 10px; width: 220px; text-align: center; overflow: hidden;">
+    
+    {% if order.status == "Delivered" %}
+      <input type="checkbox" name="selected_items" value="{{ item.id }}" class="select-item"
+             style="position: absolute; top: 8px; left: 8px; z-index: 9999; width: 20px; height: 20px; cursor: pointer;">
+    {% endif %}
+
+    <!-- PRODUCT IMAGE -->
+    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width:100%; border-radius:8px;">
+
+    <div class="order-item-info" style="margin-top: 8px; position: relative; z-index: 1;">
+
+      <h4 style="font-size: 16px; margin-bottom: 5px;">{{ item.product.name }}</h4>
+
+      <p>Quantity: {{ item.quantity }}</p>
+      <p>Price: ₹{{ item.price }}</p>
+
+      <!-- 🔥 REPLACED PRODUCT DISPLAY -->
+      {% if item.is_replaced %}
+      <div style="margin-top:12px; padding:10px; background:#fff7d1; border:1px solid #e5d485; border-radius:8px; text-align:left;">
+        
+        <b style="font-size:13px;">🔄 Replaced Product</b><br>
+
+        <!-- OLD PRODUCT -->
+        <div style="margin-top:6px;">
+          <span style="font-size:12px; color:#d35400; font-weight:600;">
+            Old Product
+          </span><br>
+          <span style="font-size:12px;">{{ item.product.name }}</span>
+        </div>
+
+        <!-- NEW PRODUCT -->
+        <div style="margin-top:10px;">
+          <span style="font-size:12px; color:#2e7d32; font-weight:600;">
+            New Product
+          </span><br>
+
+          {% if item.replaced_product %}
+            <img src="{{ item.replaced_product.image.url }}" 
+                 alt="{{ item.replaced_product.name }}" 
+                 style="width: 70px; border-radius:6px; margin-top:5px;">
+
+            <div style="font-size:12px;">
+              {{ item.replaced_product.name }}
+            </div>
+          {% else %}
+            <em style="font-size:12px; color:#888;">(New product not found)</em>
+          {% endif %}
+        </div>
+
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+  {% empty %}
+    <p>No items found for this order.</p>
+  {% endfor %}
+</div>
+
+
+{% if order.status == "Delivered" %}
+<div style="text-align:center; margin-top:25px;">
+  <!-- Return Button -->
+  <button id="returnSelectedBtn"
+          style="background:#4caf50;color:#fff;padding:10px 20px;border-radius:8px;cursor:pointer;">
+    🔁 Return Selected Items
+  </button>
+
+  <!-- Replacement Button -->
+  <button id="replacementSelectedBtn"
+          style="background:#2196f3;color:#fff;padding:10px 20px;border-radius:8px;cursor:pointer;margin-left:10px;">
+    🔄 Replacement Selected Items
+  </button>
+</div>
+{% endif %}
+
+
+
+<div class="status-line">
+  <div class="line"></div>
+  <div class="steps">
+
+    <div class="step">
+      <div class="circle tick {% if order.status == 'Pending' or order.status == 'Confirmed' or order.status == 'Assigned' or order.status == 'Picked' or order.status == 'On the Way' or order.status == 'Delivered' or order.status == 'Return Requested' %}active{% endif %}"></div>
+      <p>Pending</p>
+    </div>
+
+    <div class="step">
+      <div class="circle tick {% if order.status == 'Confirmed' or order.status == 'Assigned' or order.status == 'Picked' or order.status == 'On the Way' or order.status == 'Delivered' or order.status == 'Return Requested' %}active{% endif %}"></div>
+      <p>Confirmed</p>
+    </div>
+
+    <div class="step">
+      <div class="circle tick {% if order.status == 'Assigned' or order.status == 'Picked' or order.status == 'On the Way' or order.status == 'Delivered' or order.status == 'Return Requested' %}active{% endif %}"></div>
+      <p>Assigned</p>
+    </div>
+
+    <div class="step">
+      <div class="circle tick {% if order.status == 'Picked' or order.status == 'On the Way' or order.status == 'Delivered' or order.status == 'Return Requested' %}active{% endif %}"></div>
+      <p>Picked</p>
+    </div>
+
+    <div class="step">
+      <div class="circle tick {% if order.status == 'On the Way' or order.status == 'Delivered' or order.status == 'Return Requested' %}active{% endif %}"></div>
+      <p>On the Way</p>
+    </div>
+
+    <div class="step delivered-step">
+      <div class="circle tick {% if order.status == 'Delivered' or order.status == 'Return Requested' %}active{% endif %}"></div>
+      <p>Delivered</p>
+
+      {% if order.status == "Delivered" %}
+        <a href="{% url 'shop:generate_invoice' order.id %}" 
+           class="btn btn-sm btn-primary mt-2" 
+           target="_blank"
+           style="font-size: 13px; padding: 4px 10px;">
+          📄 Download Invoice
+        </a>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+
+
+
+    <div id="notifications-box">
+      <h3>📩 Order Updates</h3>
+      {% if notifications %}
+        {% for note in notifications %}
+          <div class="notification-item">
+            <small>{{ note.created_at|date:"M d, H:i" }}</small>
+            <p>{{ note.message }}</p>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p>🕒 No updates yet for this order.</p>
+      {% endif %}
+    </div>
+
+    <footer>✨ Pick perfection, pick UniPick ✨</footer>
+  </div>
+
+  {% if show_review_popup %}
+
+  <!-- 🌟 Product & Rider Review Popup -->
+  <div id="reviewPopup" class="review-popup">
+    <div class="popup-content">
+      <h2>⭐ Rate Your Experience</h2>
+
+      <form id="reviewForm" method="post" action="">
+        {% csrf_token %}
+        <input type="hidden" name="order_id" id="orderInput" value="{{ order.id }}">
+
+        <!-- 👇 Product Selection -->
+        <div class="review-section">
+          <h3>💎 Select Product</h3>
+          <select name="order_item_id" id="orderItemInput" required>
+            <option value="">-- Choose a product --</option>
+            {% for item in order_items %}
+              <option value="{{ item.id }}">{{ item.product.name }}</option>
+            {% empty %}
+              <option disabled>No products available for review</option>
+            {% endfor %}
+          </select>
+        </div>
+        <!-- 👇 Product Review Section -->
+<div class="review-section">
+  <h3>💎 Product Review</h3>
+
+  <div class="stars" id="productStars">
+    {% for i in "12345" %}
+      <span class="star" data-value="{{ forloop.counter }}">★</span>
+    {% endfor %}
+  </div>
+
+  <!-- Hidden input to store rating from star selection -->
+  <input type="hidden" name="rating" id="product_rating" value="5">
+
+  <!-- Review text (matches model field name) -->
+  <textarea name="review_text" placeholder="Tell us about the product..." required></textarea>
+</div>
+
+
+        <!-- 👇 Rider Review Section -->
+        <div class="review-section">
+          <h3>🚴 Rider Review</h3>
+          <div class="stars" id="riderStars">
+            {% for i in "12345" %}
+              <span class="star" data-value="{{ forloop.counter }}">★</span>
+            {% endfor %}
+          </div>
+          <textarea name="rider_review" placeholder="How was the delivery?" required></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">Submit Review</button>
+      </form>
+    </div>
+  </div>
+
+  <style>
+    .review-popup {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .popup-content {
+      background: #fff;
+      padding: 25px 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      width: 400px;
+      animation: popupShow 0.4s ease;
+    }
+    @keyframes popupShow {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .review-section { margin-bottom: 20px; }
+    .stars {
+      display: flex;
+      gap: 5px;
+      font-size: 28px;
+      color: #ccc;
+      cursor: pointer;
+    }
+    .star.active { color: #ffb400; }
+    .submit-btn {
+      background: #ff007a;
+      border: none;
+      color: white;
+      padding: 10px 25px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .submit-btn:hover { background: #e0006e; }
+    textarea {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      padding: 8px;
+      margin-top: 8px;
+    }
+  </style>
+
+{% endif %}
+
+
+<!-- 🧩 Return Popup -->
+<div id="returnPopup">
+  <div class="popup-content">
+    <h3>Return Request</h3>
+    <p style="font-size:14px;color:#555;">Select a reason for return:</p>
+    <select id="returnReason">
+      <option value="">-- Choose Reason --</option>
+      <option value="Damaged product">Damaged product</option>
+      <option value="Wrong item delivered">Wrong item delivered</option>
+      <option value="Product quality issue">Product quality issue</option>
+      <option value="Other">Other</option>
+    </select>
+    <textarea id="otherReason" placeholder="Please specify reason..." style="display:none;height:60px;"></textarea>
+    <div style="margin:8px 0;">
+      <input type="checkbox" id="unbroken">
+      <label for="unbroken" style="font-size:14px;">Item is in unbroken condition</label>
+    </div>
+    <div style="text-align:center;margin-top:10px;">
+      <button id="confirmReturnBtn" style="background:#4caf50;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;">OK</button>
+      <button id="cancelReturnBtn" style="background:#ccc;color:#000;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+</div>
+<!-- 🏦 Refund Options Popup -->
+<div id="refundPopup" style="display:none;">
+  <div class="popup-content" style="max-width:450px; margin:auto; background:#fff; border-radius:10px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+    <h3 style="text-align:center;">💰 Refund Method</h3>
+    <p style="text-align:center; font-size:14px; color:#555;">Select how you want to receive your refund</p>
+
+    <div style="display:flex; justify-content:space-around; flex-wrap:wrap; margin-top:15px; gap:10px;">
+      <button id="selectBank" style="padding:8px 14px; border:1px solid #333; border-radius:8px; cursor:pointer;">🏦 Bank Account</button>
+      <button id="selectQR" style="padding:8px 14px; border:1px solid #333; border-radius:8px; cursor:pointer;">📱 Upload QR</button>
+      <button id="selectUniPickCash" style="padding:8px 14px; border:1px solid #333; border-radius:8px; cursor:pointer; background:#fffbe6;">💎 UniPick Cash</button>
+    </div>
+
+    <!-- ✅ UniPick Cash Option -->
+    <div id="uniPickCashOption" style="display:none; text-align:center; margin-top:20px;">
+      <p style="font-size:14px; color:#555;">
+        💎 Your refund will be added directly to your <strong>UniPick Wallet</strong> as <strong>UniPick Cash</strong>.<br>
+        You can use it for your next purchase instantly.
+      </p>
+      <button type="button" id="confirmUniPickCash" style="margin-top:15px; background:#4caf50; color:#fff; border:none; padding:10px; border-radius:6px; width:100%;">Confirm UniPick Cash</button>
+    </div>
+
+    <!-- 🏦 BANK DETAILS FORM -->
+    <form id="bankForm" style="display:none; margin-top:20px;">
+      <label>Bank Name:</label>
+      <select id="bankName" style="width:100%; padding:8px; border-radius:6px; margin-top:5px;">
+        <option value="">-- Select Bank --</option>
+        <option>Nabil Bank</option>
+        <option>Global IME Bank</option>
+        <option>NIC Asia Bank</option>
+        <option>Prabhu Bank</option>
+        <option>Himalayan Bank</option>
+        <option>Machhapuchhre Bank</option>
+        <option>Kumari Bank</option>
+        <option>Everest Bank</option>
+        <option>Siddhartha Bank</option>
+        <option>Standard Chartered</option>
+      </select>
+
+      <label style="margin-top:10px;">Account Holder Name:</label>
+      <input type="text" id="accHolder" style="width:100%; padding:8px; border-radius:6px; margin-top:5px;">
+
+      <label style="margin-top:10px;">Account Number:</label>
+      <input type="text" id="accNumber" style="width:100%; padding:8px; border-radius:6px; margin-top:5px;">
+
+      <label style="margin-top:10px;">Mobile Number:</label>
+      <input type="text" id="mobile" style="width:100%; padding:8px; border-radius:6px; margin-top:5px;">
+
+      <div style="margin-top:10px;">
+        <input type="checkbox" id="rememberDetails"> <label for="rememberDetails">Remember my details</label>
+      </div>
+
+      <p style="font-size:12px; color:#a00; margin-top:10px;">
+        ⚠️ Please ensure details are correct; the company will not be responsible for mismatches.
+      </p>
+
+      <button type="button" id="submitBankDetails" style="margin-top:15px; background:#4caf50; color:#fff; border:none; padding:10px; border-radius:6px; width:100%;">Submit</button>
+    </form>
+
+    <!-- 📱 QR OPTION -->
+    <div id="qrOption" style="display:none; text-align:center; margin-top:20px;">
+      <label>Upload your QR Code:</label>
+      <input type="file" id="qrUpload" accept="image/*" style="margin-top:10px;">
+      <button type="button" id="submitQR" style="margin-top:15px; background:#4caf50; color:#fff; border:none; padding:10px; border-radius:6px; width:100%;">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Replacement Reason Popup -->
+<div id="replacementReasonPopup" class="popup-overlay">
+  <div class="popup-content">
+    <h3>Select Replacement Reason</h3>
+
+    <select id="replacementReason">
+      <option value="">-- Select Reason --</option>
+      <option value="Size issue">Size issue</option>
+      <option value="Color mismatch">Color mismatch</option>
+      <option value="Defective item">Defective item</option>
+      <option value="Received wrong product">Received wrong product</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <input type="text" id="replacementOtherReason" placeholder="Enter custom reason" style="display:none;">
+
+    <div style="margin-top:15px;">
+      <button id="confirmReplacementBtn">Confirm</button>
+      <button id="cancelReplacementBtn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="toast" class="toast"></div>
+
+<script>
+
+
+
+  
+document.addEventListener("DOMContentLoaded", () => {
+  // helpers
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+      const cookies = document.cookie.split(";");
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === name + "=") {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  const orderId = "{{ order.id }}";
+  const wsProtocol = window.location.protocol === "https:" ? "wss" : "ws";
+  const wsUrl = `${wsProtocol}://${window.location.host}/ws/order/${orderId}/`;
+  let ws;
+
+  try {
+    ws = new WebSocket(wsUrl);
+    ws.onmessage = (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        const toast = document.getElementById("toast");
+        toast.textContent = data.message || "New update";
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 3000);
+      } catch (err) {
+        console.warn("Invalid WS message", err);
+      }
+    };
+  } catch (err) {
+    console.warn("WebSocket failed", err);
+  }
+
+  /* ======================
+     ✅ Selectable Products
+     ====================== */
+  const itemCards = document.querySelectorAll(".order-item-card");
+  itemCards.forEach((card) => {
+    const checkbox = card.querySelector(".select-item");
+    if (checkbox) {
+      checkbox.addEventListener("click", (e) => e.stopPropagation());
+      card.addEventListener("click", (e) => {
+        if (e.target.tagName.toLowerCase() === "input") return;
+        checkbox.checked = !checkbox.checked;
+      });
+    }
+  });
+
+  function getSelectedItems() {
+    return Array.from(document.querySelectorAll(".select-item:checked")).map(
+      (cb) => cb.value
+    );
+  }
+
+  /* ======================
+     🔁 RETURN FLOW
+     ====================== */
+  const returnBtn = document.getElementById("returnSelectedBtn");
+  const returnPopup = document.getElementById("returnPopup");
+  const refundPopup = document.getElementById("refundPopup");
+  const confirmReturnBtn = document.getElementById("confirmReturnBtn");
+  const cancelReturnBtn = document.getElementById("cancelReturnBtn");
+  const reasonSelect = document.getElementById("returnReason");
+  const otherReason = document.getElementById("otherReason");
+  const unbroken = document.getElementById("unbroken");
+
+  reasonSelect?.addEventListener("change", () => {
+    otherReason.style.display =
+      reasonSelect.value === "Other" ? "block" : "none";
+  });
+
+  returnBtn?.addEventListener("click", () => {
+    const selected = getSelectedItems();
+    if (!selected.length)
+      return alert("⚠️ Please select at least one item to return.");
+    returnPopup.style.display = "flex";
+    returnPopup.dataset.items = JSON.stringify(selected);
+  });
+
+  confirmReturnBtn?.addEventListener("click", () => {
+    const reason =
+      reasonSelect.value === "Other"
+        ? otherReason.value.trim()
+        : reasonSelect.value;
+    if (!reason) return alert("⚠️ Please select a reason.");
+    if (!unbroken.checked)
+      return alert("⚠️ Please confirm item condition.");
+
+    returnPopup.style.display = "none";
+    refundPopup.style.display = "flex";
+    refundPopup.dataset.reason = reason;
+    refundPopup.dataset.items = returnPopup.dataset.items;
+  });
+
+  cancelReturnBtn?.addEventListener(
+    "click",
+    () => (returnPopup.style.display = "none")
+  );
+
+  /* ======================
+     💰 REFUND FLOW
+     ====================== */
+  const bankForm = document.getElementById("bankForm");
+  const qrOption = document.getElementById("qrOption");
+
+  document.getElementById("selectBank")?.addEventListener("click", () => {
+    bankForm.style.display = "block";
+    qrOption.style.display = "none";
+  });
+
+  document.getElementById("selectQR")?.addEventListener("click", () => {
+    bankForm.style.display = "none";
+    qrOption.style.display = "block";
+  });
+
+  function finalizeRefund() {
+    const reason = refundPopup.dataset.reason || "";
+    const items = JSON.parse(refundPopup.dataset.items || "[]");
+    const url = `/order/${orderId}/return/`;
+    const csrf = getCookie("csrftoken");
+
+    fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrf,
+      },
+      body: JSON.stringify({ reason, items }),
+    })
+      .then((r) => {
+        if (r.ok) {
+          window.location.reload();
+        } else {
+          alert("⚠️ Something went wrong submitting return.");
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        alert("⚠️ Network error. Please try again.");
+      });
+  }
+
+  document.getElementById("submitBankDetails")?.addEventListener("click", () => {
+    const bankName = document.getElementById("bankName").value;
+    const accHolder = document.getElementById("accHolder").value;
+    const accNumber = document.getElementById("accNumber").value;
+    const mobile = document.getElementById("mobile").value;
+    if (!bankName || !accHolder || !accNumber || !mobile)
+      return alert("⚠️ Please fill all bank details.");
+    finalizeRefund();
+  });
+
+  document.getElementById("submitQR")?.addEventListener("click", () => {
+    finalizeRefund();
+  });
+
+  /* ======================
+     🔄 REPLACEMENT FLOW
+     ====================== */
+  (async function () {
+    const replacementBtn = document.getElementById("replacementSelectedBtn");
+    const replacementPopup = document.getElementById("replacementReasonPopup");
+    const replacementReasonSelect =
+      document.getElementById("replacementReason");
+    const replacementOtherReason = document.getElementById(
+      "replacementOtherReason"
+    );
+    const confirmReplacementBtn = document.getElementById(
+      "confirmReplacementBtn"
+    );
+    const cancelReplacementBtn = document.getElementById(
+      "cancelReplacementBtn"
+    );
+
+    function getSelectedItems() {
+      return Array.from(
+        document.querySelectorAll('input[name="selected_items"]:checked')
+      ).map((cb) => cb.value);
+    }
+
+    replacementReasonSelect?.addEventListener("change", () => {
+      replacementOtherReason.style.display =
+        replacementReasonSelect.value === "Other" ? "block" : "none";
+    });
+
+    replacementBtn?.addEventListener("click", () => {
+      const selected = getSelectedItems();
+      if (!selected.length)
+        return alert("⚠️ Please select at least one item for replacement.");
+      replacementPopup.style.display = "flex";
+      replacementPopup.dataset.items = JSON.stringify(selected);
+    });
+
+    cancelReplacementBtn?.addEventListener("click", () => {
+      replacementPopup.style.display = "none";
+    });
+
+    confirmReplacementBtn?.addEventListener("click", async () => {
+      const reason =
+        replacementReasonSelect.value === "Other"
+          ? replacementOtherReason.value.trim()
+          : replacementReasonSelect.value;
+      if (!reason) return alert("⚠️ Please select a replacement reason.");
+      const items = JSON.parse(replacementPopup.dataset.items || "[]");
+      if (!items.length) return alert("⚠️ No items selected.");
+
+      const orderId = "{{ order.id }}";
+      const csrf = getCookie("csrftoken");
+
+      try {
+        const res = await fetch(`/order/${orderId}/replacement/`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrf,
+          },
+          body: JSON.stringify({ items, reason }),
+        });
+
+        if (!res.ok) {
+          let errMsg = "Replacement request failed.";
+          try {
+            const data = await res.json();
+            if (data?.error) errMsg = data.error;
+          } catch (_) {}
+          return alert("⚠️ " + errMsg);
+        }
+
+        const qs = new URLSearchParams({
+          type: "replacement",
+          order: orderId,
+          items: items.join(","),
+          reason: reason,
+        }).toString();
+
+        window.location.href = `/refund/?${qs}`;
+      } catch (err) {
+        console.error("Replacement submit error:", err);
+        alert("⚠️ Network error while submitting replacement.");
+      }
+    });
+  })();
+
+  /* ======================
+     ⭐ REVIEW FLOW (FINAL)
+     ====================== */
+     /* ======================
+   ⭐ REVIEW FLOW (FINAL - SAFE VERSION)
+   ====================== */
+const popup = document.getElementById("reviewPopup");
+const orderStatus = "{{ order.status|default:'' }}";
+const showPopup = "{{ show_review_popup|yesno:'true,false' }}";
+const existingOrderId = typeof orderId !== "undefined" ? orderId : "{{ order.id|default:'' }}";
+const popupKey = `review_shown_${existingOrderId}`;
+
+if (orderStatus === "Delivered" && showPopup === "true") {
+  setTimeout(() => {
+    popup?.classList.add("show");
+    popup.style.display = "flex";
+  }, 1000);
+}
+
+const starsProduct = document.querySelectorAll("#productStars .star");
+const starsRider = document.querySelectorAll("#riderStars .star");
+let productRating = 0,
+  riderRating = 0;
+
+function handleStars(stars, callback) {
+  stars.forEach((star) => {
+    star.addEventListener("click", function () {
+      const value = parseInt(this.dataset.value, 10);
+      stars.forEach((s) => s.classList.remove("active"));
+      for (let i = 0; i < value; i++) stars[i].classList.add("active");
+      callback(value);
+    });
+  });
+}
+
+handleStars(starsProduct, (val) => (productRating = val));
+handleStars(starsRider, (val) => (riderRating = val));
+
+document
+  .getElementById("reviewForm")
+  ?.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const orderItemId = document.getElementById("orderItemInput").value;
+    if (!orderItemId)
+      return alert("⚠️ Please select which product to review.");
+
+    const formData = new FormData(this);
+    formData.append("product_rating", productRating);
+    formData.append("rider_rating", riderRating);
+
+    try {
+      const csrf = getCookie("csrftoken");
+      const response = await fetch(
+        "{% url 'shop:submit_combined_review' order.id %}",
+        {
+          method: "POST",
+          headers: { "X-CSRFToken": csrf },
+          body: formData,
+          credentials: "same-origin",
+        }
+      );
+
+      const contentType = response.headers.get("content-type") || "";
+      let data = null;
+
+      if (contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        console.warn("Non-JSON response:", text);
+        alert("⚠️ Unexpected server response — check console for details.");
+        return;
+      }
+
+      if (!response.ok || (data && data.ok === false)) {
+        console.error("❌ Review submission failed:", data);
+        const errMsg = (data && data.error)
+          ? data.error
+          : `HTTP ${response.status}`;
+        alert("⚠️ Something went wrong: " + errMsg);
+        return;
+      }
+
+      alert("🎉 Thank you for your feedback!");
+      popup.classList.remove("show");
+      popup.style.display = "none";
+      window.location.reload();
+    } catch (err) {
+      console.error("Network or script error:", err);
+      alert("⚠️ Network error — check console for details.");
+    }
+  });
+
+}); // ✅ Properly closed all listeners and blocks
+// 🪙 Refund option buttons
+document.getElementById("selectBank").addEventListener("click", function () {
+  document.getElementById("bankForm").style.display = "block";
+  document.getElementById("qrOption").style.display = "none";
+  document.getElementById("uniPickCashOption").style.display = "none";
+});
+
+document.getElementById("selectQR").addEventListener("click", function () {
+  document.getElementById("qrOption").style.display = "block";
+  document.getElementById("bankForm").style.display = "none";
+  document.getElementById("uniPickCashOption").style.display = "none";
+});
+
+document.getElementById("selectUniPickCash").addEventListener("click", function () {
+  document.getElementById("uniPickCashOption").style.display = "block";
+  document.getElementById("bankForm").style.display = "none";
+  document.getElementById("qrOption").style.display = "none";
+});
+document.getElementById("confirmUniPickCash").addEventListener("click", function() {
+  if (confirm("Are you sure you want to receive your refund as UniPick Cash?")) {
+    window.location.href = `/refund/unipick/{{ order.id }}/`; 
+    // Replace with your actual Django URL path
+  }
+});
+
+</script>
+
+
+</body>
+</html>

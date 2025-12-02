@@ -1,0 +1,90 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Enable Google Authenticator</title>
+    <style>
+        body {
+            font-family: Poppins, sans-serif;
+            background: #f6f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .box {
+            width: 420px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        img.qr {
+            margin: 20px 0;
+            width: 200px;
+            height: 200px;
+            border: 4px solid #ddd;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            text-align: center;
+            font-size: 18px;
+            letter-spacing: 3px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            border-radius: 8px;
+            background: #4e74ff;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .secret-box {
+            background: #eef3ff;
+            padding: 8px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Google Authenticator Setup</h2>
+
+    <p>Scan the QR code below using Google Authenticator app.</p>
+
+    <!-- Show QR -->
+    <img class="qr"
+         src="https://api.qrserver.com/v1/create-qr-code/?data={{ qr_uri }}&size=200x200">
+
+    <div class="secret-box">Secret Key: {{ secret }}</div>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="code" placeholder="Enter 6-digit code" required>
+        <button type="submit">Enable 2FA</button>
+    </form>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,196 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Chat Queue</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css">
+
+    <style>
+        body { background: #f7f7f7; }
+        .queue-card {
+            border-radius: 12px;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .queue-item {
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+        }
+        .queue-item:last-child {
+            border-bottom: none;
+        }
+        /* Make the badge look clickable */
+        .status-badge {
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 8px;
+            cursor: pointer; /* Add pointer cursor */
+            transition: opacity 0.2s;
+        }
+        .status-badge:hover {
+             opacity: 0.8;
+        }
+        .badge-waiting { background: #ffc107; }
+
+        #queueBadge {
+            background: red;
+            padding: 3px 9px;
+            border-radius: 50%;
+            color: white;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<audio id="queueSound" src="{% static 'Sound/sendmessage.mp3' %}" preload="auto"></audio>
+
+<div class="container py-5">
+
+    <h2 class="mb-4">
+        Admin Live Chat Queue 
+        <span id="queueBadge">0</span>
+    </h2>
+
+    <div class="queue-card">
+        <h5 class="mb-3">Waiting Users</h5>
+
+        <div id="queue-list">
+            </div>
+
+        <p id="empty-msg" class="text-muted text-center mt-3">No users waiting...</p>
+    </div>
+</div>
+<script>
+const adminId = "{{ request.user.id }}"; 
+const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
+const ws = new WebSocket(wsScheme + "://" + window.location.host + "/ws/support/admin/queue/");
+
+const queueList = document.getElementById("queue-list");
+const emptyMsg = document.getElementById("empty-msg");
+const queueBadge = document.getElementById("queueBadge");
+const queueSound = document.getElementById("queueSound");
+
+let lastQueueCount = 0;
+
+// NEW: Function to check status without accepting the chat
+function checkUserStatus(sessionId) {
+    if (ws.readyState !== WebSocket.OPEN) {
+        alert("Connection not ready. Reload page.");
+        return;
+    }
+    // Send the new action type to the Admin backend
+    ws.send(JSON.stringify({
+        action: "check_status", 
+        session_id: sessionId
+    }));
+}
+
+
+// UPDATED: renderQueueItem to use index for position and checkUserStatus for click
+function renderQueueItem(item, index) {
+    const sid = item.session_id || "unknown"; 
+    const username = item.username || "Guest";
+    const position = index + 1; // Calculate 1-based position
+    const status = item.status || "Waiting"; 
+    
+    return `
+        <div class="queue-item d-flex justify-content-between align-items-center" id="item-${sid}">
+            <div>
+                <strong>${username}</strong><br>
+                <small>Session: ${sid}</small>
+            </div>
+            <div>
+                <span class="status-badge badge-waiting" onclick="checkUserStatus('${sid}')">
+                    ${status} #${position}
+                </span>
+                <button class="btn btn-sm btn-success ms-2" onclick="acceptChat('${sid}')">Accept</button>
+            </div>
+        </div>
+    `;
+}
+
+// UPDATED: renderQueue to pass the index (position)
+function renderQueue(queue) {
+    queueList.innerHTML = "";
+    if (!Array.isArray(queue) || queue.length === 0) {
+        updateBadge(0);
+        updateEmptyState();
+        return;
+    }
+    const frag = [];
+    // Pass index as second argument to renderQueueItem
+    queue.forEach((it, index) => frag.push(renderQueueItem(it, index))); 
+    queueList.innerHTML = frag.join("");
+    updateBadge(queue.length);
+    updateEmptyState();
+}
+
+function updateEmptyState() {
+    emptyMsg.style.display = queueList.children.length === 0 ? "block" : "none";
+}
+
+function updateBadge(count) {
+    queueBadge.innerText = count;
+}
+
+function normalizeQueue(payload) {
+    if (!payload) return [];
+    if (Array.isArray(payload)) {
+        return payload;
+    }
+    return [];
+}
+
+// WebSocket handler (NO CHANGES NEEDED HERE FOR THIS FIX, ASSUMING YOUR SERVER LOGIC IS CORRECT)
+ws.onmessage = function (event) {
+    let data;
+    try { data = JSON.parse(event.data); } catch (e) { return; }
+
+    // Consolidate handling for initial list (user_list) and updates (queue_snapshot)
+    if (data.type === "user_list" || data.type === "queue_snapshot") { 
+        const queue = normalizeQueue(data.users || data.payload || data.queue);
+        
+        if (queue.length > lastQueueCount) {
+            // New join sound alert
+            try { queueSound.play(); } catch (e) {}
+        }
+        
+        lastQueueCount = queue.length;
+        renderQueue(queue); 
+        return;
+    }
+
+    if (data.type === "admin.accepted") {
+        // This block MUST only run when the Admin clicks the explicit "Accept" button
+        if ((String(data.admin_id) === String(adminId)) || data.admin_id == adminId) {
+            window.location.href = `/support/admin/chat/${data.session_id}/`;
+        } 
+        return;
+    }
+    
+    // NOTE: The server does not send a confirmation message for "check_status" back to the admin, 
+    // so this handler shouldn't need a specific block for it.
+};
+
+// Accept button action (unchanged)
+function acceptChat(sessionId) {
+    if (ws.readyState !== WebSocket.OPEN) {
+        alert("Connection not ready. Reload page.");
+        return;
+    }
+    ws.send(JSON.stringify({
+        action: "accept_chat",
+        admin_id: adminId,
+        session_id: sessionId
+    }));
+}
+</script>
+
+</body>
+</html>

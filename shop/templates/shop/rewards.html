@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="reward-container" style="max-width:900px;margin:40px auto;background:#fff;padding:30px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);font-family:'Poppins',sans-serif;">
+  <h2 style="text-align:center;">🎁 My Rewards</h2>
+  
+  <div style="display:flex;justify-content:space-around;margin-top:20px;">
+    <div><strong>Current Points:</strong> {{ profile.reward_points }}</div>
+    <div><strong>Tier:</strong> {{ profile.membership_tier }}</div>
+    <div><strong>Balance:</strong> ₹{{ profile.balance }}</div>
+  </div>
+
+  <hr style="margin:20px 0;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <h3>Reward History</h3>
+    <select id="filterSelect" style="padding:6px 10px;border-radius:6px;border:1px solid #ccc;">
+      <option value="ALL">All</option>
+      <option value="EARNED">Earned</option>
+      <option value="REDEEMED">Redeemed</option>
+      <option value="DEDUCTED">Deducted</option>
+      <option value="REFERRAL">Referral</option>
+      <option value="REVIEW">Review</option>
+      <option value="SIGNUP">Signup Bonus</option>
+    </select>
+  </div>
+
+  <table style="width:100%;border-collapse:collapse;text-align:center;margin-top:15px;">
+    <thead style="background:#f2f2f2;">
+      <tr>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Description</th>
+        <th>Points</th>
+      </tr>
+    </thead>
+    <tbody id="transactionTable">
+      {% for tx in transactions %}
+        <tr class="tx-row" data-type="{{ tx.transaction_type }}" style="border-bottom:1px solid #ddd;">
+          <td>{{ tx.created_at|date:"M d, Y H:i" }}</td>
+          <td>
+            {% if tx.transaction_type == 'EARNED' %} 🟢 Earned {% endif %}
+            {% if tx.transaction_type == 'REDEEMED' %} 🟡 Redeemed {% endif %}
+            {% if tx.transaction_type == 'DEDUCTED' %} 🔴 Deducted {% endif %}
+            {% if tx.transaction_type == 'REFERRAL' %} 🤝 Referral {% endif %}
+            {% if tx.transaction_type == 'REVIEW' %} ⭐ Review {% endif %}
+            {% if tx.transaction_type == 'SIGNUP' %} 🎉 Signup Bonus {% endif %}
+          </td>
+          <td>{{ tx.description }}</td>
+          <td>{{ tx.points }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">No transactions yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  document.getElementById('filterSelect').addEventListener('change', function() {
+    const selected = this.value;
+    const rows = document.querySelectorAll('.tx-row');
+    rows.forEach(row => {
+      if (selected === 'ALL' || row.dataset.type === selected) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+</script>
+{% endblock %}

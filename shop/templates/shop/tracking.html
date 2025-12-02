@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Your Order - Uni pick</title>
+  <!-- Link to the CSS file (Ensure the correct path to your style.css) -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <div class="tracking-container">
+    <div class="tracking-box">
+      <h2>📦 Track Your Order</h2>
+      <!-- In the case of a valid order, you will dynamically show the order status -->
+      <div id="trackingResult">
+        {% if order %}
+          <h3>Status for Order ID: {{ order.id }}</h3>
+          <ul>
+            <li>✅ Order Placed</li>
+            <li>✅ Packed</li>
+            {% if order.status == 'In Transit' %}
+              <li>🚚 In Transit</li>
+            {% endif %}
+            {% if order.status == 'Out for Delivery' %}
+              <li>⏳ Out for Delivery</li>
+            {% endif %}
+            <li>Estimated Delivery: <strong>{{ order.delivery_date }}</strong></li>
+          </ul>
+        {% else %}
+          <p>Please enter a valid Order ID to track your order.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

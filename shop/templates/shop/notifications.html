@@ -1,0 +1,303 @@
+{% load static %}
+
+<!-- ===============================
+       NOTIFICATION UI + JS
+ =============================== -->
+
+<!-- 🔔 Notification Bell -->
+<div class="notif-bell" id="notifBell" style="position:relative;">
+  <i class="fa fa-bell"></i>
+  <span id="notifBadge" class="notif-badge">0</span>
+</div>
+
+<!-- 🔔 Notification Panel -->
+<div id="notifPanel" class="notif-panel">
+  <div class="notif-panel-header" style="padding:15px; border-bottom:1px solid #eee;">
+    <h4 style="margin:0;">Customer Notifications</h4>
+  </div>
+
+  <div id="notifList" class="notif-list" style="padding:15px;"></div>
+
+  <div style="padding:12px; border-top:1px solid #eee; text-align:right;">
+    <button class="btn primary" id="closePanelBtn">Close</button>
+  </div>
+</div>
+
+<!-- 🔔 Toast Notification -->
+<div id="notifToast" class="notif-toast" 
+     style="display:none; position:fixed; bottom:20px; right:20px; background:#fff;
+            padding:12px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15); 
+            align-items:center; gap:12px;">
+  
+  <img id="notifToastImg" src="{% static 'images/LogoUni.png' %}" 
+       style="width:40px; height:40px; border-radius:6px;">
+
+  <div>
+    <strong id="notifToastTitle">Title</strong>
+    <p id="notifToastBody" style="margin:4px 0 0; font-size:14px;"></p>
+  </div>
+</div>
+
+<!-- 🔔 Notification Sound -->
+<audio id="notifSound" src="{% static 'sounds/notify.mp3' %}" preload="auto"></audio>
+
+
+<!-- =============== CSS (ONLY NOTIFICATIONS) =============== -->
+<style>
+.notif-bell {
+  cursor: pointer;
+  color: #ff4fa3;
+  display: flex;
+  align-items: center;
+}
+.notif-bell i {
+  font-size: 20px;
+  color: #ff4fa3;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #ff3333;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  color: #fff;
+  display: none;
+}
+
+/* PANEL */
+.notif-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 380px;
+  height: 100vh;
+  background: #fff;
+  z-index: 99999;
+  border-left: 1px solid #eee;
+  transform: translateX(100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s ease;
+}
+.notif-panel.open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.notif-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+}
+.notif-item img {
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.notif-item .meta h5 {
+  margin: 0;
+  font-size: 15px;
+}
+.notif-item .meta p {
+  margin: 2px 0;
+  font-size: 13px;
+  color: #444;
+}
+
+@media (max-width:700px) {
+  .notif-panel {
+    width: 100%;
+  }
+}
+</style>
+
+
+<!-- =========== JAVASCRIPT (FULL NOTIFICATION SYSTEM) =========== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging.js";
+
+/* --------------------------------
+        FIREBASE CONFIG
+-------------------------------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyCe2P2F6k9xvy2t71DtCGUxaoC3gxzeKHs",
+  authDomain: "unipick-97be6.firebaseapp.com",
+  projectId: "unipick-97be6",
+  storageBucket: "unipick-97be6.firebasestorage.app",
+  messagingSenderId: "885476484930",
+  appId: "1:885476484930:web:fc8c99efeec6e78a85cadb"
+};
+
+const VAPID_KEY =
+  "BHansJBbib7AWu-rcCOM2ln8UV90dKqRYB7yRJAJQSx3rV9LcTMMc37B1BIa5cSibJNEUW5a6HjjFwhw_lT1I2I";
+
+const DEFAULT_AVATAR = "{% static 'images/default-avatar.png' %}";
+const LS_KEY = "unipick_notifications_v1";
+
+const app = initializeApp(firebaseConfig);
+const messaging = getMessaging(app);
+
+/* --------------------------------
+        HELPERS
+-------------------------------- */
+function getCookie(name) {
+  const c = document.cookie.split(";").map(x => x.trim());
+  for (let i of c)
+    if (i.startsWith(name + "="))
+      return decodeURIComponent(i.split("=")[1]);
+  return null;
+}
+
+function playSound() {
+  const audio = document.getElementById("notifSound");
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+}
+
+function saveNotification(payload) {
+  const all = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+
+  const n = {
+    id: payload.data?.id || `n_${Date.now()}`,
+    title: payload.notification?.title || payload.data?.title || "Notification",
+    body: payload.notification?.body || payload.data?.body || "",
+    icon: payload.notification?.icon || payload.data?.icon || DEFAULT_AVATAR,
+    category: (payload.data?.category || "offers").toLowerCase(),
+    timestamp: new Date().toISOString(),
+    read: false,
+  };
+
+  all.unshift(n);
+  localStorage.setItem(LS_KEY, JSON.stringify(all.slice(0, 200)));
+  return n;
+}
+
+function loadNotifications() {
+  return JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+}
+
+function updateBadge() {
+  const badge = document.getElementById("notifBadge");
+  const all = loadNotifications();
+  const unread = all.filter(n => !n.read).length;
+
+  if (unread > 0) {
+    badge.style.display = "inline-block";
+    badge.innerText = unread > 99 ? "99+" : unread;
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+function renderNotifications() {
+  const list = document.getElementById("notifList");
+  const items = loadNotifications();
+
+  list.innerHTML = "";
+
+  if (items.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:18px;color:#666">No notifications</div>`;
+    return;
+  }
+
+  items.forEach(n => {
+    const row = document.createElement("div");
+    row.className = "notif-item";
+    row.innerHTML = `
+      <img src="${n.icon}">
+      <div class="meta">
+        <h5>${n.title}</h5>
+        <p>${n.body}</p>
+        <small>${new Date(n.timestamp).toLocaleString()}</small>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+/* --------------------------------
+      TOAST
+-------------------------------- */
+function showToast(n) {
+  document.getElementById("notifToastTitle").innerText = n.title;
+  document.getElementById("notifToastBody").innerText = n.body;
+  document.getElementById("notifToastImg").src = n.icon;
+
+  const toast = document.getElementById("notifToast");
+  toast.style.display = "flex";
+
+  setTimeout(() => (toast.style.display = "none"), 5000);
+}
+
+/* --------------------------------
+     FCM Foreground Message
+-------------------------------- */
+onMessage(messaging, payload => {
+  const saved = saveNotification(payload);
+  renderNotifications();
+  updateBadge();
+  showToast(saved);
+  playSound();
+});
+
+/* --------------------------------
+        REGISTER SW
+-------------------------------- */
+async function registerSW() {
+  try {
+    const reg = await navigator.serviceWorker.register(
+      "{% static 'firebase-messaging-sw.js' %}"
+    );
+
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") return;
+
+    const token = await getToken(messaging, {
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: reg
+    });
+
+    if (token) {
+      fetch("{% url 'shop:fcm_subscribe' %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookie("csrftoken")
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({ token, topic: "all_users" })
+      });
+    }
+
+  } catch (error) {
+    console.error("SW REGISTER ERROR:", error);
+  }
+}
+
+/* --------------------------------
+          INIT
+-------------------------------- */
+window.addEventListener("load", () => {
+  registerSW();
+  updateBadge();
+  renderNotifications();
+});
+
+/* --------------------------------
+      PANEL TOGGLE
+-------------------------------- */
+document.getElementById("notifBell").onclick = () => {
+  document.getElementById("notifPanel").classList.toggle("open");
+};
+
+document.getElementById("closePanelBtn").onclick = () => {
+  document.getElementById("notifPanel").classList.remove("open");
+};
+</script>

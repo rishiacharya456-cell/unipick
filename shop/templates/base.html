@@ -1,0 +1,924 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Uni Pick - Beauty & Personal Care</title>
+
+  <!-- Static CSS files -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/Style2 (1).css' %}" />
+  <link rel="stylesheet" href="{% static 'css/Aboutus.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/joinus.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/Gifts.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/shipping.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/Return.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/privacy.css' %}" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+/* ------------------------
+   HEADER + NOTIFICATION UI
+   ------------------------ */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  padding: 8px 16px;
+  border-bottom: 1px solid #eee;
+  gap: 14px;
+}
+
+/* LOGO + NAME */
+.logo-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo img {
+  height: 120px;
+  width: 120px;
+  object-fit: contain;
+}
+.name-and-slogan h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #222;
+}
+.name-and-slogan p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: #ff4fa3;
+}
+
+/* SEARCH */
+.search-wrapper {
+  flex: 1;
+  display: flex;
+  max-width: 820px;
+  position: relative;
+}
+.search-wrapper input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  outline: none;
+}
+.search-wrapper .search-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: #ff4fa3;
+  cursor: pointer;
+}
+
+/* Live search dropdown */
+.search-results {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  background: #fff;
+  border: 1px solid #eee;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  border-radius: 8px;
+  z-index: 9999;
+  max-height: 56vh;
+  overflow: auto;
+  display: none;
+}
+.search-results.open { display: block; }
+
+.search-results .result-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: none;
+  color: #222;
+}
+.search-results .result-item:hover,
+.search-results .result-item.active {
+  background: #f7f7fb;
+}
+.search-results .result-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.search-results .result-meta h4 {
+  margin: 0;
+  font-size: 14px;
+}
+.search-results .result-meta p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #666;
+}
+
+/* RIGHT ICONS */
+.right-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.right-icons a, .notif-bell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  font-size: 15px;
+  color: #333;
+}
+.right-icons i, .notif-bell i {
+  color: #ff4fa3;
+  font-size: 20px;
+}
+
+/* BADGE */
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #ff3333;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  color: #fff;
+  display: none;
+}
+
+/* ------------------------
+   NEW NOTIF PANEL (SLIDE PANEL)
+   ------------------------ */
+.notif-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 380px;
+  height: 100vh;
+  background: #fff;
+  z-index: 99999;
+  border-left: 1px solid #eee;
+  transform: translateX(100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+.notif-panel.open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* notif panel internal */
+.notif-panel .notif-panel-header {
+  padding: 16px;
+  border-bottom: 1px solid #eee;
+  flex: 0 0 auto;
+}
+.notif-panel .notif-list {
+  padding: 12px;
+  overflow: auto;
+  flex: 1 1 auto;
+}
+
+/* ---------------- MOBILE ---------------- */
+@media (max-width: 700px) {
+
+  .top-bar {
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+
+  .logo img {
+    height: 120px;
+    width: 120px;
+  }
+
+  .search-wrapper {
+    order: 3;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .search-wrapper input {
+    font-size: 13px;
+  }
+
+  .right-icons {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+    padding-top: 3px;
+  }
+
+  .right-icons a,
+  .notif-bell {
+    font-size: 13px;
+  }
+
+  .right-icons i {
+    font-size: 15px;
+  }
+
+  /* FULLSCREEN overlay in mobile */
+  .notif-panel {
+    width: 100%;
+  }
+}
+
+/* small helper for empty results */
+.search-empty {
+  padding: 12px;
+  color: #666;
+  text-align: center;
+}
+
+
+.notif-list .notif-item,
+.notif-full-list .notif-item {
+  background:#fafafa;
+  padding:10px;
+  border-radius:6px;
+  margin-bottom:8px;
+  border:1px solid #eee;
+  font-size:14px;
+}
+
+.view-more-btn:hover {
+  background:#e5e5e5;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- Top Banner -->
+<div class="top-banner">
+  <span id="rotating-text">Nepal shopping!</span>
+</div>
+
+<!-- HEADER -->
+<header class="top-bar">
+
+  <div class="logo-text">
+    <div class="logo">
+      <img src="{% static 'images/LogoUni.png' %}" alt="Logo">
+    </div>
+    <div class="name-and-slogan">
+      <h1>Uni Pick</h1>
+      <p class="slogan">Pick Perfection, Pick the Uni Pick</p>
+    </div>
+  </div>
+
+  <!-- Search wrapper with live dropdown -->
+  <div class="search-wrapper" id="global-search">
+    <input id="search-input" type="text" placeholder="Search products, categories..." autocomplete="off">
+    <i class="fa fa-search search-icon" id="search-icon"></i>
+
+    <!-- Live results dropdown -->
+    <div id="search-results" class="search-results" role="listbox" aria-label="Search results"></div>
+  </div>
+
+  <div class="right-icons">
+
+    <div id="notifBell" class="notif-bell" style="position:relative;">
+      <i class="fa fa-bell"></i>
+      <span id="notifBadge" class="notif-badge">0</span>
+    </div>
+
+    <a href="{% url 'shop:cart' %}">
+      <i class="fas fa-shopping-cart"></i>
+      <span id="cart-count">{{ cart_count }}</span> Cart
+    </a>
+
+    <a href="{% url 'shop:Account' %}">
+      <i class="fas fa-user-circle"></i> Account
+    </a>
+
+    <a href="{% url 'shop:login' %}">
+      <i class="fas fa-sign-in-alt"></i> Login
+    </a>
+
+  </div>
+
+</header>
+
+<!-- optional back-up classic search form -->
+<form id="classic-search-form" method="get" action="{% url 'shop:skincare_search' %}" style="display:none;">
+  <input name="q" />
+  <button type="submit">Search</button>
+</form>
+
+
+<!-- Notification Panel -->
+<div id="notifPanel" class="notif-panel" aria-hidden="true">
+  
+  <div class="notif-panel-header">
+    <h4 style="margin:0;">Customer Notifications</h4>
+  </div>
+
+  <!-- MAIN NOTIFICATION LIST (shows FIRST 7 only) -->
+  <div id="notifList" class="notif-list">
+    <!-- JS will render notifications here -->
+  </div>
+
+  <!-- VIEW MORE BUTTON -->
+  <button id="viewMoreBtn" 
+          class="view-more-btn" 
+          style="display:none; width:100%; padding:10px; border:none; background:#f1f1f1; cursor:pointer;">
+    View More
+  </button>
+
+  <!-- FULL LIST (hidden until clicking 'View More') -->
+  <div id="notifFullList" 
+       class="notif-full-list" 
+       style="display:none; max-height:300px; overflow-y:auto; padding:10px; border-top:1px solid #eee;">
+    <!-- All notifications (scrollable) -->
+  </div>
+
+  <div style="padding:12px; border-top:1px solid #eee; text-align:right;">
+    <button class="btn primary" id="closePanelBtn">Close</button>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div id="notifToast" class="notif-toast" 
+     style="display:none; position:fixed; bottom:20px; right:20px; background:#fff; padding:12px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);">
+  <img id="notifToastImg" src="{% static 'images/LogoUni.png' %}" 
+       style="width:40px; height:40px; border-radius:6px;">
+  <strong id="notifToastTitle">Title</strong>
+  <p id="notifToastBody">Body</p>
+</div>
+
+
+<!-- Main Content -->
+{% block content %}
+{% endblock %}
+
+
+<!-- Notification sound (kept in static) -->
+<audio id="notifSound" src="{% static 'sound/receivedmessage.mp3' %}" preload="auto"></audio>
+
+<script type="module">
+/* ======================================================
+   Unified JS: Live Search + Notifications + FCM Subscriptions
+   ====================================================== */
+
+/* ------------------------------
+   Firebase & App Config (unchanged)
+   ------------------------------ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-messaging.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCe2P2F6k9xvy2t71DtCGUxaoC3gxzeKHs",
+  authDomain: "unipick-97be6.firebaseapp.com",
+  projectId: "unipick-97be6",
+  storageBucket: "unipick-97be6.firebasestorage.app",
+  messagingSenderId: "885476484930",
+  appId: "1:885476484930:web:fc8c99efeec6e78a85cadb"
+};
+
+const VAPID_KEY = "BHansJBbib7AWu-rcCOM2ln8UV90dKqRYB7yRJAJQSx3rV9LcTMMc37B1BIa5cSibJNEUW5a6HjjFwhw_lT1I2I";
+const DEFAULT_AVATAR = "{% static 'images/default-avatar.png' %}";
+const LS_KEY = "unipick_notifications_v1";
+
+const app = initializeApp(firebaseConfig);
+const messaging = getMessaging(app);
+
+/* ------------------------------------------------
+   Utilities
+   ------------------------------------------------ */
+function getCookie(name) {
+  const c = document.cookie.split(";").map(x => x.trim());
+  for (const i of c) {
+    if (i.startsWith(name + "=")) return decodeURIComponent(i.split("=")[1]);
+  }
+  return null;
+}
+
+function escapeHtml(str) {
+  if (!str) return "";
+  return String(str).replace(/[&<>"'`=\/]/g, s => ({
+    '&': "&amp;",
+    '<': "&lt;",
+    '>': "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+    "/": "&#x2F;",
+    "`": "&#x60;",
+    "=": "&#x3D;"
+  })[s]);
+}
+
+function playSound() {
+  const audio = document.getElementById("notifSound");
+  if (audio) {
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+  }
+}
+
+/* ------------------------------------------------
+   LocalStorage: save/load notifications
+   ------------------------------------------------ */
+function saveNotification(payload) {
+  const all = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+
+  const n = {
+    id: payload.data?.id || `n_${Date.now()}`,
+    title: payload.notification?.title || payload.data?.title || "Notification",
+    body: payload.notification?.body || payload.data?.body || "",
+    icon: payload.notification?.icon || payload.data?.icon || DEFAULT_AVATAR,
+    category: (payload.data?.category || "general").toLowerCase(),
+    product_id: payload.data?.product_id || payload.data?.product || null,
+    timestamp: new Date().toISOString(),
+    read: false
+  };
+
+  all.unshift(n);
+  localStorage.setItem(LS_KEY, JSON.stringify(all.slice(0, 200)));
+  return n;
+}
+
+function loadNotifications(filter = "all") {
+  const all = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+  return filter === "all" ? all : all.filter(n => n.category === filter);
+}
+
+/* ------------------------------------------------
+   UI: badge, render, rows
+   ------------------------------------------------ */
+function updateBadge() {
+  const badge = document.getElementById("notifBadge");
+  const all = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+  const unread = all.filter(n => !n.read).length;
+
+  if (!badge) return;
+
+  if (unread > 0) {
+    badge.style.display = "inline-block";
+    badge.innerText = unread > 99 ? "99+" : String(unread);
+  } else {
+    badge.style.display = "none";
+  }
+}
+
+function createNotifRow(it) {
+  const row = document.createElement("div");
+  row.className = "notif-item";
+  row.style.display = "flex";
+  row.style.gap = "10px";
+  row.style.padding = "10px";
+  row.style.alignItems = "center";
+  row.style.borderBottom = "1px solid #f1f1f1";
+
+  // Small category label for price-drop
+  const categoryLabel = it.category === "price_drop" ? `<span style="color:#28a745;margin-left:6px">💰 Price Drop</span>` : "";
+
+  row.innerHTML = `
+    <img class="avatar" src="${it.icon}" alt="avatar" style="width:48px;height:48px;border-radius:6px;object-fit:cover">
+    <div class="meta" style="flex:1">
+      <h5 style="margin:0;font-size:14px">
+        ${escapeHtml(it.title)} ${categoryLabel}
+      </h5>
+      <p style="margin:6px 0 0;font-size:13px;color:#666">${escapeHtml(it.body)}</p>
+      <small style="color:#999">${new Date(it.timestamp).toLocaleString()}</small>
+    </div>
+  `;
+
+  // Clicking a notification can open product if product_id exists
+  row.addEventListener("click", () => {
+    try {
+      const all = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+      const idx = all.findIndex(x => x.id === it.id);
+      if (idx > -1) {
+        all[idx].read = true;
+        localStorage.setItem(LS_KEY, JSON.stringify(all));
+      }
+      updateBadge();
+      if (it.product_id) {
+        window.location.href = `/product/${it.product_id}/`;
+      }
+    } catch (e) {
+      console.error("Notif-click error", e);
+    }
+  });
+
+  return row;
+}
+
+function renderNotifications(filter = "all") {
+  const list = document.getElementById("notifList");
+  const fullList = document.getElementById("notifFullList");
+  const viewMoreBtn = document.getElementById("viewMoreBtn");
+
+  const items = loadNotifications(filter);
+
+  if (list) list.innerHTML = "";
+  if (fullList) fullList.innerHTML = "";
+
+  if (!items || items.length === 0) {
+    if (list) list.innerHTML = '<div style="padding:18px;color:#666;text-align:center">No notifications</div>';
+    if (viewMoreBtn) viewMoreBtn.style.display = "none";
+    if (fullList) fullList.style.display = "none";
+    updateBadge();
+    return;
+  }
+
+  const firstSeven = items.slice(0, 7);
+
+  firstSeven.forEach(it => {
+    if (list) list.appendChild(createNotifRow(it));
+  });
+
+  items.forEach(it => {
+    if (fullList) fullList.appendChild(createNotifRow(it));
+  });
+
+  if (items.length > 7) {
+    if (viewMoreBtn) viewMoreBtn.style.display = "block";
+  } else {
+    if (viewMoreBtn) viewMoreBtn.style.display = "none";
+    if (fullList) fullList.style.display = "none";
+  }
+
+  updateBadge();
+}
+
+/* ------------------------------------------------
+   Service Worker + Token + Subscriptions
+   ------------------------------------------------ */
+async function subscribeToTopicOnServer(token, topic) {
+  try {
+    const res = await fetch("{% url 'shop:fcm_subscribe' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": getCookie("csrftoken")
+      },
+      credentials: "same-origin",
+      body: JSON.stringify({ token, topic })
+    });
+    return await res.json();
+  } catch (err) {
+    console.error("Topic subscribe error:", topic, err);
+    return null;
+  }
+}
+
+async function registerSwAndGetToken() {
+  try {
+    if (!("serviceWorker" in navigator)) return null;
+
+    const reg = await navigator.serviceWorker.register("{% static 'firebase-messaging-sw.js' %'}".replace(/'"/g,''), { scope: "./" }).catch(e => {
+      // In some environments the registration may not need options; fallback gracefully
+      return navigator.serviceWorker.register("{% static 'firebase-messaging-sw.js' %}");
+    });
+    console.log("SW REGISTERED:", reg);
+
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      console.warn("Notification permission not granted");
+      return null;
+    }
+
+    const token = await getToken(messaging, {
+      vapidKey: VAPID_KEY,
+      serviceWorkerRegistration: reg
+    }).catch(err => {
+      console.warn("getToken error", err);
+      return null;
+    });
+
+    if (!token) {
+      console.warn("FCM token not received");
+      return null;
+    }
+
+    console.log("FCM TOKEN:", token);
+    return { token, reg };
+  } catch (err) {
+    console.error("FCM registration error", err);
+    return null;
+  }
+}
+
+async function subscribeDefaultTopics(token) {
+  const topics = ["all_users", "cart_updates", "wishlist_updates"];
+  for (const topic of topics) {
+    const res = await subscribeToTopicOnServer(token, topic);
+    console.log("Subscribed to:", topic, res);
+  }
+}
+
+async function subscribePriceDropTopicIfNeeded(token) {
+  // Subscribe if we are on a product page with #product-id (input hidden or similar)
+  const productElem = document.getElementById("product-id");
+  if (productElem) {
+    const productId = productElem.value || productElem.dataset.productId || productElem.getAttribute("value");
+    if (productId) {
+      const topic = `price_drop_${productId}`;
+      const res = await subscribeToTopicOnServer(token, topic);
+      console.log("Subscribed to price drop topic:", topic, res);
+    }
+  }
+}
+
+/* ------------------------------------------------
+   Wishlist button hook - subscribe on wishlist add
+   (assumes button with id 'add-to-wishlist' exists)
+   ------------------------------------------------ */
+function attachWishlistHook(token) {
+  const btn = document.getElementById("add-to-wishlist");
+  if (!btn) return;
+  btn.addEventListener("click", async (ev) => {
+    // allow existing wishlist handlers to run, then subscribe
+    setTimeout(async () => {
+      const productElem = document.getElementById("product-id");
+      const pid = productElem?.value || productElem?.dataset?.productId || null;
+      if (pid && token) {
+        const topic = `price_drop_${pid}`;
+        const res = await subscribeToTopicOnServer(token, topic);
+        console.log("Subscribed to price drop after wishlist add:", topic, res);
+      }
+    }, 300); // small delay so server-side wishlist add can happen first
+  });
+}
+
+/* ------------------------------------------------
+   FCM foreground handling
+   ------------------------------------------------ */
+function handleForegroundMessage(payload) {
+  console.log("🔥 FCM RECEIVED (FOREGROUND):", payload);
+  const saved = saveNotification(payload);
+  playSound();
+
+  // Insert into top of notif list
+  const list = document.getElementById("notifList");
+  if (list) {
+    const rowHtml = `
+      <div class="notif-item" style="display:flex;gap:10px;padding:10px;border-bottom:1px solid #f1f1f1">
+        <img src="${saved.icon}" style="width:48px;height:48px;border-radius:6px;object-fit:cover">
+        <div class="meta">
+          <h5 style="margin:0;font-size:14px">${escapeHtml(saved.title)}</h5>
+          <p style="margin:6px 0 0;font-size:13px;color:#666">${escapeHtml(saved.body)}</p>
+          <small style="color:#999">${new Date().toLocaleString()}</small>
+        </div>
+      </div>
+    `;
+    list.insertAdjacentHTML("afterbegin", rowHtml);
+  }
+
+  updateBadge();
+}
+
+/* ------------------------------------------------
+   Init: Notifications (register SW, subscribe topics)
+   ------------------------------------------------ */
+async function initNotifications() {
+  try {
+    const resp = await registerSwAndGetToken();
+    if (!resp) return;
+    const { token } = resp;
+
+    await subscribeDefaultTopics(token);
+    await subscribePriceDropTopicIfNeeded(token);
+    attachWishlistHook(token);
+
+    // Listen for foreground messages
+    onMessage(messaging, (payload) => {
+      try { handleForegroundMessage(payload); } catch (e) { console.error(e); }
+    });
+
+    console.log("Notifications initialized");
+  } catch (err) {
+    console.error("initNotifications error", err);
+  }
+}
+
+/* ------------------------------------------------
+   UI Hooks: notif panel open/close and view more
+   ------------------------------------------------ */
+function initNotificationUI() {
+  document.getElementById("notifBell")?.addEventListener("click", () => {
+    const panel = document.getElementById("notifPanel");
+    if (!panel) return;
+    panel.classList.toggle("open");
+    panel.setAttribute('aria-hidden', panel.classList.contains('open') ? 'false' : 'true');
+  });
+
+  document.getElementById("closePanelBtn")?.addEventListener("click", () => {
+    const panel = document.getElementById("notifPanel");
+    if (!panel) return;
+    panel.classList.remove("open");
+    panel.setAttribute('aria-hidden', 'true');
+  });
+
+  document.getElementById("viewMoreBtn")?.addEventListener("click", () => {
+    const full = document.getElementById("notifFullList");
+    const list = document.getElementById("notifList");
+    if (!full || !list) return;
+    full.style.display = "block";
+    list.style.display = "none";
+    document.getElementById("viewMoreBtn").style.display = "none";
+  });
+}
+
+/* ------------------------------------------------
+   Live Search (modular, same logic as before)
+   ------------------------------------------------ */
+function initLiveSearch() {
+  const input = document.getElementById('search-input');
+  const resultsBox = document.getElementById('search-results');
+  const searchIcon = document.getElementById('search-icon');
+  if (!input || !resultsBox) return;
+
+  let activeIndex = -1;
+  let results = [];
+  let controller = null;
+
+  function debounce(fn, wait) {
+    let t;
+    return function(...args) {
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(this, args), wait);
+    };
+  }
+
+  function renderResults(items) {
+    results = items || [];
+    activeIndex = -1;
+    resultsBox.innerHTML = '';
+
+    if (!items || items.length === 0) {
+      resultsBox.innerHTML = '<div class="search-empty">No results</div>';
+      resultsBox.classList.add('open');
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+
+    items.forEach((it, idx) => {
+      const a = document.createElement('a');
+      a.className = 'result-item';
+      a.href = it.url || '#';
+      a.setAttribute('data-index', idx);
+
+      const imgSrc = it.image || DEFAULT_AVATAR;
+      a.innerHTML = `
+        <img src="${imgSrc}" alt="${escapeHtml(it.title)}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;margin-right:10px;float:left">
+        <div class="result-meta" style="overflow:hidden">
+          <h4 style="margin:0;font-size:14px">${escapeHtml(it.title)}</h4>
+          <p style="margin:6px 0 0;font-size:13px;color:#666">${escapeHtml(it.subtitle || '')}</p>
+        </div>
+      `;
+
+      a.addEventListener('click', (e) => {
+        resultsBox.classList.remove('open');
+      });
+      frag.appendChild(a);
+    });
+
+    resultsBox.appendChild(frag);
+    resultsBox.classList.add('open');
+  }
+
+  function updateActive(items) {
+    items.forEach(it => it.classList.remove('active'));
+    if (activeIndex >= 0 && items[activeIndex]) {
+      items[activeIndex].classList.add('active');
+      const el = items[activeIndex];
+      const rect = el.getBoundingClientRect();
+      const boxRect = resultsBox.getBoundingClientRect();
+      if (rect.bottom > boxRect.bottom) el.scrollIntoView(false);
+      if (rect.top < boxRect.top) el.scrollIntoView();
+    }
+  }
+
+  function onKeyDown(e) {
+    if (!resultsBox.classList.contains('open')) return;
+    const items = resultsBox.querySelectorAll('.result-item');
+    if (!items.length) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIndex = (activeIndex + 1) % items.length;
+      updateActive(items);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIndex = (activeIndex - 1 + items.length) % items.length;
+      updateActive(items);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeIndex >= 0 && items[activeIndex]) {
+        window.location = items[activeIndex].href;
+      } else {
+        const classic = document.getElementById('classic-search-form');
+        if (classic && classic.q) {
+          classic.q.value = input.value;
+          classic.submit();
+        }
+      }
+    } else if (e.key === 'Escape') {
+      resultsBox.classList.remove('open');
+    }
+  }
+
+  async function doSearch(q) {
+    const term = (q || '').trim();
+    if (!term || term.length < 2) {
+      resultsBox.classList.remove('open');
+      renderResults([]);
+      return;
+    }
+
+    if (controller) controller.abort();
+    controller = new AbortController();
+
+    const url = `{% url 'shop:api_search' %}?q=${encodeURIComponent(term)}`;
+
+    try {
+      const resp = await fetch(url, {
+        method: 'GET',
+        credentials: 'same-origin',
+        signal: controller.signal,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      if (!resp.ok) throw new Error('Network response not ok');
+      const data = await resp.json();
+      renderResults(data);
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      console.error('Search error', err);
+      renderResults([]);
+    }
+  }
+
+  const debouncedSearch = debounce((ev) => doSearch(ev.target.value), 220);
+
+  input.addEventListener('input', debouncedSearch);
+  input.addEventListener('keydown', onKeyDown);
+
+  document.addEventListener('click', (e) => {
+    const global = document.getElementById('global-search');
+    if (!global || !global.contains(e.target)) {
+      resultsBox.classList.remove('open');
+    }
+  });
+
+  const sicon = document.getElementById('search-icon');
+  sicon?.addEventListener('click', () => {
+    if (input.value.trim().length >= 2) doSearch(input.value.trim());
+    else {
+      const classic = document.getElementById('classic-search-form');
+      if (classic && classic.q) {
+        classic.q.value = input.value;
+        classic.submit();
+      }
+    }
+  });
+
+  // expose functions for debugging or manual calls
+  window.__unipick_search = { doSearch, renderResults };
+}
+
+/* ------------------------------------------------
+   Initialize everything on load
+   ------------------------------------------------ */
+window.addEventListener("load", () => {
+  try {
+    initLiveSearch();
+    initNotificationUI();
+    initNotifications();
+    updateBadge();
+    renderNotifications("all");
+  } catch (e) {
+    console.error("Initialization error", e);
+  }
+});
+</script>
+
+
+</body>
+</html>

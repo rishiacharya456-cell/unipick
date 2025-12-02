@@ -1,0 +1,169 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Derma — Scan (Laptop)</title>
+  <link rel="stylesheet" href="{% static 'derma/css/derma.css' %}">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body{font-family:Poppins,system-ui,Segoe UI,Arial;background:#f6f7fb;margin:0}
+    .wrap{max-width:1100px;margin:18px auto;padding:20px;display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:start}
+    .panel{background:#fff;border-radius:14px;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,0.06)}
+    .hero{height:400px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+    video{width:100%;border-radius:10px}
+    .controls{margin-top:12px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:#6b00ff;color:white;border:none;cursor:pointer}
+    .muted{color:#666;font-size:14px}
+    .qr img{width:260px}
+    @media(max-width:920px){.wrap{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- LEFT: webcam panel -->
+  <div class="panel">
+    <div class="hero" id="heroArea">
+      <div style="width:100%;max-width:720px;">
+        <video id="video" autoplay playsinline></video>
+      </div>
+
+      <div class="controls">
+        <button id="captureBtn" class="btn">📸 Capture from laptop</button>
+        <button id="showQR" class="btn" style="background:#0ea5a4">📱 Use phone (scan QR)</button>
+        <div style="margin-top:10px" class="muted">
+          If laptop camera is poor, scan QR with phone to take a high-quality selfie.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: QR -->
+  <div class="panel qr">
+    <h3 style="margin-top:0">Scan with your phone</h3>
+    <p class="muted">Open your phone camera, point at QR, take selfie — it will upload to this session automatically.</p>
+
+    <div style="text-align:center;margin:14px 0">
+      <img src="/Derma/qr/{{ session_id }}/" alt="QR code to scan">
+    </div>
+
+    <div style="text-align:center">
+      <div class="muted">Or open this URL on mobile:</div>
+      <div style="word-break:break-all;margin-top:8px;color:#111;font-weight:600">{{ mobile_url }}</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ------------------------------
+    GET CSRF TOKEN
+--------------------------------*/
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== "") {
+      const cookies = document.cookie.split(";");
+      for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + "=")) {
+              cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+              break;
+          }
+      }
+  }
+  return cookieValue;
+}
+const csrftoken = getCookie("csrftoken");
+
+
+/* ------------------------------
+    START WEBCAM
+--------------------------------*/
+const video = document.getElementById("video");
+const captureBtn = document.getElementById("captureBtn");
+const showQR = document.getElementById("showQR");
+
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => {
+      console.log("Camera stream OK");
+      video.srcObject = stream;
+  })
+  .catch(err => {
+      console.error("Camera error:", err);
+      alert("Camera is not accessible. Please allow permissions.");
+  });
+
+
+/* ------------------------------
+    CAPTURE + UPLOAD (LAPTOP)
+--------------------------------*/
+captureBtn.addEventListener("click", async () => {
+    console.log("📸 Capture clicked");
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+    const b64 = dataUrl.split(",")[1];
+
+    console.log("Uploading image...");
+
+    const resp = await fetch("/Derma/upload_capture/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrftoken
+        },
+        body: JSON.stringify({ image: b64 })
+    });
+
+    const j = await resp.json();
+    console.log("Server response:", j);
+
+    if (j.status === "ok") {
+        pollRedirect();
+    } else {
+        alert("Upload failed: " + (j.msg || "Unknown error"));
+    }
+});
+
+
+/* ------------------------------
+    QR BUTTON
+--------------------------------*/
+showQR.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+
+/* ------------------------------
+    POLLING AFTER UPLOAD
+--------------------------------*/
+let pollInterval = null;
+
+function pollRedirect() {
+    if (pollInterval) return;
+
+    pollInterval = setInterval(async () => {
+        const r = await fetch("/Derma/check_scan/");
+        const j = await r.json();
+
+        if (j.ready) {
+            clearInterval(pollInterval);
+            window.location.href = "/Derma/result/";
+        }
+    }, 1500);
+}
+
+// ❌ IMPORTANT: Do NOT auto run this
+// pollRedirect();  <-- removed
+</script>
+
+</body>
+</html>

@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login - UNI PICK</title>
+  <!-- Linking to the CSS file -->
+  <link rel="stylesheet" href="{% static 'css/auth-style.css' %}" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="split-container">
+    <!-- Left Side -->
+    <div class="left-panel">
+      <div class="overlay-text">
+        <h1>UNI PICK Admin Panel</h1>
+        <img src="{% static 'images/adminpage.png' %}" alt="Admin Illustration" class="left-illustration" />
+        <p>Manage. Monitor. Maintain.</p>
+      </div>
+    </div>
+
+    <!-- Right Side (Admin Login Form) -->
+    <div class="right-panel">
+      <img src="{% static 'images/LogoUni.png' %}" alt="UNI PICK Logo" class="logo" />
+      <h2>Admin Login</h2>
+      <form method="POST">
+        {% csrf_token %}
+        <input type="text" name="username" placeholder="👤 Admin Username" required />
+        <input type="password" id="admin-pass" name="password" placeholder="🔒 Password" required />
+
+        <label>
+          <input type="checkbox" onclick="togglePassword('admin-pass')" />
+          Show Password
+        </label>
+
+        <button type="submit">Login</button>
+
+        <!-- Links for "Forgot Password" and "Back to User Login" -->
+        <div class="links split-links">
+          <a href="#" class="left-link">Forgot Password?</a>
+          <a href="{% url 'shop:login' %}" class="right-link">Back to User Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript to toggle password visibility -->
+  <script>
+    function togglePassword(id) {
+      const field = document.getElementById(id);
+      field.type = field.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+</body>
+</html>

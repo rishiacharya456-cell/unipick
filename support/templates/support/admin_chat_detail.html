@@ -1,0 +1,296 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Admin Chat</title>
+    <link rel="stylesheet" href="{% static 'support/admin_chat.css' %}">
+    <style>
+        /* CSS for Attractive Admin Chat Section */
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 0;
+            background-color: #f0f2f5; 
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        #chat-container {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            max-width: 800px; 
+            margin: 20px auto;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 90vh; 
+        }
+
+        #chat-header {
+            padding: 15px 25px;
+            background-color: #007bff; 
+            color: white;
+            border-bottom: 1px solid #0056b3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #chatWith { 
+            margin: 0; 
+            font-size: 1.3em; 
+            font-weight: 600;
+        }
+
+        #status { 
+            font-size: 0.85em; 
+            color: #d8eaff; 
+            font-weight: 300;
+        }
+
+        #messages { 
+            flex-grow: 1;
+            overflow-y: auto; 
+            padding: 20px;
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            background-color: #fff;
+        }
+        
+        .msg-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 75%;
+        }
+        
+        .msg { 
+            padding: 12px 16px; 
+            border-radius: 20px; 
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .user {
+            align-self: flex-start;
+            background-color: #e5e5ea; 
+            color: #1c1c1e;
+            border-top-left-radius: 4px; 
+        }
+
+        .bot {
+            align-self: flex-start;
+            background-color: #ccf5ff; 
+            color: #004d40;
+            font-style: italic;
+            border: 1px solid #99e6ff;
+            border-top-left-radius: 4px;
+        }
+
+        .admin { 
+            align-self: flex-end;
+            background-color: #007bff; 
+            color: #fff; 
+            border-top-right-radius: 4px;
+        }
+
+        .msg-timestamp {
+            font-size: 0.75em;
+            margin-top: 4px;
+            padding: 0 8px;
+        }
+        
+        .admin + .msg-timestamp {
+            align-self: flex-end;
+            color: #99cfff;
+            opacity: 0.8;
+        }
+        
+        .user + .msg-timestamp, .bot + .msg-timestamp {
+            align-self: flex-start;
+            color: #999;
+            opacity: 0.7;
+        }
+
+
+        #input-area { 
+            padding: 15px 25px; 
+            border-top: 1px solid #eee; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #f9f9f9;
+        }
+
+        #msgInput { 
+            flex-grow: 1;
+            padding: 12px 18px; 
+            font-size: 1em; 
+            border: 1px solid #ccc;
+            border-radius: 25px; 
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        #msgInput:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+            outline: none;
+        }
+
+        #sendBtn { 
+            padding: 12px 25px; 
+            background-color: #007bff; 
+            color: white;
+            border: none;
+            border-radius: 25px; 
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out;
+        }
+        #sendBtn:hover {
+            background-color: #0056b3;
+        }
+        #sendBtn:active {
+            background-color: #004085;
+        }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+
+    <div id="chat-header">
+        <h2 id="chatWith">Chat Session: {{ session_id }}</h2>
+        <div id="status">Connecting...</div>
+    </div>
+
+    <div id="messages"></div>
+
+    <div id="input-area">
+        <input id="msgInput" type="text" placeholder="Type your message and hit Enter to send..." />
+        <button id="sendBtn">Send</button>
+    </div>
+
+</div>
+
+<script>
+(function(){
+const sessionId = "{{ session_id }}";
+const statusEl = document.getElementById('status');
+const messagesEl = document.getElementById('messages');
+if (!sessionId) {
+    statusEl.innerText = "ERROR: No session ID passed!";
+    return;
+}
+
+function wsUrl() {
+    return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws/support/admin/";
+}
+
+let ws = new WebSocket(wsUrl());
+
+ws.onopen = () => {
+    statusEl.innerText = "Connected (Online)";
+    ws.send(JSON.stringify({ action: "join_session", session_id: sessionId }));
+    ws.send(JSON.stringify({ action: "load_messages", session_id: sessionId }));
+};
+
+ws.onmessage = (ev) => {
+    let data;
+    try {
+        data = JSON.parse(ev.data);
+    } catch (e) {
+        console.error("Failed to parse message:", ev.data);
+        return;
+    }
+
+    if (data.session_id && data.session_id !== sessionId) {
+        return;
+    }
+
+    if (data.type === "history") {
+        messagesEl.innerHTML = "";
+        (data.messages || []).forEach(m => {
+            appendMessage(m.message, m.sender, m.timestamp); 
+        });
+        return;
+    }
+
+    if (data.type === "message") {
+        const sender = data.sender; 
+        if (sender === "user" || sender === "bot") {
+            appendMessage(data.message, sender, data.timestamp); 
+            return;
+        }
+    }
+    
+    if (data.type === "admin_system" || data.type === "ring") {
+        if (data.session_id === sessionId) statusEl.innerText = data.message;
+    }
+};
+
+ws.onclose = () => {
+    statusEl.innerText = "Disconnected. Retrying...";
+    setTimeout(()=>location.reload(), 1000); 
+};
+
+function appendMessage(txt, who, timestamp = null) {
+    let wrapper = document.createElement("div");
+    wrapper.className = "msg-wrapper";
+
+    let d = document.createElement("div");
+    d.className = "msg " + who;
+    
+    let senderPrefix = (who === "bot" ? "🤖 Bot: " : "");
+    d.innerText = senderPrefix + txt;
+    
+    wrapper.appendChild(d);
+
+    if (timestamp) {
+        let timeEl = document.createElement("div");
+        timeEl.className = "msg-timestamp";
+        try {
+            const date = new Date(timestamp);
+            timeEl.innerText = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+            timeEl.innerText = "";
+        }
+        wrapper.appendChild(timeEl);
+    }
+
+    messagesEl.appendChild(wrapper);
+    messagesEl.scrollTop = messagesEl.scrollHeight; 
+}
+
+document.getElementById("sendBtn").onclick = send;
+document.getElementById("msgInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") send();
+});
+
+function send() {
+    const text = document.getElementById("msgInput").value.trim();
+    if (!text) return;
+    
+    const currentTimestamp = new Date().toISOString();
+
+    ws.send(JSON.stringify({
+        action: "message",
+        session_id: sessionId,
+        message: text
+    }));
+
+    appendMessage(text, "admin", currentTimestamp); 
+    document.getElementById("msgInput").value = ""; 
+}
+
+})();
+</script>
+
+</body>
+</html>

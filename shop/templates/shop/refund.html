@@ -1,0 +1,356 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="refunds-container">
+  <h2>💸 My Refund / Return / Replacement Requests</h2>
+
+  {% if selected_items %}
+  <form method="POST" class="refund-form">
+    {% csrf_token %}
+    <div class="refund-selected">
+      <h3>Selected Items for {{ request_type|default:"Refund" }} (Order #{{ order.id }})</h3>
+      <ul class="selected-list">
+        {% for item in selected_items %}
+        <li>
+          <input type="hidden" name="selected_items" value="{{ item.id }}">
+          {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-img">
+          {% endif %}
+          <div class="item-details">
+            <strong>{{ item.product.name }}</strong><br>
+            ₹{{ item.price }} × {{ item.quantity }}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="reason-box">
+        <label><strong>Reason:</strong></label>
+        <input type="text" name="reason" value="{{ reason }}" placeholder="Enter reason" required>
+      </div>
+
+      <div class="action-buttons">
+        <button type="submit" class="confirm-btn">
+          Confirm {{ request_type|default:"Refund" }} Request
+        </button>
+        <a href="{% url 'shop:refund' %}" class="cancel-btn">Cancel</a>
+      </div>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if order %}
+  <div class="refund-summary">
+     <h3>Order Summary for Order #{{ order.id }}</h3>
+     {% if order.items.first.product.image %}
+        <img src="{{ order.items.first.product.image.url }}" 
+             alt="{{ order.items.first.product.name }}" 
+             class="summary-product-img">
+     {% endif %}
+
+    <div class="summary-grid">
+      <div><strong>Total Amount:</strong> ₹{{ total_amount|default_if_none:0 }}</div>
+      <div><strong>Shipping Cost:</strong> ₹{{ shipping_cost|default_if_none:0 }}</div>
+      <div><strong>COD Charge:</strong> ₹{{ cod_charge|default_if_none:0 }}</div>
+      <div class="refund-total"><strong>Refundable Amount:</strong> ₹{{ refundable_amount|default_if_none:0 }}</div>
+    </div>
+
+    <div class="refund-breakdown">
+      <p><strong>Calculation:</strong> ₹{{ total_amount|default_if_none:0 }} - ₹{{ shipping_cost|default_if_none:0 }} - ₹{{ cod_charge|default_if_none:0 }} = 
+        <strong>₹{{ refundable_amount|default_if_none:0 }}</strong></p>
+
+      {% if refundable_amount > 0 %}
+        {% if request_type|lower == "replacement" %}
+          <p class="note">Replacement selected — no amount will be refunded.</p>
+        {% else %}
+          <p class="note">Note: Shipping and COD charges are non-refundable.</p>
+        {% endif %}
+      {% else %}
+        <p class="note">No refundable amount calculated for the selected items.</p>
+      {% endif %}
+    </div>
+
+    {% if refundable_amount > 0 %}
+    <form method="POST" action="{% url 'shop:refund_unipick_cash' order.id %}">
+      {% csrf_token %}
+      <div style="text-align:right; margin-top:15px;">
+        <button type="submit" class="confirm-btn">
+          Confirm Refund to UniPick Wallet
+        </button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if refunds %}
+  <table class="refunds-table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Order ID</th>
+        <th>Quantity</th>
+        <th>Amount</th>
+        <th>Reason</th>
+        <th>Request Type</th>
+        <th>Status</th>
+        <th>Rider Info</th>
+        <th>Requested On</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for refund in refunds %}
+        {% for item in refund.order.items.all %}
+        <tr class="refund-row {{ refund.status|lower }}">
+          <td class="product-info">
+            {% if item.product.image %}
+              <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-img">
+            {% endif %}
+            <div><strong>{{ item.product.name }}</strong></div>
+          </td>
+          <td>#{{ refund.order.id }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>₹{{ refund.refund_amount|default:"-" }}</td>
+          <td>{{ refund.reason }}</td>
+          <td>{{ refund.request_type|default:"Refund"|title }}</td>
+          <td class="status-cell">
+            {% if refund.status == 'REFUND_REQUESTED' %}
+              <span class="status pending">🟡 Requested</span>
+            {% elif refund.status == 'APPROVED' %}
+              <span class="status approved">🟢 Approved ✔️</span>
+            {% elif refund.status == 'REJECTED' %}
+              <span class="status rejected">🔴 Rejected</span>
+            {% elif refund.status == 'PROCESSED' %}
+              <span class="status processed">🟢 Success</span>
+            {% else %}
+              <span class="status other">{{ refund.status }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if refund.rider_name %}
+              <strong>{{ refund.rider_name }}</strong><br>
+              📞 {{ refund.rider_phone }}<br>
+              🚗 {{ refund.vehicle_number }} ({{ refund.vehicle_color }})
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>{{ refund.request_date|date:"M d, Y H:i" }}</td>
+        </tr>
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No refund or return requests yet.</p>
+  {% endif %}
+</div>
+
+<style>
+/* -------------------------- PRODUCT IMAGE -------------------------- */
+.summary-product-img {
+  width: 70px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin: 10px 0;
+  border: 1px solid #ddd;
+}
+
+/* -------------------------- PAGE CONTAINER -------------------------- */
+.refunds-container {
+  padding: 30px;
+  max-width: 1100px;
+  margin: 0 auto;
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+}
+
+/* -------------------------- REFUND FORM -------------------------- */
+.refund-form {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  text-align: left;
+}
+.selected-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+}
+.selected-list li {
+  display: flex;
+  align-items: center;
+  background: #fafafa;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #eee;
+  margin-bottom: 8px;
+  gap: 12px;
+}
+.product-img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+
+/* -------------------------- BUTTONS -------------------------- */
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 15px;
+}
+.confirm-btn {
+  background: #28a745;
+  color: #fff;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.cancel-btn {
+  background: #ccc;
+  color: #000;
+  padding: 10px 18px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+/* -------------------------- SUMMARY -------------------------- */
+.refund-summary {
+  background: #f8f9fa;
+  border: 1px solid #ddd;
+  padding: 15px 20px;
+  border-radius: 8px;
+  text-align: left;
+  margin-bottom: 25px;
+}
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.refund-total {
+  background: #e3f2fd;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-weight: 600;
+  color: #1976d2;
+}
+.refund-breakdown {
+  margin-top: 10px;
+  font-size: 14px;
+  background: #fff;
+  border: 1px dashed #1976d2;
+  border-radius: 6px;
+  padding: 10px;
+  color: #333;
+}
+
+/* -------------------------- TABLE -------------------------- */
+.refunds-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.refunds-table th, .refunds-table td {
+  padding: 12px 10px;
+  border: 1px solid #eee;
+  vertical-align: middle;
+}
+
+/* -------------------------- STATUS COLORS -------------------------- */
+.status {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.status.pending { background: #fff8e1; color: #ff9800; }
+.status.approved { background: #e8f5e9; color: #388e3c; }
+.status.rejected { background: #ffebee; color: #d32f2f; }
+.status.processed { background: #e3f2fd; color: #1976d2; }
+
+/* -------------------------- MOBILE RESPONSIVE -------------------------- */
+@media (max-width: 768px) {
+
+  .refunds-container {
+    padding: 10px;
+    text-align: left;
+  }
+
+  h2 { text-align: center; }
+
+  .selected-list li {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .item-details {
+    font-size: 14px;
+  }
+
+  .action-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .confirm-btn,
+  .cancel-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .summary-product-img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  /* Table scroll */
+  .refunds-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .refunds-table th,
+  .refunds-table td {
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+
+  .product-img {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* ---------- EXTRA SMALL PHONES ---------- */
+@media (max-width: 480px) {
+  .selected-list li { padding: 8px; }
+  .item-details { font-size: 13px; }
+  .confirm-btn, .cancel-btn {
+    font-size: 14px;
+    padding: 9px;
+  }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,151 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy - EverPick</title>
+
+  <style>
+    /* Overlay background */
+    .popup-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    /* Popup content box */
+    .popup-content {
+      background: #fff;
+      color: #222;
+      width: 90%;
+      max-width: 750px;
+      border-radius: 18px;
+      padding: 40px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      font-family: 'Segoe UI', sans-serif;
+      animation: fadeIn 0.4s ease-in-out;
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+
+    /* Close button */
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 18px;
+      font-size: 28px;
+      color: #333;
+      border: none;
+      background: none;
+      cursor: pointer;
+      transition: transform 0.2s, color 0.3s;
+    }
+
+    .close-btn:hover {
+      color: #e60023;
+      transform: scale(1.2);
+    }
+
+    /* Heading */
+    h2 {
+      font-size: 2rem;
+      text-align: center;
+      color: #111;
+      margin-bottom: 20px;
+    }
+
+    /* Ordered list styling */
+    ol {
+      padding-left: 20px;
+      line-height: 1.7;
+    }
+
+    ol li {
+      margin-bottom: 15px;
+      font-size: 1.05rem;
+    }
+
+    strong {
+      color: #007bff;
+    }
+
+    a {
+      color: #007bff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Privacy Policy Popup -->
+  <div id="privacy-popup" class="popup-overlay">
+    <div class="popup-content">
+      <button id="close-privacy" class="close-btn">&times;</button>
+      <h2>🔒 Privacy Policy</h2>
+      <ol>
+        <li><strong>Introduction:</strong> By using this website, you agree to the terms set by UniPick Pvt. Ltd. for all product and service usage.</li>
+        <li><strong>Eligibility:</strong> You must be 18+ or have guardian consent to make purchases.</li>
+        <li><strong>Products:</strong> We sell makeup, jewellery, gifting items (including cakes), jerseys, and sports items subject to availability.</li>
+        <li><strong>Orders & Payments:</strong> Payments must be completed via our listed payment methods. Orders are non-modifiable once shipped.</li>
+        <li><strong>Returns:</strong> Cakes and cosmetics are non-returnable. Other items can be returned within 7 days if unused and undamaged.</li>
+        <li><strong>Delivery:</strong> We deliver across Nepal. Time-sensitive deliveries (like cakes) must be pre-scheduled.</li>
+        <li><strong>Prohibited Use:</strong> No spamming, copying, or misuse of content/services allowed.</li>
+        <li><strong>Liability:</strong> We are not responsible for delays, third-party errors, or allergic reactions from product use.</li>
+        <li><strong>Governing Law:</strong> These terms are governed under Nepali law.</li>
+        <li><strong>Updates:</strong> We may update this policy at any time. Please review it periodically.</li>
+        <li><strong>Information We Collect:</strong> Your name, phone, email, address, and behavior patterns to serve you better.</li>
+        <li><strong>How We Use It:</strong> To process orders, send updates, and improve our website and customer service.</li>
+        <li><strong>Sharing Data:</strong> We only share your data with trusted services like delivery and payment providers. We never sell your data.</li>
+        <li><strong>Security:</strong> We use SSL encryption, secure hosting, and internal protocols to keep your data safe.</li>
+        <li><strong>Cookies:</strong> We use cookies to personalize your experience. You may disable them in your browser settings.</li>
+        <li><strong>Your Rights:</strong> You can request to view, update, or delete your personal data by emailing us at 
+          <a href="mailto:care@everpick.co">care@everpick.co</a>.
+        </li>
+        <li><strong>Policy Updates:</strong> We may update this policy anytime. We recommend reviewing it periodically for changes.</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    // Close Popup
+    document.getElementById("close-privacy").onclick = function() {
+      document.getElementById("privacy-popup").style.display = "none";
+    };
+
+    // Close if clicking outside the box
+    window.onclick = function(event) {
+      const popup = document.getElementById("privacy-popup");
+      if (event.target === popup) {
+        popup.style.display = "none";
+      }
+    };
+  </script>
+
+</body>
+</html>

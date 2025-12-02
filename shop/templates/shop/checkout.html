@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    .checkout-container {
+      max-width: 1100px;
+      margin: 50px auto;
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      background: #fff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+    }
+    .billing-section, .summary-section { flex: 1; min-width: 350px; }
+    .billing-section h2, .summary-section h3 {
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ddd;
+      padding-bottom: 10px;
+      font-size: 1.4rem;
+    }
+    label { display: block; margin-top: 15px; font-weight: 500; }
+    input, textarea {
+      width: 100%; padding: 10px; margin-top: 5px;
+      border: 1px solid #ccc; border-radius: 8px; font-size: 15px;
+    }
+    textarea { resize: none; height: 80px; }
+    #get-location-btn {
+      margin-top: 10px; background: #008cba; color: #fff;
+      border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;
+    }
+    .alt-address { margin-top: 20px; display: flex; align-items: center; gap: 10px; }
+    .hidden { display: none; }
+    .summary-section { background: #fafafa; padding: 20px; border-radius: 12px; }
+    .product-item {
+      display: flex; align-items: center; gap: 15px;
+      margin-bottom: 15px; padding-bottom: 10px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .product-item img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; }
+    .product-details { flex: 1; }
+    .price-line { display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.95rem; }
+
+    .redeem-box, .wallet-box, .giftcard-box {
+      background: #f9fff8;
+      border: 1px solid #cde9ce;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 16px;
+    }
+    .giftcard-box { background: #fffaf5; border-color: #ffd9b3; }
+    .wallet-box { background: #f3f9ff; border-color: #bcdcff; }
+    .checkout-btn {
+      width: 100%; background: #28a745; color: #fff;
+      border: none; padding: 12px; font-size: 1.1rem;
+      border-radius: 8px; margin-top: 25px; cursor: pointer; transition: 0.3s;
+    }
+    .checkout-btn:hover { background: #218838; }
+    .redeem-input {
+      width: 100px; padding: 6px; border-radius: 6px;
+      border: 1px solid #ccc; text-align: right; font-weight: 600;
+    }
+    select.giftcard-select {
+      width: 100%;
+      margin-top: 8px;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background: #fff;
+      font-weight: 500;
+    }
+    .convert-info {
+      font-size: 0.9rem;
+      color: #444;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+
+<body>
+<form method="POST">
+  {% csrf_token %}
+  <div class="checkout-container">
+
+    <!-- 🧍 Billing Section -->
+    <div class="billing-section">
+      <h2>Billing Details</h2>
+
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" value="{{ user.get_full_name }}" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="{{ user.email }}" required>
+
+      <label for="phone">Phone Number</label>
+      <input type="text" id="phone" name="phone" value="{{ user_info.phone_number }}" required>
+
+      <label for="address">Address</label>
+      <textarea id="shipping-address" name="address" required>{{ user_info.address }}</textarea>
+
+      <button id="get-location-btn" type="button" onclick="getLocation()">📍 Use My Current Location</button>
+
+      <div class="alt-address">
+        <input type="checkbox" id="use_alt_address">
+        <label for="use_alt_address">Use alternative billing address</label>
+      </div>
+
+      <div id="alt-billing" class="hidden">
+        <h3>Alternative Billing Details</h3>
+        <label for="alt_name">Full Name</label>
+        <input type="text" id="alt_name" name="alt_name">
+
+        <label for="alt_phone">Phone Number</label>
+        <input type="text" id="alt_phone" name="alt_phone">
+
+        <label for="alt_address">Address</label>
+        <textarea id="alt_address" name="alt_address"></textarea>
+      </div>
+    </div>
+
+    <!-- 💳 Summary Section -->
+    <div class="summary-section">
+      <h3>Order Summary</h3>
+
+      <!-- 🔥 SINGLE PRODUCT BLOCK (BUY-NOW) -->
+      <div id="single-product-checkout" class="product-item" style="display:none;">
+        <img id="checkout-product-image" src="" alt="Product">
+        <div class="product-details">
+            <strong id="checkout-product-name"></strong><br>
+            <span id="checkout-product-price"></span>
+        </div>
+      </div>
+
+      {% if cart_items %}
+        {% for item in cart_items %}
+          <div class="product-item">
+            {# Use related_name "additional_images" from your ProductImage model #}
+            {% with first_img=item.product.additional_images.all|first %}
+              {% if first_img %}
+                <img src="{{ first_img.image.url }}" alt="{{ first_img.alt_text|default:item.product.name }}">
+              {% elif item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+              {% else %}
+                <img src="{% static 'images/default-product.png' %}" alt="{{ item.product.name }}">
+              {% endif %}
+            {% endwith %}
+            <div class="product-details">
+              <strong>{{ item.product.name }}</strong><br>
+              Qty: {{ item.quantity }} × ₹{{ item.product.price }}
+            </div>
+            <div>₹{{ item.total_price }}</div>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <div class="price-line"><span>Subtotal:</span> <span>₹{{ subtotal }}</span></div>
+      <div class="price-line"><span>Shipping:</span> <span>₹100</span></div>
+      <div class="price-line"><span>Tax:</span> <span>₹{{ tax }}</span></div>
+      <hr>
+
+      <!-- 💎 Redeem Points -->
+      <div class="redeem-box">
+        <strong>💎 Redeem Your Points</strong><br>
+        <small>
+          Available: {{ points }} pts |
+          Tier: {{ membership }} ({{ rate }} pts = ₹1)
+          → ₹{{ redeemable_amount_display|floatformat:2 }}
+        </small>
+        <br><br>
+        <input id="redeem_points" type="number" name="redeem_points" class="redeem-input"
+               placeholder="Enter points" min="0" max="{{ points }}">
+        <span id="redeem_value" class="convert-info"></span>
+      </div>
+
+      <!-- 💰 Wallet -->
+      <div class="wallet-box">
+        <strong>💰 Use Wallet Balance</strong>
+        <small style="display:block;">Available: ₹{{ wallet_balance|default:0 }}</small>
+        <input id="wallet_amount" name="use_wallet" type="number" min="0" max="{{ wallet_balance|default:0 }}" class="redeem-input" placeholder="0">
+        <span id="wallet_deduction" style="margin-left:10px; font-weight:600; color:#007bff;"></span>
+      </div>
+
+      <!-- 🎁 Gift Card -->
+      <div class="giftcard-box">
+        <strong>🎁 Redeem Gift Card</strong>
+        {% if giftcards %}
+          <select id="giftcard_select" name="giftcard_code" class="giftcard-select">
+            <option value="">-- Select Gift Card --</option>
+            {% for card in giftcards %}
+              <option value="{{ card.code }}" data-amount="{{ card.amount }}" data-type="{{ card.type }}">
+                {{ card.get_type_display }} -
+                {% if card.type == 'FREEDEL' %}Free Delivery{% else %}₹{{ card.amount }}{% endif %}
+                (Exp: {{ card.expiry_date|date:"d M, Y" }})
+              </option>
+            {% endfor %}
+          </select>
+          <span id="giftcard_deduction" style="margin-top:6px; display:block; font-weight:600; color:#d35400;"></span>
+        {% else %}
+          <small>No active gift cards available.</small>
+        {% endif %}
+      </div>
+
+      <hr>
+      <div class="price-line"><strong>Total:</strong> <strong id="grand-total">₹{{ grand_total }}</strong></div>
+      <button type="submit" class="checkout-btn">Proceed to Payment</button>
+    </div>
+  </div>
+</form>
+
+<script>
+
+  
+/* -------------------------------
+   BUY-NOW / SEARCH QUERY SUPPORT
+   -------------------------------- */
+(function () {
+    const url = new URL(window.location.href);
+    const img = url.searchParams.get("image");
+    const name = url.searchParams.get("name");
+    const price = url.searchParams.get("price");
+
+    if (img) {
+        const block = document.getElementById("single-product-checkout");
+        document.getElementById("checkout-product-image").src = img;
+        document.getElementById("checkout-product-name").textContent = name || "";
+        document.getElementById("checkout-product-price").textContent = price ? "₹" + price : "";
+        block.style.display = "flex";
+    }
+})();
+
+/* -------------------------------
+   TOTAL CALCULATION (UNCHANGED)
+   -------------------------------- */
+(function() {
+    const baseTotal = Number({{ grand_total|default:subtotal|default:0 }});
+    const totalEl = document.getElementById('grand-total');
+    const redeemInput = document.getElementById('redeem_points');
+    const walletInput = document.getElementById('wallet_amount');
+    const giftSelect = document.getElementById('giftcard_select');
+    const redeemValueEl = document.getElementById('redeem_value');
+    const walletDeductionEl = document.getElementById('wallet_deduction');
+    const giftDeductionEl = document.getElementById('giftcard_deduction');
+
+    const ptsRate = Number({{ rate|default:10 }});
+
+    function updateTotal() {
+      let redeemPts = Number(redeemInput?.value || 0);
+      let redeemRs = redeemPts > 0 ? (redeemPts / ptsRate) : 0;
+      let walletUsed = Number(walletInput?.value || 0);
+      let giftValue = 0;
+
+      if (giftSelect) {
+        const selectedOption = giftSelect.selectedOptions[0];
+        if (selectedOption) {
+          const selectedType = selectedOption.dataset.type;
+          if (selectedType === "FREEDEL") {
+            giftValue = 100;
+            giftDeductionEl.textContent = "- Free Delivery (₹100)";
+          } else {
+            giftValue = Number(selectedOption.dataset.amount || 0);
+            giftDeductionEl.textContent = giftValue > 0 ? `- ₹${giftValue.toFixed(2)}` : '';
+          }
+        }
+      }
+
+      redeemValueEl.textContent = redeemRs > 0 ? `${redeemPts} pts = -₹${redeemRs.toFixed(2)}` : '';
+      walletDeductionEl.textContent = walletUsed > 0 ? `- ₹${walletUsed.toFixed(2)}` : '';
+
+      const newTotal = Math.max(0, baseTotal - redeemRs - walletUsed - giftValue);
+      totalEl.textContent = `₹${newTotal.toFixed(2)}`;
+    }
+
+    [redeemInput, walletInput, giftSelect].forEach(el => {
+      if (el) el.addEventListener('input', updateTotal);
+      if (el) el.addEventListener('change', updateTotal);
+    });
+})();
+
+/* -----------------------------------
+   RENDER SINGLE-PRODUCT IMAGE FROM CONTEXT (SAFE)
+   - This block is executed after DOM ready.
+   - It uses server-rendered image URLs (escaped) so JS gets correct src.
+   ----------------------------------- */
+document.addEventListener("DOMContentLoaded", function () {
+    const productContainer = document.getElementById("single-product-checkout");
+
+    {% if single_product %}
+        productContainer.style.display = "flex";
+
+        {# Try product.additional_images first, then product.image, then fallback #}
+        {% with first_img=cart_items.0.product.additional_images.all|first %}
+            {% if first_img %}
+                const imgUrl = "{{ first_img.image.url|escapejs }}";
+            {% elif cart_items.0.product.image %}
+                const imgUrl = "{{ cart_items.0.product.image.url|escapejs }}";
+            {% else %}
+                const imgUrl = "{% static 'images/default-product.png' %}";
+            {% endif %}
+        {% endwith %}
+
+        document.getElementById("checkout-product-image").src = imgUrl;
+        document.getElementById("checkout-product-name").innerText = "{{ cart_items.0.product.name|escapejs }}";
+        document.getElementById("checkout-product-price").innerText = "₹{{ cart_items.0.product.price }}";
+    {% endif %}
+});
+</script>
+
+</body>
+</html>
+{% endblock %}

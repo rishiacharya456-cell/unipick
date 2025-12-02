@@ -1,0 +1,252 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Uni Pick - Beauty & Personal Care</title>
+
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/Style2 (1).css' %}" />
+  <link rel="stylesheet" href="{% static 'css/Aboutus.css' %}" />
+  <link rel="preload" href="{% static 'css/smart_filler.css' %}?v={{ now|date:'U' }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="{% static 'css/smart_filler.css' %}?v={{ now|date:'U' }}"></noscript>
+
+<style>
+
+/* ====================================================
+   CATEGORY SECTION
+   ==================================================== */
+
+.category-circles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 100px;
+  padding: 15px;
+  justify-items: center;
+}
+
+.category-item a {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.circle {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.category-name {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #000;
+  text-align: center;
+}
+
+/* MOBILE CATEGORY FIX */
+@media (max-width: 768px) {
+  .category-circles {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .circle {
+    width: 140px;
+    height: 140px;
+  }
+  .category-name {
+    font-size: 14px;
+    margin-top: 4px !important;
+  }
+}
+
+/* ====================================================
+   DESKTOP BANNERS
+   ==================================================== */
+
+.scrollable-banner {
+  width: 100%;
+  height: 70vh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  display: flex;
+  scroll-behavior: smooth;
+}
+
+.scrollable-banner img {
+  width: 100vw;
+  height: 70vh;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+/* Hide desktop banners on mobile */
+@media (max-width: 768px) {
+  .scrollable-banner {
+    display: none !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+}
+
+/* ====================================================
+   MOBILE HORIZONTAL SCROLLABLE SVG IMAGES
+   ==================================================== */
+
+.mobile-scrollable-wrapper {
+  display: none;
+}
+
+@media (max-width: 768px) {
+
+  .mobile-scrollable-wrapper {
+    display: flex;
+    flex-direction: row !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 12px;
+    width: 100%;
+    scroll-snap-type: x mandatory;
+    padding: 10px;
+  }
+
+  .mobile-scrollable-wrapper img {
+    width: 110%;
+    max-width: 900px;
+    height: auto;
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    border-radius: 8px;
+  }
+}
+
+</style>
+</head>
+<body>
+{% include 'base.html' %}
+
+
+<!-- ====================================================
+     CATEGORY SECTION
+     ==================================================== -->
+
+<div class="category-circles">
+
+  <div class="category-item">
+    <a href="{% url 'shop:skincare' %}">
+      <div class="circle">
+        <img src="{% static 'images/skin.png' %}" alt="Skin Care" />
+      </div>
+      <p class="category-name">Skin Care</p>
+    </a>
+  </div>
+
+  <div class="category-item">
+    <a href="{% url 'shop:haircare' %}">
+      <div class="circle">
+        <img src="{% static 'images/hair.jpg' %}" alt="Hair Care" />
+      </div>
+      <p class="category-name">Hair Care</p>
+    </a>
+  </div>
+
+  <div class="category-item">
+    <a href="{% url 'shop:makeup' %}">
+      <div class="circle">
+        <img src="{% static 'images/makeup.jpg' %}" alt="Makeup" />
+      </div>
+      <p class="category-name">Makeup</p>
+    </a>
+  </div>
+
+  <div class="category-item">
+    <a href="{% url 'shop:fragrances' %}">
+      <div class="circle">
+        <img src="{% static 'images/kidsfashion.jpg' %}" alt="Fragrances" />
+      </div>
+      <p class="category-name">Fragrances</p>
+    </a>
+  </div>
+
+  <div class="category-item">
+    <a href="{% url 'shop:mom' %}">
+      <div class="circle">
+        <img src="{% static 'images/mom.jpg' %}" alt="Mom & Baby" />
+      </div>
+      <p class="category-name">Mom & Baby</p>
+    </a>
+  </div>
+
+  <div class="category-item">
+    <a href="{% url 'shop:lifestyle' %}">
+      <div class="circle">
+        <img src="{% static 'images/lifestyle.jpg' %}" alt="Lifestyle" />
+      </div>
+      <p class="category-name">Lifestyle</p>
+    </a>
+  </div>
+
+  <div class="category-item">
+    <a href="{% url 'shop:hygiene' %}">
+      <div class="circle">
+        <img src="{% static 'images/hygine.jpeg' %}" alt="Hygiene" />
+      </div>
+      <p class="category-name">Hygiene</p>
+    </a>
+  </div>
+
+</div>
+
+
+<!-- ====================================================
+     MOBILE SCROLLABLE 3 IMAGES (HORIZONTAL)
+     ==================================================== -->
+
+<div class="mobile-scrollable-wrapper">
+
+  <img src="{% static 'images/skincare7.svg' %}" alt="Mobile Banner 1">
+  <img src="{% static 'images/skincare6.svg' %}" alt="Mobile Banner 1">
+  <img src="{% static 'images/skincare1.SVG' %}" alt="Mobile Banner 1">
+   <img src="{% static 'images/skincare5.svg' %}" alt="Mobile Banner 1">
+
+  <img src="{% static 'images/skincare2.SVG' %}" alt="Mobile Banner 2">
+
+  <img src="{% static 'images/skincare.SVG' %}" alt="Mobile Banner 3">
+   <img src="{% static 'images/skincare4.svg' %}" alt="Mobile Banner 1">
+
+</div>
+
+
+<!-- ====================================================
+     DESKTOP SCROLLABLE BANNERS
+     ==================================================== -->
+
+<div class="scrollable-banner">
+  <img src="{% static 'images/banner1.jpg' %}" alt="Banner 1" />
+  <img src="{% static 'images/banner2.png' %}" alt="Banner 2" />
+  <img src="{% static 'images/banner3.png' %}" alt="Banner 3" />
+</div>
+
+{% include "shop/index1.html" %}
+{% include "shop/index2.html" %}
+
+<script src="{% static 'js/script.js' %}"></script>
+<script src="{% static 'js/page3.js' %}"></script>
+<script src="{% static 'js/Aboutus.js' %}"></script>
+<script src="{% static 'js/smart_filler.js' %}?v={{ now|date:'U' }}" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'admin/css/unipick-admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+{# base_site.html completely replaces the branding #}
+{% endblock %}
+
+{% block sidebar %}
+{{ block.super }}
+{% endblock %}

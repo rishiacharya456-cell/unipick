@@ -1,0 +1,402 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Derma Results — Auto Recommendations</title>
+
+  <style>
+    /* ---------- Base ---------- */
+    :root{
+      --bg:#f6f8fa;
+      --card:#fff;
+      --muted:#6b7280;
+      --accent:#0066cc;
+      --accent-2:#00a86b;
+      --danger:#ff4444;
+      --glass: rgba(255,255,255,0.8);
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto, "Helvetica Neue", Arial; background:var(--bg); margin:0; color:#111}
+    .container{max-width:1100px;margin:18px auto;padding:18px}
+    .header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:10px;background:var(--card);box-shadow:0 6px 18px rgba(15,23,42,0.06)}
+    .header h1{font-size:18px;margin:0}
+    .small-muted{color:var(--muted);font-size:13px}
+
+    /* ---------- Grid ---------- */
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px;margin-top:18px}
+    @media(max-width:980px){.grid{grid-template-columns:1fr}}
+
+    /* ---------- Face Card ---------- */
+    .card{background:var(--card);padding:16px;border-radius:var(--radius);box-shadow:0 6px 20px rgba(15,23,42,0.04)}
+    .face-wrapper{position:relative;text-align:center;padding:8px}
+    .face-img{width:100%;max-width:360px;border-radius:12px;display:block;margin:0 auto;box-shadow:0 10px 30px rgba(16,24,40,0.06)}
+    .overlay-spot{position:absolute;width:44px;height:44px;border-radius:50%;border:3px solid var(--danger);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:rgba(255,68,68,0.06);backdrop-filter: blur(0.5px);animation:ping 1.6s infinite}
+    @keyframes ping{0%{transform:translate(-50%,-50%) scale(.9);opacity:.85}50%{transform:translate(-50%,-50%) scale(1.12);opacity:1}100%{transform:translate(-50%,-50%) scale(.95);opacity:.85}}
+
+    /* ---------- Info (right column) ---------- */
+    .info-block{display:flex;flex-direction:column;gap:12px}
+    .tags{display:flex;flex-wrap:wrap;gap:8px}
+    .tag{background:#eef6ff;color:var(--accent);padding:8px 10px;border-radius:999px;font-weight:600;font-size:13px}
+    .section-title{font-weight:700;margin:0 0 6px 0}
+
+    /* ---------- Routine ---------- */
+    .routine{display:flex;flex-direction:column;gap:10px}
+    .routine-slot{display:flex;gap:10px;align-items:center}
+    .routine-img{width:68px;height:68px;border-radius:10px;object-fit:cover;box-shadow:0 6px 16px rgba(16,24,40,0.06)}
+
+    /* ---------- Products list ---------- */
+    .products { display:flex;flex-direction:column;gap:12px }
+    .product { display:flex; gap:12px; align-items:flex-start; padding:12px; border-radius:10px; background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(248,249,250,0.6)); border:1px solid rgba(16,24,40,0.03) }
+    .product-img{width:92px;height:92px;border-radius:10px;object-fit:cover;flex-shrink:0;box-shadow:0 8px 24px rgba(16,24,40,0.06)}
+    .product-body{flex:1}
+    .product-name{font-weight:700;font-size:15px;margin-bottom:6px}
+    .product-desc{color:var(--muted);font-size:13px;margin-bottom:8px}
+    .product-meta{display:flex;gap:12px;align-items:center}
+    .price{font-weight:800;font-size:16px;color:#111}
+
+    /* ---------- Buttons ---------- */
+    .controls{display:flex;gap:8px;margin-top:10px}
+    .btn{padding:8px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn-cart{background:linear-gradient(90deg,#1976d2,#0b63b8);color:#fff}
+    .btn-buy{background:linear-gradient(90deg,#00a86b,#018e56);color:#fff}
+
+    /* ---------- Popup ---------- */
+    .popup-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;pointer-events:none;transition:opacity .18s ease}
+    .popup-backdrop.show{opacity:1;pointer-events:auto}
+    .popup{width:92%;max-width:760px;background:var(--card);border-radius:14px;padding:18px;box-shadow:0 20px 50px rgba(16,24,40,0.4);transform:translateY(12px);transition:transform .2s ease}
+    .popup-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .popup-products{display:flex;gap:12px;flex-direction:column;max-height:56vh;overflow:auto;padding-right:6px}
+    .popup-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+
+    /* ---------- Small ---------- */
+    .muted{color:var(--muted);font-size:13px}
+    .divider{height:1px;background:linear-gradient(90deg,transparent,#eee,transparent);margin:14px 0;border-radius:4px}
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <div>
+        <h1>Derma — Automated Skin Recommendations</h1>
+        <div class="small-muted">Personalised routine & product picks from your scan</div>
+      </div>
+      <div class="small-muted">Results — clean · practical · actionable</div>
+    </div>
+
+    <div class="grid">
+
+      <!-- LEFT: Face + Products -->
+      <div>
+
+        <!-- Face card -->
+        <div class="card">
+          <h3 class="section-title">Your captured scan</h3>
+          <div class="face-wrapper" style="padding-top:6px; padding-bottom:6px;">
+
+            <!-- Face image (use fallback if empty) -->
+            {% comment %}
+             - result.face_image expected
+             - developer-provided fallback path used if empty
+            {% endcomment %}
+            {% if result.face_image %}
+              <img src="{{ result.face_image }}" alt="Face scan" class="face-img" id="faceImg">
+            {% else %}
+              <img src="/mnt/data/Screenshot 2025-11-23 221302.png" alt="Face scan fallback" class="face-img" id="faceImg">
+            {% endif %}
+
+            <!-- overlay markers -->
+            {% if result.problem_map %}
+              {% for pt in result.problem_map %}
+                <div class="overlay-spot" style="top: {{ pt.coords.y }}%; left: {{ pt.coords.x }}%; border-color: {{ pt.color|default:'#ff4444' }};" title="{{ pt.label|default:'' }}"></div>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Top products -->
+        <div class="card" style="margin-top:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 class="section-title">Top Recommended Products</h3>
+            <div class="muted">Based on detected issues & ingredients</div>
+          </div>
+
+          <div class="products" style="margin-top:12px">
+            {% if result.ranked_products %}
+              {% for item in result.ranked_products %}
+                <div class="product" data-product-id="{{ item.product.id }}">
+                  <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="product-img">
+                  <div class="product-body">
+                    <div class="product-name">{{ item.product.name }}</div>
+                    <div class="product-desc">{{ item.product.description|truncatewords:22 }}</div>
+                    <div class="product-meta">
+                      <div class="price">Rs. {{ item.product.price }}</div>
+                      <div style="margin-left:12px;color:var(--muted)">Score: <strong>{{ item.score }}</strong></div>
+                      <div style="margin-left:auto;color:var(--muted)">Matches: {{ item.matched_ingredients }}</div>
+                    </div>
+
+                    <div class="controls">
+                      <button class="btn btn-cart" onclick="addToCart(this)" data-product-id="{{ item.product.id }}">🛒 Add to Cart</button>
+                      <button class="btn btn-buy" onclick="buyNow(this)" data-product-id="{{ item.product.id }}">⚡ Buy Now</button>
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p class="muted">No product recommendations available right now.</p>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Problems / Routine -->
+      <div>
+        <div class="card info-block">
+
+          <div>
+            <h3 class="section-title">Detected Problems</h3>
+            {% if result.problems %}
+              <div class="tags" style="margin-top:8px">
+                {% for p in result.problems %}
+                  <div class="tag">{{ p }}</div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="muted">No problems detected.</div>
+            {% endif %}
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <h3 class="section-title">Recommended Ingredients</h3>
+            {% if result.recommended_ingredients %}
+              <div style="margin-top:8px">
+                {% for ing in result.recommended_ingredients %}
+                  <div style="font-size:14px;margin-bottom:6px">• <strong>{{ ing }}</strong></div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="muted">No ingredients found.</div>
+            {% endif %}
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <h3 class="section-title">Suggested Daily Routine</h3>
+            <div class="routine">
+              {% if result.routine.cleanser %}
+                <div class="routine-slot">
+                  <img src="{{ result.routine.cleanser.image.url }}" class="routine-img" alt="cleanser">
+                  <div>
+                    <div style="font-weight:700">Cleanser</div>
+                    <div class="muted">{{ result.routine.cleanser.name }}</div>
+                  </div>
+                </div>
+              {% endif %}
+              {% if result.routine.serum %}
+                <div class="routine-slot">
+                  <img src="{{ result.routine.serum.image.url }}" class="routine-img" alt="serum">
+                  <div>
+                    <div style="font-weight:700">Serum</div>
+                    <div class="muted">{{ result.routine.serum.name }}</div>
+                  </div>
+                </div>
+              {% endif %}
+              {% if result.routine.moisturizer %}
+                <div class="routine-slot">
+                  <img src="{{ result.routine.moisturizer.image.url }}" class="routine-img" alt="moisturizer">
+                  <div>
+                    <div style="font-weight:700">Moisturizer</div>
+                    <div class="muted">{{ result.routine.moisturizer.name }}</div>
+                  </div>
+                </div>
+              {% endif %}
+              {% if result.routine.sunscreen %}
+                <div class="routine-slot">
+                  <img src="{{ result.routine.sunscreen.image.url }}" class="routine-img" alt="sunscreen">
+                  <div>
+                    <div style="font-weight:700">Sunscreen</div>
+                    <div class="muted">{{ result.routine.sunscreen.name }}</div>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div> <!-- grid -->
+
+  </div> <!-- container -->
+
+  <!-- ================= POPUP ================== -->
+  <div id="popupBackdrop" class="popup-backdrop" aria-hidden="true">
+    <div class="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+      <div class="popup-head">
+        <div>
+          <h2 id="popupTitle" style="margin:0">Suggested Alternatives & Add-ons</h2>
+          <div class="muted" style="font-size:13px">Choose one to continue to checkout or add to cart</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button onclick="closePopup()" class="btn" style="background:transparent;border:1px solid #eee;padding:8px;border-radius:10px">Close</button>
+        </div>
+      </div>
+
+      <div id="popupProducts" class="popup-products"></div>
+
+      <div class="popup-actions">
+        <button id="cancelPopup" onclick="closePopup()" class="btn" style="background:#eee;border-radius:10px">Cancel</button>
+        <button id="continueCheckout" onclick="continueToCheckout()" class="btn" style="background:linear-gradient(90deg,#0066cc,#0060b0);color:#fff;border-radius:10px">Continue to Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= Inline JS ================= -->
+  <script>
+    // ---------- Utilities ----------
+    function jsonEscape(s){ return String(s).replace(/'/g,"\\'").replace(/\n/g,"\\n"); }
+
+    // ---------- Add to cart (works with your existing endpoint) ----------
+    function addToCart(button) {
+      const productId = button.getAttribute('data-product-id') || button.dataset.productId;
+      if (!productId) { alert('Product id missing'); return; }
+
+      fetch(`/add-to-cart/${productId}/`, {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.status === 'success') {
+          // Ideally update your header cart counter here if exists
+          alert('✅ Added to cart');
+        } else {
+          alert('⚠️ Could not add to cart. Try again.');
+        }
+      })
+      .catch(err => { console.error(err); alert('❌ Network error'); });
+    }
+
+    // ---------- Buy Now (opens modern popup with suggested products) ----------
+    // Build SUGGESTED_PRODUCTS from server-side data
+    const SUGGESTED_PRODUCTS = [
+      {% if result.ranked_products %}
+        {% for item in result.ranked_products|slice:":6" %}
+          {
+            id: {{ item.product.id }},
+            name: "{{ item.product.name|escapejs }}",
+            price: "{{ item.product.price }}",
+            description: "{{ item.product.description|escapejs }}",
+            image: "{{ item.product.image.url|escapejs }}",
+            score: {{ item.score }},
+            matched: {{ item.matched_ingredients }},
+          }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      {% endif %}
+    ];
+
+    const popupBackdrop = document.getElementById('popupBackdrop');
+    const popupProducts = document.getElementById('popupProducts');
+    let currentPrimaryProductId = null;
+
+    function buyNow(button){
+      const productId = button.getAttribute('data-product-id') || button.dataset.productId;
+      if (!productId) { alert('Product id missing'); return; }
+      currentPrimaryProductId = productId;
+
+      // Show popup and populate suggestions
+      popupProducts.innerHTML = '';
+
+      // Find top 3 suggestions excluding the primary product
+      const suggestions = SUGGESTED_PRODUCTS.filter(p => String(p.id) !== String(productId)).slice(0,3);
+      if (suggestions.length === 0){
+        popupProducts.innerHTML = '<div class="muted">No suggestions available. Proceeding to checkout...</div>';
+      } else {
+        suggestions.forEach(p => {
+          const node = document.createElement('div');
+          node.className = 'product';
+          node.style.padding = '12px';
+          node.style.borderRadius = '10px';
+          node.style.display = 'flex';
+          node.style.gap = '12px';
+          node.style.alignItems = 'center';
+
+          node.innerHTML = `
+            <img src="${p.image}" class="product-img" style="width:84px;height:84px;border-radius:8px;object-fit:cover">
+            <div style="flex:1">
+              <div style="font-weight:700">${p.name}</div>
+              <div style="color:var(--muted);font-size:13px;margin-top:6px">${p.description}</div>
+              <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+                <div style="font-weight:800">Rs. ${p.price}</div>
+                <div style="color:var(--muted)">Score: ${p.score}</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="btn btn-cart" onclick="addToCart(this)" data-product-id="${p.id}">🛒 Add</button>
+              <button class="btn btn-buy" onclick="quickBuy(${p.id})">Buy</button>
+            </div>
+          `;
+          popupProducts.appendChild(node);
+        });
+      }
+
+      // show backdrop
+      popupBackdrop.classList.add('show');
+      popupBackdrop.setAttribute('aria-hidden','false');
+      // focus continue
+      const continueBtn = document.getElementById('continueCheckout');
+      if (continueBtn) continueBtn.focus();
+    }
+
+    function closePopup(){
+      popupBackdrop.classList.remove('show');
+      popupBackdrop.setAttribute('aria-hidden','true');
+    }
+
+    function quickBuy(id){
+      // direct buy for a suggested product
+      window.location.href = `/buy-now/${id}/`;
+    }
+
+    function continueToCheckout(){
+      // add primary product to cart (best effort) and redirect to checkout
+      if (!currentPrimaryProductId) {
+        // fallback: go to checkout
+        window.location.href = '/checkout/';
+        return;
+      }
+
+      // Add primary product to cart first (optional)
+      fetch(`/add-to-cart/${currentPrimaryProductId}/`, { method:'GET', headers:{'X-Requested-With':'XMLHttpRequest'} })
+        .then(r => r.json())
+        .then(data => {
+          // ignore response details
+          window.location.href = '/checkout/';
+        })
+        .catch(err => {
+          console.error(err);
+          // still go to checkout
+          window.location.href = '/checkout/';
+        });
+    }
+
+    // close popup on backdrop click (but not when clicking the popup itself)
+    popupBackdrop.addEventListener('click', function(e){
+      if (e.target === popupBackdrop) closePopup();
+    });
+
+    // ESC to close
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') closePopup();
+    });
+
+  </script>
+</body>
+</html>

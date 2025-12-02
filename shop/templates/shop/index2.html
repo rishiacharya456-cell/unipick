@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EverPick - Gifting Guide</title>
+  {% load static %}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <!-- Correct static file linking -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v={{ STATIC_VERSION }}" as="style" />
+  <link rel="stylesheet" href="{% static 'css/Style2 (1).css' %}?v={{ STATIC_VERSION }}" as="style" />
+  <link rel="stylesheet" href="{% static 'css/Aboutus.css' %}" />
+</head>
+<body>
+  <section class="product-section">
+  <h2>✨ Trending Items</h2>
+
+  {% if manual_trending %}
+    <h3>⭐  Trending products </h3>
+    <div class="product-grid">
+      {% for product in manual_trending %}
+        <div class="product-card">
+
+          <!-- Wishlist Button -->
+          <button class="wishlist-btn" 
+                  data-product-id="{{ product.id }}" 
+                  data-added="{% if product.id in wishlist_ids %}true{% else %}false{% endif %}">
+            <i class="fa {% if product.id in wishlist_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+          </button>
+
+          <!-- Product Image -->
+          <div class="product-image-container">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                   class="product-image {% if product.stock <= 0 %}out-of-stock-img{% endif %}">
+            {% else %}
+              <img src="/media/product_images/default_image.jpg" alt="No Image" 
+                   class="product-image {% if product.stock <= 0 %}out-of-stock-img{% endif %}">
+            {% endif %}
+
+            <!-- ✅ Out of Stock Overlay -->
+            {% if product.stock <= 0 %}
+              <div class="out-of-stock-overlay">Out of Stock</div>
+            {% endif %}
+          </div>
+
+          <!-- Product Info -->
+          <h4>{{ product.name }}</h4>
+          <p>NPR {{ product.price }}</p>
+
+          <!-- Buttons -->
+          <div class="btn-container">
+            <button class="cart-btn" data-product-id="{{ product.id }}" {% if product.stock <= 0 %}disabled{% endif %}>🛒 Add to Cart</button>
+            <button class="buy-btn" data-product-id="{{ product.id }}" {% if product.stock <= 0 %}disabled{% endif %}>⚡ Buy Now</button>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>No manual trending products found.</p>
+  {% endif %}
+
+
+{% load static %}
+
+<section class="gifting-guide">
+
+  <!-- Heading (added without touching your layout) -->
+  <h2 class="carousel-heading">Gifting Guide</h2>
+
+  <!-- Carousel Section --> 
+  <div class="carousel-wrapper">
+    <!-- Overlay message on top of images -->
+    <div class="carousel-overlay">
+      <p>Currently unavailable — our team is working on it.<br>
+      <strong>Coming soon at UniPick!</strong></p>
+    </div>
+
+    <button class="carousel-btn left" onclick="scrollCarousel(-1)">❮</button>
+
+    <div class="carousel-container" id="carousel">
+      <img src="{% static 'images/scroll1.jpg' %}" class="carousel-image" />
+      <img src="{% static 'images/scroll2.jpg' %}" class="carousel-image" />
+      <img src="{% static 'images/scroll3.jpg' %}" class="carousel-image" />
+      <img src="{% static 'images/scroll4.jpg' %}" class="carousel-image" />
+       <img src="{% static 'images/scroll5.jpg' %}" class="carousel-image" />
+      <img src="{% static 'images/scroll6.jpg' %}" class="carousel-image" />
+      <img src="{% static 'images/scroll7.jpg' %}" class="carousel-image" />
+    </div>
+
+    <button class="carousel-btn right" onclick="scrollCarousel(1)">❯</button>
+  </div>
+
+  <div class="dots" id="dots">
+    <span class="dot active" onclick="goToSlide(0)"></span>
+    <span class="dot" onclick="goToSlide(1)"></span>
+    <span class="dot" onclick="goToSlide(2)"></span>
+  </div>
+
+
+  <!-- Gift Grid -->
+  <div class="grid-container">
+    <div class="gift-card">
+      <img src="{% static 'images/valentine1.jpg' %}" class="default-img" alt="Valentine's Day" />
+      <img src="{% static 'images/valentine2.jpeg' %}" class="hover-img" alt="Valentine's Day" />
+      <div class="gift-title">Valentine's Day</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/birthday2.jpg' %}" class="default-img" alt="Birthday" />
+      <img src="{% static 'images/birthday1.jpg' %}" class="hover-img" alt="Birthday" />
+      <div class="gift-title">Birthday</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/Anniversery2.jpg' %}" class="default-img" alt="Anniversary" />
+      <img src="{% static 'images/Anniversary1.jpg' %}" class="hover-img" alt="Anniversary" />
+      <div class="gift-title">Anniversary</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/Weeding1.jpg' %}" class="default-img" alt="Wedding" />
+      <img src="{% static 'images/Weeding2.jpg' %}" class="hover-img" alt="Wedding" />
+      <div class="gift-title">Wedding</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/Graduations.jpg' %}" class="default-img" alt="Graduation" />
+      <img src="{% static 'images/Graduation1.jpg' %}" class="hover-img" alt="Graduation" />
+      <div class="gift-title">Graduation</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/Babyshower.jpg' %}" class="default-img" alt="Babyshower" />
+      <img src="{% static 'images/Babyshower2.jpg' %}" class="hover-img" alt="Babyshower" />
+      <div class="gift-title">Babyshower</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/Getwellsoon1.jpg' %}" class="default-img" alt="Get Well Soon" />
+      <img src="{% static 'images/Getwellsoon.jpg' %}" class="hover-img" alt="Get Well Soon" />
+      <div class="gift-title">Apology / Get Well</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/Dipawali1.jpg' %}" class="default-img" alt="Dipawali" />
+      <img src="{% static 'images/Dipawali2.jpeg' %}" class="hover-img" alt="Dipawali" />
+      <div class="gift-title">Dipawali</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/teej1.jpg' %}" class="default-img" alt="Teej" />
+      <img src="{% static 'images/teej2.jpg' %}" class="hover-img" alt="Teej" />
+      <div class="gift-title">Teej Special</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/Rakshyabandan.jpg' %}" class="default-img" alt="Rakshya Bandhan" />
+      <img src="{% static 'images/Rakshyabandan2.jpg' %}" class="hover-img" alt="Rakshya Bandhan" />
+      <div class="gift-title">Rakshya Bandhan</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/dashain1.jpg' %}" class="default-img" alt="Dashain" />
+      <img src="{% static 'images/Dashain2.jpg' %}" class="hover-img" alt="Dashain" />
+      <div class="gift-title">Dashain</div>
+    </div>
+
+    <div class="gift-card">
+      <img src="{% static 'images/Holi1.jpg' %}" class="default-img" alt="Holi" />
+      <img src="{% static 'images/Holi2.jpg' %}" class="hover-img" alt="Holi" />
+      <div class="gift-title">Holi</div>
+    </div>
+  </div>
+</section>
+
+<!-- ⭐⭐⭐ CUSTOMER REVIEWS SECTION WITH PRODUCT IMAGE ⭐⭐⭐ -->
+
+<style>
+    .review-title {
+        text-align: center;
+        font-size: 28px;
+        font-weight: bold;
+        margin-top: 40px;
+        margin-bottom: 20px;
+    }
+
+    .review-container {
+        display: flex;
+        overflow-x: auto;
+        gap: 20px;
+        padding: 10px 0;
+        scrollbar-width: thin;
+    }
+
+    .review-card {
+        min-width: 240px;
+        background: #fff;
+        padding: 15px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        flex-shrink: 0;
+        border: 1px solid #eee;
+        transition: 0.2s ease;
+        text-align: left;
+    }
+
+    .review-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 16px rgba(0,0,0,0.20);
+    }
+
+    .product-preview {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .product-preview img {
+        width: 55px;
+        height: 55px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 1px solid #ddd;
+    }
+
+    .product-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #222;
+    }
+
+    .review-card h3 {
+        margin: 5px 0 5px;
+        font-size: 16px;
+        color: #444;
+    }
+
+    .review-card p {
+        margin: 0 0 10px;
+        font-size: 15px;
+        color: #555;
+    }
+
+    .stars {
+        font-size: 20px;
+        color: #f7c600;
+        margin-bottom: 8px;
+    }
+
+    .review-card small {
+        color: #777;
+        font-size: 13px;
+    }
+</style>
+
+
+
+<h2 class="review-title">Customer Reviews</h2>
+
+<div class="review-container">
+
+  {% if reviews %}
+    {% for review in reviews %}
+      <div class="review-card">
+
+        <!-- ⭐ Product Image + Name -->
+        <div class="product-preview">
+          {% if review.product.image %}
+            <img src="{{ review.product.image.url }}" alt="{{ review.product.name }}">
+          {% else %}
+            <img src="/static/default-product.png" alt="No Image">
+          {% endif %}
+          <span class="product-name">{{ review.product.name }}</span>
+        </div>
+
+        <!-- 👤 Username -->
+        <h3>@{{ review.user.username }}</h3>
+
+        <!-- 💬 Review Text -->
+        <p>{{ review.review_text }}</p>
+
+        <!-- ⭐ DYNAMIC STAR RATING -->
+        <p class="stars">
+          {% for i in "12345" %}
+            {% if forloop.counter <= review.rating %}
+              ⭐
+            {% else %}
+              ☆
+            {% endif %}
+          {% endfor %}
+        </p>
+
+        <!-- 📅 Date -->
+        <small>{{ review.created_at|date:"M d, Y" }}</small>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p style="text-align:center; width:100%;">No reviews found.</p>
+  {% endif %}
+
+</div>
+
+<script>
+  
+
+(function() {
+
+  // ---------------- Helper: CSRF ----------------
+  function getCSRFToken() {
+    const name = 'csrftoken';
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+      cookie = cookie.trim();
+      if (cookie.startsWith(name + '=')) {
+        return decodeURIComponent(cookie.substring(name.length + 1));
+      }
+    }
+    return '';
+  }
+
+  // ---------------- Toast Message ----------------
+  function showToast(message, time = 1800) {
+    const toast = document.createElement('div');
+    toast.textContent = message;
+    toast.style.position = 'fixed';
+    toast.style.bottom = '20px';
+    toast.style.left = '50%';
+    toast.style.transform = 'translateX(-50%)';
+    toast.style.background = 'rgba(0, 0, 0, 0.8)';
+    toast.style.color = '#fff';
+    toast.style.padding = '10px 20px';
+    toast.style.borderRadius = '20px';
+    toast.style.fontSize = '14px';
+    toast.style.zIndex = 99999;
+    toast.style.transition = 'opacity 0.3s';
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      setTimeout(() => toast.remove(), 300);
+    }, time);
+  }
+
+  // ---------------- Add to Cart ----------------
+  async function addToCart(button) {
+    const productId = button?.getAttribute('data-product-id');
+    if (!productId) return alert('⚠️ Product ID not found.');
+
+    try {
+      const response = await fetch(`/add-to-cart/${productId}/`, {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        credentials: 'same-origin'
+      });
+
+      // Handle login redirect (HTML instead of JSON)
+      if (response.redirected || response.status === 302) {
+        alert('🔒 Please log in to add items to your cart.');
+        window.location.href = '/accounts/login/';
+        return;
+      }
+
+      const data = await response.json().catch(() => null);
+
+      if (!data) {
+        console.error('⚠️ Non-JSON response:', await response.text());
+        alert('⚠️ Could not add item to cart (unexpected response).');
+        return;
+      }
+
+      if (data.status === 'success') {
+        const cartCount = document.getElementById('cart-item-count');
+        if (cartCount) cartCount.textContent = data.cart_count || cartCount.textContent;
+        showToast('✅ Item added to cart!');
+      } 
+      else if (data.status === 'error' && data.message === 'Login required') {
+        alert('🔒 Please log in to add items to your cart.');
+        window.location.href = '/accounts/login/';
+      } 
+      else {
+        alert('⚠️ Could not add item to cart.');
+      }
+    } catch (err) {
+      console.error('❌ Add to Cart error:', err);
+      alert('❌ Failed to add item to cart.');
+    }
+  }
+
+  // ---------------- Buy Now ----------------
+  function buyNow(button) {
+    const productId = button?.getAttribute('data-product-id');
+    if (!productId) return alert('⚠️ Product ID not found.');
+    // ✅ Correct path for your site
+    window.location.href = `/checkout/buy-now/${productId}/`;
+  }
+
+  // ---------------- Wishlist ----------------
+  function setupWishlist() {
+    document.querySelectorAll('.wishlist-btn').forEach(button => {
+      if (button.dataset._wishlistBound) return; // avoid duplicate
+      button.dataset._wishlistBound = 'true';
+
+      button.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const productId = button.dataset.productId;
+        const icon = button.querySelector('i');
+        const url = '/toggle-wishlist/';
+
+        fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+          },
+          body: JSON.stringify({ product_id: productId }),
+          credentials: 'same-origin'
+        })
+        .then(res => res.json())
+        .then(data => {
+          console.log('Wishlist response:', data);
+
+          if (data.status === 'added') {
+            icon.classList.remove('fa-regular');
+            icon.classList.add('fa-solid');
+            button.dataset.added = 'true';
+            showToast('💖 Added to Wishlist');
+          } 
+          else if (data.status === 'removed') {
+            icon.classList.remove('fa-solid');
+            icon.classList.add('fa-regular');
+            button.dataset.added = 'false';
+            showToast('💔 Removed from Wishlist');
+          } 
+          else if (data.message && data.message.includes('Login')) {
+            alert('🔒 Please log in to use Wishlist.');
+            window.location.href = '/accounts/login/';
+          }
+          else {
+            alert('⚠️ Error updating wishlist.');
+          }
+        })
+        .catch(err => {
+          console.error('❌ Wishlist error:', err);
+          alert('❌ Could not update wishlist. Try again.');
+        });
+      });
+    });
+    
+  }
+
+  // ---------------- Attach Buttons ----------------
+  function attachAll() {
+    // Add to Cart Buttons
+    document.querySelectorAll('.cart-btn').forEach(btn => {
+      if (!btn.dataset._cartBound) {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          addToCart(btn);
+        });
+        btn.dataset._cartBound = 'true';
+      }
+    });
+
+    // Buy Now Buttons
+    document.querySelectorAll('.buy-btn').forEach(btn => {
+      if (!btn.dataset._buyBound) {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          buyNow(btn);
+        });
+        btn.dataset._buyBound = 'true';
+      }
+    });
+
+    // Wishlist Buttons
+    setupWishlist();
+  }
+
+  // ---------------- Run after DOM Ready ----------------
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attachAll);
+  } else {
+    attachAll();
+  }
+
+  document.querySelectorAll('.wishlist-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    this.classList.toggle('active');
+    const icon = this.querySelector('i');
+    icon.classList.toggle('fa-solid');
+    icon.classList.toggle('fa-regular');
+  });
+});
+
+
+  // Expose functions globally (if inline onclick used)
+  window.addToCart = addToCart;
+  window.buyNow = buyNow;
+
+})();
+
+</script>
+{% include "shop/Footer.html" %}
+ </section>
+ 
+<script src="{% static 'js/page3.js' %}" defer></script>
+ <script src="{% static 'js/script2.js' %}?v={{ time }}"></script>
+  <script src="Aboutus.js"></script>
+
+</body>
+</html>

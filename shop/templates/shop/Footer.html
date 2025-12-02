@@ -1,0 +1,277 @@
+
+{%load static%}
+{% include 'fbase.html' %}
+
+<!-- ===============================
+     FLOATING SKIN TEST BOT (GLOBAL)
+================================= -->
+<style>
+  .skin-test-bot {
+    position: fixed;
+    right: 22px;
+    bottom: 28px;
+    z-index: 99999;
+    background: #ff4f86;
+    padding: 16px 26px;
+    border-radius: 18px;
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 6px 25px rgba(255, 0, 102, 0.45);
+    cursor: pointer;
+    transition: 0.25s ease-in-out;
+    animation: floatIcon 3s ease-in-out infinite;
+  }
+
+  .skin-test-bot:hover {
+    transform: scale(0.92);   /* shrink on hover */
+    background: #ff2b6c;
+    box-shadow: 0 0 20px rgba(255, 0, 102, 0.7);
+  }
+
+  @keyframes floatIcon {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0); }
+  }
+
+  .skin-icon {
+    width: 32px;
+    height: 32px;
+    animation: rotatePulse 3s infinite linear;
+  }
+
+  @keyframes rotatePulse {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(180deg) scale(1.15); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+</style>
+
+<a href="{% url 'Derma:questionnaire' %}" class="skin-test-bot">
+  <img src="{% static 'images/skin-test.jpg' %}" class="skin-icon" alt="skin icon">
+  Skin Test
+</a>
+
+
+<!-- ===============================
+          EVERPICK FOOTER
+================================= -->jpg
+<footer class="everpick-footer">
+
+<style>
+  .everpick-footer {
+    background: linear-gradient(135deg, #ffe2ec, #f3e8ff, #e8f3ff);
+    background-size: 300% 300%;
+    animation: footerGradient 10s ease infinite;
+    padding: 60px 0 40px;
+    font-family: "Poppins", sans-serif;
+    color: #333;
+  }
+
+  @keyframes footerGradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .footer-container {
+    width: 90%;
+    max-width: 1200px;
+    margin: auto;
+  }
+
+  .footer-columns {
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .footer-section {
+    flex: 1;
+    min-width: 260px;
+    background: rgba(255,255,255,0.85);
+    padding: 22px;
+    border-radius: 18px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+    transition: 0.3s ease;
+  }
+
+  .footer-section:hover {
+    transform: translateY(-6px);
+    background: white;
+  }
+
+  .footer-section h4 {
+    font-size: 18px;
+    color: #e91e63;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    border-bottom: 2px solid #e91e63;
+    display: inline-block;
+    padding-bottom: 3px;
+  }
+
+  /* Contact + Social */
+  .social-icons i {
+    font-size: 28px;
+    color: #555;
+    margin-right: 10px;
+    transition: 0.3s;
+  }
+  .social-icons i:hover {
+    transform: scale(1.3);
+    color: #e91e63;
+  }
+
+  /* Popular Searches */
+  .popular-searches {
+    background: rgba(255,255,255,0.88);
+    padding: 25px;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 40px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+  }
+
+  .search-tags a {
+    background: #ffd6e9;
+    padding: 10px 20px;
+    margin: 7px;
+    border-radius: 50px;
+    display: inline-block;
+    font-weight: 500;
+    transition: 0.3s;
+  }
+  .search-tags a:hover {
+    background: #ffb0cd;
+    transform: scale(0.95);
+  }
+
+  /* Newsletter */
+  .newsletter input {
+    padding: 12px 15px;
+    border-radius: 50px;
+    width: 260px;
+    border: 2px solid #e91e63;
+    outline: none;
+  }
+  .newsletter button {
+    padding: 12px 25px;
+    background: #e91e63;
+    color: white;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: 0.3s;
+  }
+  .newsletter button:hover {
+    transform: scale(0.95);
+  }
+
+  /* Payment Icons */
+  .payment-icons i {
+    font-size: 34px;
+    margin: 12px;
+    transition: 0.3s ease;
+  }
+  .payment-icons i:hover {
+    color: #e91e63;
+    transform: scale(1.2);
+  }
+
+  /* Footer Bottom */
+  .footer-bottom {
+    text-align: center;
+    padding-top: 15px;
+    border-top: 1px solid #ddd;
+    margin-top: 25px;
+  }
+</style>
+
+
+<div class="footer-container">
+
+  <div class="footer-columns">
+
+    <div class="footer-section">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="{% url 'shop:customer_reviews' %}">Customer Reviews</a></li>
+        <li><a href="https://www.youtube.com/@EverPicknp" target="_blank">Our Blogs</a></li>
+        <li><a href="{% url 'shop:Aboutus' %}">About Us</a></li>
+        <li><a href="{% url 'shop:joinus' %}">Join Us</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-section">
+      <h4>Info</h4>
+      <ul>
+        <li><a href="{% url 'shop:shipping' %}">Shipping Policy</a></li>
+        <li><a href="{% url 'shop:returns' %}">Return & Exchange Policy</a></li>
+        <li><a href="{% url 'shop:privacy' %}">Privacy Policy</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-section contact-section">
+      <h4>Contact Us</h4>
+      <p><strong>Phone:</strong> +977-9761136721</p>
+      <p><strong>Email:</strong> <a href="mailto:unipicknp@gmail.com">unipicknp@gmail.com</a></p>
+
+      <div class="social-icons">
+        <a href="https://www.facebook.com/unipicknp" target="_blank"><i class="fab fa-facebook"></i></a>
+        <a href="https://www.instagram.com/unipicknp" target="_blank"><i class="fab fa-instagram"></i></a>
+        <a href="https://www.youtube.com/@EverPicknp" target="_blank"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Popular Searches -->
+  <section class="popular-searches">
+    <h2>Popular Searches</h2>
+    <div class="search-tags">
+      {% for term in popular_searches %}
+        <a href="/search/?q={{ term.term }}">{{ term.term }}</a>
+      {% empty %}
+        <p>No popular searches yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="newsletter">
+    <h3>Subscribe for Offers & Updates</h3>
+    <form>
+      <input type="email" placeholder="Enter your email" required>
+      <button type="submit">Subscribe</button>
+    </form>
+  </section>
+
+  <!-- Payment Methods -->
+  <div class="payment-methods">
+    <h3>We Accept</h3>
+    <div class="payment-icons">
+      <i class="fa-solid fa-wallet"></i>
+      <i class="fa-solid fa-money-bill-transfer"></i>
+      <i class="fa-solid fa-building-columns"></i>
+      <i class="fa-solid fa-qrcode"></i>
+      <i class="fa-regular fa-credit-card"></i>
+      <i class="fa-solid fa-credit-card"></i>
+      <i class="fab fa-paypal"></i>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>© {{ now|date:"Y" }} Unipick. All Rights Reserved. | Crafted with ❤️ in Nepal 🇳🇵</p>
+  </div>
+
+</div>
+
+</footer>

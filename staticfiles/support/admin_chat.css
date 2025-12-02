@@ -1,0 +1,60 @@
+body {
+    font-family: Arial;
+    background: #f5f5f5;
+}
+
+.chat-title {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.chat-box {
+    width: 60%;
+    margin: 20px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    height: 70vh;
+    overflow-y: auto;
+}
+
+.msg {
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 8px;
+    max-width: 80%;
+}
+
+.user {
+    background: #d1e7ff;
+    text-align: left;
+}
+
+.admin {
+    background: #ffe6c7;
+    text-align: right;
+    margin-left: auto;
+}
+
+.input-box {
+    width: 60%;
+    margin: 20px auto;
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+}
+
+button {
+    padding: 10px 20px;
+    background: #333;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}

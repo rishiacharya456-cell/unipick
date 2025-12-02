@@ -1,0 +1,58 @@
+/* Unipick admin theme */
+:root{
+--u-pink:#ff4f86;
+--u-blue:#0f5aa5;
+--u-dark:#222;
+--u-muted:#6b7280;
+}
+
+
+/* Logo + header */
+.branding {
+display:flex;
+align-items:center;
+gap:10px;
+text-decoration:none;
+}
+
+
+.admin-logo { height:36px; width:auto; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+.brand-text { font-size:18px; font-weight:700; color:var(--u-dark); }
+
+
+/* Header bar */
+#header { background: linear-gradient(90deg, rgba(15,90,165,1), rgba(255,79,134,1)); }
+#branding { padding-left:18px; }
+#user-tools { padding-right:18px; }
+
+
+/* Tidy the site title area */
+#site-name { display:flex; align-items:center; gap:12px; }
+
+
+/* Make admin apps list cleaner */
+.app-list .module h2 { color:var(--u-blue); }
+
+
+/* Buttons & links */
+a, .module a, input[type="submit"], .submit-row .default {
+border-radius:8px;
+}
+
+
+/* Login page */
+.unipick-login-outer{
+min-height:80vh;
+display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f7fafc,#fff);
+}
+.unipick-login-card{width:420px;padding:26px;border-radius:12px;box-shadow:0 12px 40px rgba(15,90,165,0.08);background:#fff}
+.unipick-login-card .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.unipick-login-card img{height:48px}
+.unipick-login-card h1{font-size:20px;margin:0;color:var(--u-dark)}
+
+
+/* Responsive tweaks */
+@media (max-width:800px){
+.brand-text{display:none}
+.admin-logo{height:32px}
+}

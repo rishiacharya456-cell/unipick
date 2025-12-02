@@ -1,0 +1,579 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Derma — Skin Test</title>
+
+  <!-- MAIN CSS FILE -->
+  <link rel="stylesheet" href="{% static 'derma/css/derma.css' %}">
+
+  <style>
+
+
+.derma-option-grid {
+    display: flex;
+    gap: 25px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.fancy-card {
+    width: 260px;
+    background: #fff;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+    transition: all .3s ease;
+    cursor: pointer;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.fancy-card img {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: 10px;
+}
+
+.fancy-card h3 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.derma-desc {
+    font-size: .9rem;
+    color: #555;
+    line-height: 1.4;
+    opacity: 0;
+    max-height: 0;
+    transition: .3s ease;
+}
+
+.fancy-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+}
+
+.fancy-card:hover .derma-desc {
+    opacity: 1;
+    max-height: 400px;
+    margin-top: 10px;
+}
+
+/* Smooth Fade Up Animation */
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* MAIN TITLE */
+.big-title {
+    font-size: 48px;
+    font-weight: 900;
+    text-align: center;
+    margin-top: 20px;
+    letter-spacing: -1px;
+    color: #222;
+    animation: fadeUp 0.7s ease-out;
+}
+
+.big-title span {
+    color: #ff4d6d;
+    text-shadow: 0 3px 10px rgba(255, 77, 109, 0.3);
+}
+
+/* SUBTITLE */
+.stylish-subtitle {
+    font-size: 20px;
+    text-align: center;
+    margin-top: 10px;
+    color: #555;
+    font-weight: 500;
+    animation: fadeUp 1s ease-out;
+}
+
+/* HERO IMAGE (1800 × 600 look) */
+.hero-banner {
+    width: 100%;
+    max-width: 1800px;
+    height: 600px;
+    margin: 40px auto 20px;
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0px 12px 30px rgba(0,0,0,0.15);
+    animation: fadeUp 1.2s ease-out;
+}
+
+.hero-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 30px;
+    transition: transform .6s ease;
+}
+
+.hero-banner:hover img {
+    transform: scale(1.05);
+}
+
+
+
+
+
+      body {
+          background: linear-gradient(135deg, #f3f4f6, #ffffff);
+          margin: 0;
+          padding: 0;
+          font-family: "Poppins", sans-serif;
+      }
+
+      .derma-container {
+          max-width: 480px;
+          margin: 25px auto;
+          padding: 20px;
+          text-align: center;
+      }
+
+      .derma-top-title {
+          font-size: 27px;
+          font-weight: 700;
+          margin-bottom: 6px;
+          color: #111827;
+      }
+
+      .derma-subtitle {
+          font-size: 15px;
+          color: #6b7280;
+          margin-bottom: 25px;
+      }
+
+      .circle-preview {
+          width: 150px;
+          height: 150px;
+          border-radius: 50%;
+          background: #ffffff;
+          margin: 20px auto 25px auto;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      }
+
+      .circle-preview img { width: 90px; opacity: .9; }
+
+      /* ------------------ TITLES ------------------ */
+      .derma-question-title {
+          font-size: 22px;
+          font-weight: 600;
+          color: #111827;
+          margin-bottom: 15px;
+      }
+
+      /* ---------------- OPTION GRID ---------------- */
+      .derma-option-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 18px;
+          margin: 20px 0;
+      }
+
+      .derma-option {
+          padding: 15px;
+          border-radius: 16px;
+          background: #ffffff;
+          cursor: pointer;
+          transition: .28s ease;
+          border: 1px solid #e5e7eb;
+          text-align:center;
+          box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      }
+      .derma-option:hover {
+          transform: translateY(-6px) scale(1.03);
+          border-color: #8b5cf6;
+          box-shadow: 0 8px 18px rgba(139, 92, 246, 0.25);
+      }
+
+      .derma-option img {
+          width: 70px;
+          margin-bottom: 10px;
+          border-radius: 14px;
+      }
+
+      .derma-option div {
+          font-size: 15px;
+          font-weight: 600;
+          color: #1f2937;
+      }
+
+      /* ---------------- DESCRIPTION TEXT ---------------- */
+      .derma-desc {
+          font-size: 13px;
+          color: #575757;
+          line-height: 1.4;
+          margin-top: 8px;
+      }
+
+      /* ---------------- STEP VISIBILITY ---------------- */
+      .hidden-step { display: none; }
+      .visible-step { display: block; }
+
+      /* ---------------- POPUP ---------------- */
+      .popup-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(0,0,0,0.65);
+          display: none;
+          justify-content: center;
+          align-items: center;
+          z-index: 999;
+      }
+
+      .popup-box {
+          background: #fff;
+          width: 90%;
+          max-width: 420px;
+          padding: 25px;
+          border-radius: 20px;
+          animation: popupFade .3s ease;
+      }
+
+      @keyframes popupFade {
+          from { transform: scale(0.8); opacity: 0; }
+          to { transform: scale(1); opacity: 1; }
+      }
+
+      .popup-close {
+          float: right;
+          font-size: 18px;
+          cursor: pointer;
+      }
+  </style>
+</head>
+
+
+<body>
+  <div class="derma-container">
+
+    <!-- TOP -->
+    <div class="derma-top-title big-title">Test your skin with <span>UniPick Skin Test</span></div>
+    <div class="derma-subtitle stylish-subtitle">We’ll help you understand your skin health better.</div>
+
+    <div class="circle-preview hero-banner">
+        <img src="{% static 'images/skincheck.jpg' %}">
+    </div>
+
+
+    <!-- STEP 1 (Texture) -->
+    <div id="step1" class="visible-step">
+        <div class="derma-question-title">What is your skin texture?</div>
+
+        <div class="derma-option-grid fancy-grid">
+
+            <!-- Oily -->
+            <div class="derma-option fancy-card" onclick="openStep2('oily')">
+                <img src="{% static 'images/oilyskin.jpg' %}">
+                <h3>Oily Skin</h3>
+                <p class="derma-desc">
+                    Oily skin produces excess sebum causing shine & acne.<br><br>
+                    <strong>Signs:</strong><br>
+                    • Enlarged pores<br>
+                    • Mid-day shine<br>
+                    • Blackheads / whiteheads<br>
+                    • Breakouts
+                </p>
+            </div>
+
+            <!-- Dry -->
+            <div class="derma-option fancy-card" onclick="openStep2('dry')">
+                <img src="{% static 'images/Dryskin.jpg' %}">
+                <h3>Dry Skin</h3>
+                <p class="derma-desc">
+                    Produces less natural oil → rough & tight feeling.<br><br>
+                    <strong>Signs:</strong><br>
+                    • Flaky / dull skin<br>
+                    • Tight after cleansing<br>
+                    • Rough texture<br>
+                    • Fine lines more visible
+                </p>
+            </div>
+
+            <!-- Combination -->
+            <div class="derma-option fancy-card" onclick="openStep2('combination')">
+                <img src="{% static 'images/combinationskin.jpg' %}">
+                <h3>Combination</h3>
+                <p class="derma-desc">
+                    Oily T-zone with dry/normal cheeks.<br><br>
+                    <strong>Signs:</strong><br>
+                    • Oily forehead & nose<br>
+                    • Dry cheeks<br>
+                    • Breakouts in T-zone
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+    <!-- STEP 2 POPUP -->
+    <div id="step2Popup" class="popup-overlay">
+        <div class="popup-box">
+
+            <span class="popup-close" onclick="closeStep2()">✖</span>
+
+            <div id="step2">
+                <div class="derma-question-title">How sensitive is your skin?</div>
+
+                <div class="derma-option-grid">
+                    <div class="derma-option" onclick="selectType('normal')">
+                      <img src="{% static 'images/Normalskin.jpg' %}">
+                      <div>Normal</div>
+                    </div>
+                    <div class="derma-option" onclick="selectType('sensitive')">
+                      <img src="{% static 'images/Sensitiveskin.jpeg' %}">
+                      <div>Sensitive</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<!-- STEP 3 POPUP -->
+<div id="step3Popup" class="popup-overlay">
+    <div class="popup-box">
+
+        <span class="popup-close" onclick="closeStep3()">✖</span>
+
+        <div id="step3">
+            <div class="derma-question-title">Your primary skin concern?</div>
+
+            <div class="derma-option-grid">
+
+                <!-- Acne -->
+                <div class="derma-option" onclick="openAcne()">
+                  <img src="{% static 'images/Acne.jpeg' %}">
+                  <div>Acne</div>
+                </div>
+
+                <!-- Pigmentation -->
+                <div class="derma-option" onclick="openPigment()">
+                  <img src="{% static 'images/Pores.jpeg' %}">
+                  <div>Pigmentation</div>
+                </div>
+
+                <!-- Dark Circles -->
+                <div class="derma-option" onclick="proceedScan()">
+                  <img src="{% static 'images/Darkcircle.jpeg' %}">
+                  <div>Dark Circles</div>
+                </div>
+
+                <!-- Aging -->
+                <div class="derma-option" onclick="proceedScan()">
+                  <img src="{% static 'images/Aging.jpeg' %}">
+                  <div>Aging</div>
+                </div>
+
+                <!-- Open Pores -->
+                <div class="derma-option" onclick="openPores()">
+                  <img src="{% static 'images/Pores.jpeg' %}">
+                  <div>Open Pores</div>
+                </div>
+
+                <!-- Acne Marks & Scars -->
+                <div class="derma-option" onclick="openMarksScars()">
+                  <img src="{% static 'images/Acnemarks.jpeg' %}">
+                  <div>Acne Marks & Scars</div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- STEP 4A POPUP (ACNE TYPES) -->
+<div id="stepAcnePopup" class="popup-overlay">
+    <div class="popup-box">
+
+        <span class="popup-close" onclick="closeAcne()">✖</span>
+
+        <div class="derma-question-title">What type of acne?</div>
+
+        <div class="derma-option-grid">
+            <div class="derma-option" onclick="proceedScan()">
+                <img src="{% static 'images/postule.jpg' %}"><div>Pustules</div>
+            </div>
+            <div class="derma-option" onclick="proceedScan()">
+                <img src="{% static 'images/papules.jpeg' %}"><div>Papules</div>
+            </div>
+            <div class="derma-option" onclick="proceedScan()">
+                <img src="{% static 'images/whiteheads.jpg' %}"><div>Whiteheads</div>
+            </div>
+            <div class="derma-option" onclick="proceedScan()">
+                <img src="{% static 'images/blackheads.jpeg' %}"><div>Blackheads</div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+
+<!-- STEP 4B POPUP (PIGMENTATION TYPES) -->
+<div id="stepPigmentPopup" class="popup-overlay">
+    <div class="popup-box">
+
+        <span class="popup-close" onclick="closePigment()">✖</span>
+
+        <div class="derma-question-title">Pigmentation type</div>
+
+        <div class="derma-option-grid">
+            <div class="derma-option" onclick="proceedScan()">
+                <img src="{% static 'images/melesma.jpeg' %}"><div>Melasma</div>
+            </div>
+            <div class="derma-option" onclick="proceedScan()">
+                <img src="{% static 'images/unevenskintone.jpeg' %}"><div>Uneven Tone</div>
+            </div>
+            <div class="derma-option" onclick="proceedScan()">
+                <img src="{% static 'images/darkspots.jpeg' %}"><div>Dark Spots</div>
+            </div>
+          
+        </div>
+    </div>
+</div>
+
+
+<!-- STEP 4C POPUP (MARKS & SCARS) -->
+<div id="stepMarksScarsPopup" class="popup-overlay">
+    <div class="popup-box">
+
+        <span class="popup-close" onclick="closeMarksScars()">✖</span>
+
+        <div class="derma-question-title">Choose one</div>
+
+        <div class="derma-option-grid">
+            <div class="derma-option" onclick="proceedScan()">
+                <img src="{% static 'images/Acnemarks.jpeg' %}"><div>Marks</div>
+            </div>
+            <div class="derma-option" onclick="proceedScan()">
+                <img src="{% static 'images/Acnemarks.jpeg' %}"><div>Scars</div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+
+/* ---------------------------------
+   HIDE / SHOW MAIN STEPS (OLD BLOCK)
+---------------------------------- */
+function showStep(id) {
+    let steps = [
+        "step1",
+        "step3",
+        "stepAcne",
+        "stepPigment",
+        "stepMarksScars",
+        "stepPores"
+    ];
+
+    steps.forEach(s => {
+        let el = document.getElementById(s);
+        if (el) el.classList.add("hidden-step");
+    });
+
+    let active = document.getElementById(id);
+    if (active) active.classList.remove("hidden-step");
+}
+
+
+/* ---------------------------------
+       STEP 2 POPUP
+---------------------------------- */
+
+function openStep2(){ 
+    document.getElementById("step2Popup").style.display = "flex"; 
+}
+
+function closeStep2(){
+    document.getElementById("step2Popup").style.display = "none";
+}
+
+function selectType(){
+    closeStep2();
+    openStep3();
+}
+
+
+/* ---------------------------------
+       STEP 3 POPUP
+---------------------------------- */
+
+function openStep3(){
+    document.getElementById("step3Popup").style.display = "flex";
+}
+
+function closeStep3(){
+    document.getElementById("step3Popup").style.display = "none";
+}
+
+
+/* ---------------------------------
+     STEP 4 POPUPS (ACNE / PIGMENT / MARKS)
+---------------------------------- */
+
+function openAcne(){
+    closeStep3();
+    document.getElementById("stepAcnePopup").style.display = "flex";
+}
+function closeAcne(){
+    document.getElementById("stepAcnePopup").style.display = "none";
+}
+
+function openPigment(){
+    closeStep3();
+    document.getElementById("stepPigmentPopup").style.display = "flex";
+}
+function closePigment(){
+    document.getElementById("stepPigmentPopup").style.display = "none";
+}
+
+function openMarksScars(){
+    closeStep3();
+    document.getElementById("stepMarksScarsPopup").style.display = "flex";
+}
+function openMarksScarsPopup(){
+    closePigment();
+    document.getElementById("stepMarksScarsPopup").style.display = "flex";
+}
+function closeMarksScars(){
+    document.getElementById("stepMarksScarsPopup").style.display = "none";
+}
+
+function openPores(){
+    closeStep3();
+    proceedScan();   // directly go to scan page
+}
+
+
+
+/* ---------------------------------
+         FINAL STEP → SCAN
+---------------------------------- */
+
+function proceedScan(){
+    window.location.href = "/Derma/scan/";
+}
+
+</script>
+
+</body>
+</html>

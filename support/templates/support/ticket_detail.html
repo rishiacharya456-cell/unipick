@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Ticket #{{ ticket.id }} - {{ ticket.subject }}</h1>
+<p>Status: {{ ticket.get_status_display }} • Priority: {{ ticket.get_priority_display }}</p>
+
+<div id="thread">
+  {% for msg in messages %}
+    <div style="margin:10px 0; padding:8px; border-radius:6px; background:#f5f5f5;">
+      <strong>{{ msg.sender.username }}</strong> <small>{{ msg.created_at }}</small>
+      <div style="white-space:pre-wrap">{{ msg.message }}</div>
+      {% if msg.attachment %}
+        <div><a href="{{ msg.attachment.url }}" target="_blank">Attachment</a></div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<form id="reply-form" method="post" enctype="multipart/form-data" action="{% url 'support:ticket_add_message' ticket.id %}">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Send Reply</button>
+</form>
+
+<script>
+(async function(){
+  const form = document.getElementById('reply-form');
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    const data = new FormData(form);
+    const resp = await fetch(form.action, {
+      method: 'POST',
+      headers: {'X-Requested-With': 'XMLHttpRequest'},
+      body: data
+    });
+    if(resp.ok){
+      // simple reload – you can append the message instead for nicer UX
+      window.location.reload();
+    } else {
+      const json = await resp.json().catch(()=>null);
+      alert('Error sending message' + (json && json.errors ? '\\n' + JSON.stringify(json.errors) : ''));
+    }
+  });
+})();
+</script>
+
+<!-- WebSocket (if channels configured) -->
+<script>
+(function(){
+  try {
+    const ticketId = "{{ ticket.id }}";
+    const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    const wsPath = protocol + '://' + window.location.host + '/ws/support/ticket/' + ticketId + '/';
+    const socket = new WebSocket(wsPath);
+
+    socket.onmessage = function(e){
+      try {
+        const data = JSON.parse(e.data);
+        // data.message contains message payload
+        const m = data;
+        // naive UI update — reload for simplicity
+        window.location.reload();
+      } catch(err){
+        console.error('Invalid WS message', err);
+      }
+    };
+  } catch(err){
+    console.log('WebSocket not available', err);
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,581 @@
+/* Product Grid */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* flexible grid */
+  gap: 70px;
+  padding: 20px;
+  margin: 0 auto;
+  border: 2px dashed #ffb6c1;
+  border-radius: 12px;
+  background-color: #fff6fa;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%; /* ensure grid doesn't expand outside */
+  overflow: hidden; /* stop horizontal overflow */
+}
+
+/* Product Card */
+.product-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  text-align: center;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  overflow: hidden;
+  width: 100%;
+  transition: transform 0.2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+}
+
+/* Product Image */
+.product-card img {
+  width: 100%;
+  height: auto;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+}
+
+/* Text + Buttons */
+.product-card h4 {
+  margin: 10px 0 0;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.product-card p {
+  color: #d6336c;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+
+.btn-out-stock {
+  margin-top: 8px;
+  background-color: #aaa;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.btn-add-cart {
+  margin-top: 8px;
+  background-color: #e63946;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.btn-add-cart:hover {
+  background-color: #c92436;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* 🛍️ Gift Cards Section */
+.grid-container {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* Desktop: 4 cards */
+  gap: 2rem;
+  padding: 0 2rem 4rem;
+  justify-items: center;
+}
+
+/* Tablet View */
+@media screen and (max-width: 1024px) {
+  .grid-container {
+    grid-template-columns: repeat(3, 1fr); /* Tablet: 3 cards */
+  }
+}
+
+/* Mobile View */
+@media screen and (max-width: 600px) {
+  .grid-container {
+    grid-template-columns: repeat(2, 1fr); /* Mobile: 2 cards */
+  }
+}
+
+/* 🩶 Gifting Guide Grayed-Out Section */
+.gifting-guide {
+  position: relative;
+  padding: 3rem 0 5rem;
+  text-align: center;
+  filter: grayscale(100%) brightness(0.7);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* 🎁 Section Title */
+.section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  color: #555;
+}
+/* 🛍️ Center Overlay Message (Bright + Clear) */
+.gifting-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.15); /* softer transparent bg */
+  backdrop-filter: blur(8px); /* adds smooth blur */
+  color: #fff;
+  padding: 2rem 3rem;
+  border-radius: 15px;
+  font-size: 1.7rem;
+  font-weight: 700;
+  text-align: center;
+  z-index: 10;
+  line-height: 1.6;
+  width: 80%;
+  max-width: 600px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.4);
+  animation: fadeIn 1s ease-in-out;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.9),
+               0 0 12px rgba(255, 105, 180, 0.8); /* glowing text */
+  letter-spacing: 0.5px;
+}
+
+
+/* ✨ Fade Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translate(-50%, -55%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+/* 💎 Gift Grid */
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  padding: 0 2rem;
+  justify-items: center;
+}
+
+/* 📱 Responsive Layouts */
+@media (max-width: 1024px) {
+  .grid-container { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .grid-container { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* 💝 Gift Card Style */
+.gift-card {
+  position: relative;
+  width: 100%;
+  max-width: 250px;
+  height: 360px;
+  border-radius: 50% 50% 0 0;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  background: #fff;
+  margin: 0 auto;
+  transition: transform 0.3s ease;
+}
+
+.gift-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 100px 100px 0 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transition: opacity 0.4s ease;
+}
+
+.gift-card .hover-img { opacity: 0; }
+.gift-card:hover .hover-img { opacity: 1; }
+.gift-card:hover .default-img { opacity: 0; }
+
+.gift-title {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+  background: rgba(255,255,255,0.95);
+  padding: 10px 0;
+  font-weight: bold;
+  font-size: 1.3rem;
+  color: #d63384;
+  border-top: 1px solid rgba(0,0,0,0.1);
+}
+
+/* 📱 Mobile Adjustments */
+@media (max-width: 600px) {
+  .gift-card { max-width: 200px; height: 280px; }
+  .gift-title { font-size: 1rem; }
+  .gifting-overlay { font-size: 1.2rem; padding: 1.5rem 2rem; }
+}
+
+  
+/* ✅ Hide mobile image on desktop */
+.desktop-image {
+  display: block;
+}
+.mobile-image {
+  display: none;
+}
+
+/* ✅ Show full-width mobile image on small screens */
+@media (max-width: 768px) {
+  .desktop-image {
+    display: none;
+  }
+  .mobile-image {
+    display: block;
+  }
+  .mobile-image img {
+    width: 100vw;  /* Full screen width */
+    height: auto;
+  }
+}
+
+
+/* Responsive Adjustments for Mobile */
+@media (max-width: 768px) {
+  .fan-heading {
+    font-size: 2rem; /* Adjust heading size */
+    margin-bottom: 60px;
+  }
+}
+/* Mobile view (≤480px) */
+@media (max-width: 480px) {
+  .fan-categories {
+    display: flex;
+    flex-direction: column;
+    align-items: center;      
+    justify-content: center;  
+    min-height: 120vh;        
+    gap: 20px;
+  }
+}
+
+/* General styling for the customer reviews section */
+#customer-reviews {
+  padding: 60px 20px;
+  background: linear-gradient(145deg, #f9f9f9, #ffffff);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  text-align: center;
+}
+
+#customer-reviews h2 {
+  font-size: 2.5rem;
+  color: #3a3a3a;
+  font-weight: bold;
+  margin-bottom: 40px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.review-container {
+  display: grid;
+  gap: 30px;
+  justify-items: center;
+  grid-template-columns: repeat(3, 1fr);
+  transition: all 0.3s ease;
+}
+
+.review-card {
+  background: linear-gradient(135deg, #ff6f61, #ff9a8b); /* Gradient for the card */
+  color: white; /* Text color */
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 320px;
+  padding: 25px;
+  text-align: center;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.review-card h3 {
+  font-size: 1.3rem;
+  color: #fff;
+  margin-bottom: 15px;
+  font-weight: 600;
+  text-transform: capitalize;
+  transition: color 0.3s ease;
+}
+
+.review-card p {
+  font-size: 1rem;
+  color: #fff;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  font-style: italic;
+  transition: color 0.3s ease;
+}
+
+.review-card img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  transition: transform 0.3s ease;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.review-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.review-card:hover h3 {
+  color: #ffe6e0; /* Light color for hover effect */
+}
+
+.review-card:hover p {
+  color: #f0f0f0; /* Slightly darker text on hover */
+}
+
+.review-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Decorative element for hover */
+.review-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: #ffe6e0; /* A soft light color for the border effect */
+  border-radius: 15px 15px 0 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.review-card:hover::after {
+  opacity: 1; /* Display the border effect on hover */
+}
+
+/* Responsive styling for mobile devices */
+@media (max-width: 768px) {
+  #customer-reviews h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+  }
+
+  .review-container {
+    grid-template-columns: 1fr; /* Stack reviews in one column on mobile */
+    padding: 0 10px;
+  }
+
+  .review-card {
+    max-width: 100%;
+    padding: 20px;
+    margin: 0 auto;
+  }
+
+  .review-card h3 {
+    font-size: 1.2rem;
+  }
+
+  .review-card p {
+    font-size: 0.95rem;
+  }
+}
+
+/* Responsive styling for larger screens */
+@media (min-width: 769px) {
+  .review-container {
+    grid-template-columns: repeat(5, 1fr); /* Three columns for desktop */
+  }
+}
+
+
+/* ============================= */
+/* Product Card Base Styling     */
+/* ============================= */
+.product-card {
+  position: relative;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: 15px;
+  text-align: center;
+  transition: 0.3s ease;
+}
+
+.product-card:hover {
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  transform: translateY(-3px);
+}
+
+/* ============================= */
+/* Wishlist Button Styling       */
+/* ============================= */
+.wishlist-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  border: none;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 10;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+}
+
+.wishlist-btn i {
+  font-size: 20px;
+  color: #888; /* Default grey (not added) */
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+/* Hover effect (preview red) */
+.wishlist-btn:hover i {
+  color: #e63946; /* Red on hover */
+  transform: scale(1.2);
+}
+
+/* Active (Added to wishlist) */
+.wishlist-btn.active i {
+  color: #e63946; /* Bright red */
+  transform: scale(1.1);
+  font-weight: bold;
+}
+
+/* Animation when toggled */
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+.wishlist-btn.active i {
+  animation: pop 0.3s ease;
+}
+
+/* ============================= */
+/* Product Buttons Below Image   */
+/* ============================= */
+.btn-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.cart-btn, .buy-btn {
+  background-color: #000;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.cart-btn:hover, .buy-btn:hover {
+  background-color: #e63946; /* red hover for both buttons */
+}
+
+
+
+/* ============================================= */
+/* 🩶 Out of Stock Styling                       */
+/* ============================================= */
+.product-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.product-image-container {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+.out-of-stock-img {
+  filter: grayscale(100%);
+  opacity: 0.6;
+}
+
+.out-of-stock-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-weight: bold;
+  padding: 10px 20px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  font-size: 14px;
+  letter-spacing: 1px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.btn-container button:disabled {
+  background: #aaa;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+
+.scrollable-banner {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  overflow: hidden; /* hide scrollbar */
+  position: relative;
+}
+
+.scrollable-banner img {
+  width: 100%;
+  height: 100vh;
+  object-fit: contain;
+  object-position: center;
+  flex-shrink: 0;
+  transition: transform 1s ease-in-out;
+}
+
+

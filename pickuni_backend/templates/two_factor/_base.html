@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Secure Login</title>
+
+    {% load static %}
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: "Poppins", sans-serif;
+
+            /* 🔥 Background Image */
+            background: url("{% static 'images/AdminBackground.png' %}") no-repeat center center/cover;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            border-radius: 18px;
+            padding: 40px 35px;
+            width: 380px;
+            color: white;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        p.subtitle {
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-size: 14px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input {
+            width: 100%;
+            height: 42px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            padding: 0 12px;
+            margin-bottom: 18px;
+            font-size: 15px;
+        }
+
+        .btn {
+            width: 100%;
+            height: 45px;
+            background: #fff;
+            color: #23004d;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: 0.25s;
+        }
+
+        .btn:hover {
+            background: #e6e6e6;
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+    <h2>Secure Login</h2>
+    <p class="subtitle">Enter your credentials to continue</p>
+
+    {% block content %}
+    <!-- Two-factor login form will appear here -->
+    {% endblock content %}
+
+</div>
+
+</body>
+</html>

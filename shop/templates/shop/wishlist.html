@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="wishlist-container">
+  <h2>❤️ My Wishlist</h2>
+
+  <div class="wishlist-grid">
+    {% for item in wishlist_items %}
+      <div class="wishlist-card">
+        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+        <div class="wishlist-info">
+          <h4>{{ item.product.name }}</h4>
+          <p>Price: ₹{{ item.product.price }}</p>
+
+          <button class="add-to-cart-btn"
+                  data-product-id="{{ item.product.id }}"
+                  onclick="addToCart(this)">
+            🛒 Add to Cart
+          </button>
+
+          <button class="remove-btn"
+                  data-wishlist-id="{{ item.id }}"
+                  onclick="removeFromWishlist(this)">
+            ❌ Remove
+          </button>
+        </div>
+      </div>
+    {% empty %}
+      <p class="empty-msg">No items in your wishlist.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+// ------------------------
+// GET CSRF TOKEN FROM COOKIE
+// ------------------------
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+
+
+// ------------------------
+// ADD TO CART
+// ------------------------
+function addToCart(button) {
+  const productId = button.getAttribute('data-product-id');
+
+  fetch(`/add-to-cart/${productId}/`, {
+    method: 'GET',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    credentials: 'same-origin'
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.status === 'success') {
+      const cartCount = document.getElementById('cart-item-count');
+      if (cartCount) cartCount.textContent = data.cart_count;
+
+      alert("✅ Item added to cart!");
+      button.closest('.wishlist-card').remove();
+    } else {
+      alert("⚠️ Could not add to cart.");
+    }
+  })
+  .catch(err => console.error("Add to Cart Error:", err));
+}
+
+
+// ------------------------
+// REMOVE FROM WISHLIST
+// ------------------------
+function removeFromWishlist(button) {
+  const wishlistId = button.getAttribute('data-wishlist-id');
+
+  fetch(`/remove-from-wishlist/${wishlistId}/`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': csrftoken,
+      'X-Requested-With': 'XMLHttpRequest'
+    },
+    body: JSON.stringify({})
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.status === 'success') {
+      button.closest('.wishlist-card').remove();
+      alert("❌ Removed from wishlist!");
+    } else {
+      alert("⚠️ Could not remove item.");
+    }
+  })
+  .catch(err => console.error("Remove Wishlist Error:", err));
+}
+</script>
+
+<style>
+/* Wishlist Layout */
+.wishlist-container {
+  max-width: 1000px;
+  margin: 50px auto;
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+}
+
+.wishlist-container h2 {
+  font-size: 1.8rem;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+  justify-content: center;
+}
+
+.wishlist-card {
+  background: #fff;
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.wishlist-card:hover {
+  transform: scale(1.03);
+}
+
+.wishlist-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.wishlist-info h4 {
+  font-size: 1.1rem;
+  color: #222;
+  margin-bottom: 8px;
+}
+
+.wishlist-info p {
+  color: #555;
+  margin-bottom: 12px;
+}
+
+.add-to-cart-btn, .remove-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  margin: 5px;
+  font-weight: 500;
+  transition: background 0.3s;
+}
+
+.add-to-cart-btn {
+  background-color: #2a9d8f;
+  color: #fff;
+}
+
+.add-to-cart-btn:hover {
+  background-color: #21867a;
+}
+
+.remove-btn {
+  background-color: #e63946;
+  color: #fff;
+}
+
+.remove-btn:hover {
+  background-color: #c12f3c;
+}
+
+.empty-msg {
+  color: #777;
+  font-style: italic;
+  margin-top: 40px;
+}
+</style>
+{% endblock %}

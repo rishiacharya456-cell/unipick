@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="payment-wrapper">
+  <h2>💳 Order Payment Summary</h2>
+
+  <!-- 🧾 Order Items -->
+  <div class="order-items">
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in cart_items %}
+        <tr>
+          <td>{{ item.product.name }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>₹{{ item.price|floatformat:2 }}</td>
+          <td>₹{{ item.price|floatformat:2|add:item.quantity|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 💰 Summary -->
+  <div class="summary-box">
+    <p>Subtotal: <span>₹{{ total_price|floatformat:2 }}</span></p>
+    <p>Shipping: <span>₹{{ shipping_cost|floatformat:2 }}</span></p>
+    <p>Tax: <span>₹{{ tax|floatformat:2 }}</span></p>
+
+    <p>💎 Redeemed Points:
+      <span>
+        {% if redeemed_points > 0 %}
+          {{ redeemed_points }} pts (-₹{{ redeemed_value|floatformat:2 }})
+        {% else %}
+          — 
+        {% endif %}
+      </span>
+    </p>
+
+    <p>🎁 Gift Card Used:
+      <span>
+        {% if giftcard_used > 0 %}
+          -₹{{ giftcard_used|floatformat:2 }}
+        {% else %}
+          —
+        {% endif %}
+      </span>
+    </p>
+
+    <p>👛 Wallet Used:
+      <span>
+        {% if wallet_used > 0 %}
+          -₹{{ wallet_used|floatformat:2 }}
+        {% else %}
+          —
+        {% endif %}
+      </span>
+    </p>
+
+    <p>COD Charge: <span id="codCharge">₹{{ cod_charge|default:0|floatformat:2 }}</span></p>
+
+    <h3 class="grand-total">Grand Total: ₹<span id="grandTotal">{{ grand_total|floatformat:2 }}</span></h3>
+  </div>
+
+  <hr>
+
+  <!-- 💳 Payment Options -->
+  <form method="POST" id="paymentForm">
+    {% csrf_token %}
+    <h3>Select Payment Method</h3>
+
+    <div class="method-list">
+      {% for method in saved_methods %}
+      <label class="method-option">
+        <input type="radio" name="selected_method" value="{{ method.payment_type }}"
+               {% if selected_method == method.payment_type %}checked{% endif %}>
+        {{ method.get_payment_type_display }}
+      </label>
+      {% empty %}
+      <p class="no-methods">No saved payment methods yet.</p>
+      {% endfor %}
+
+      <label class="method-option">
+        <input type="radio" name="selected_method" value="cod"
+               {% if selected_method == "cod" %}checked{% endif %}>
+        Cash on Delivery (+₹10)
+      </label>
+    </div>
+
+    <button type="button" class="toggle-btn" onclick="toggleMethods()">Show More Methods</button>
+
+    <div id="extraMethods" class="hidden">
+      <label><input type="radio" name="selected_method" value="debit_card"> Debit Card</label>
+      <label><input type="radio" name="selected_method" value="credit_card"> Credit Card</label>
+      <label><input type="radio" name="selected_method" value="esewa"> eSewa</label>
+      <label><input type="radio" name="selected_method" value="khalti"> Khalti</label>
+      <label><input type="radio" name="selected_method" value="fonepay"> Fonepay</label>
+      <label><input type="radio" name="selected_method" value="connectips"> Connect IPS</label>
+      <label><input type="radio" name="selected_method" value="bank_account"> Bank Account</label>
+    </div>
+
+    <div class="total-box">
+      <h3>Total Payable: ₹<span id="finalTotal">{{ grand_total|floatformat:2 }}</span></h3>
+    </div>
+
+    <button type="submit" name="confirm_order" class="confirm-btn">✅ Confirm & Pay</button>
+  </form>
+</div>
+
+<!-- =======================
+     🌈 Styles
+======================= -->
+<style>
+.payment-wrapper {
+  max-width: 800px;
+  margin: 2rem auto;
+  background: #fff;
+  border-radius: 14px;
+  padding: 2rem;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  font-family: 'Poppins', sans-serif;
+}
+h2 {
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: #111;
+}
+.order-items table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+.order-items th {
+  background: #f9f9f9;
+  border-bottom: 2px solid #eaeaea;
+  padding: 10px;
+  font-weight: 600;
+}
+.order-items td {
+  padding: 10px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.summary-box {
+  background: #fafafa;
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  margin-top: 1rem;
+}
+.summary-box p {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0;
+  font-size: 15px;
+}
+.summary-box .grand-total {
+  font-weight: 600;
+  font-size: 18px;
+  border-top: 1px solid #ddd;
+  margin-top: 10px;
+  padding-top: 8px;
+}
+.method-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 1rem;
+}
+.method-option {
+  flex: 1 1 48%;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 10px;
+  background: #f9f9f9;
+  transition: all 0.2s ease;
+}
+.method-option:hover {
+  background: #eef5ff;
+  border-color: #0078ff;
+}
+.toggle-btn {
+  width: 100%;
+  background: #0078ff;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 1rem;
+  cursor: pointer;
+}
+.hidden { display: none; }
+.total-box {
+  text-align: right;
+  margin-top: 1.5rem;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f4f8ff;
+  font-weight: 600;
+}
+.confirm-btn {
+  width: 100%;
+  margin-top: 1rem;
+  background: #0078ff;
+  color: white;
+  border: none;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+.confirm-btn:hover { background: #005fcc; }
+@media (max-width: 600px) {
+  .method-option { flex: 1 1 100%; }
+}
+</style>
+
+<!-- =======================
+     ⚙️ Script
+======================= -->
+<script>
+function toggleMethods() {
+  document.getElementById('extraMethods').classList.toggle('hidden');
+}
+
+document.querySelectorAll('input[name="selected_method"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    const baseTotal = {{ grand_total|default:0 }};
+    const isCOD = radio.value.toLowerCase() === 'cod';
+    const codCharge = isCOD ? 10.00 : 0.00;
+    const newTotal = baseTotal + codCharge;
+
+    document.getElementById('codCharge').textContent = "₹" + codCharge.toFixed(2);
+    document.getElementById('grandTotal').textContent = newTotal.toFixed(2);
+    document.getElementById('finalTotal').textContent = newTotal.toFixed(2);
+  });
+});
+</script>
+{% endblock %}

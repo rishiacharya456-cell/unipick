@@ -1,0 +1,225 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nosepin- Uni Pick</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  
+  <link rel="stylesheet" href="{% static 'css/skincare.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/checkout.css' %}?v={{ now|date:'U' }}">
+
+
+  <!-- Include Font Awesome CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+
+</head>
+<body>
+
+<!-- Top Banner -->
+<div class="top-banner">
+  <span id="rotating-text">Nepal shopping!</span>
+</div>
+
+<!-- Updated Search Bar HTML -->
+<header class="top-bar">
+  <div class="logo-text">
+    <div class="logo">
+      <img src="{% static 'images/LogoUni.png' %}" alt="Uni Pick Logo" />
+    </div>
+    <div class="name-and-slogan">
+      <h1>Uni Pick</h1>
+      <p class="slogan">Pick Perfection, Pick the Uni Pick</p>
+    </div>
+  </div>
+
+<form method="get" action="{% url 'shop:skincare_search' %}">
+  <div class="search-wrapper">
+    <input type="text" name="q" placeholder="Search products..." value="{{ search_query }}">
+    <button type="submit" class="search-btn">
+      <i class="fas fa-search"></i>
+    </button>
+  </div>
+</form>
+
+
+
+
+  <div class="top-icons">
+    <a href="{% url 'shop:cart' %}" title="cart">🛒 <span>cart</span></a>
+    <a href="{% url 'shop:Account' %}" title="Account">👤<span>Account</span></a>
+    <a href="{% url 'shop:login' %}" title="login">👤 <span>login</span></a>
+  </div>
+</header>
+
+<section class="category-banner">
+  <picture>
+    <source srcset="{% static 'images/mobilenosepin.jpg' %}" media="(max-width: 768px)">
+    <img src="{% static 'images/Nosepinbanner.jpg' %}" alt="Nosepin Banner">
+  </picture>
+</section>
+
+<div class="filter-bar">
+  <select id="product-type-filter">
+    <option value="">Product Type</option>
+    {% for type in product_types %}
+      <option value="{{ type.id }}">{{ type.name }}</option>
+    {% endfor %}
+  </select>
+
+  <select id="price-filter">
+    <option value="">Price</option>
+    <!-- Add price ranges here or fetch dynamically -->
+    <option value="low-to-high">Low to High</option>
+    <option value="high-to-low">High to Low</option>
+  </select>
+
+  <select id="shop-for-filter">
+    <option value="">Shop For</option>
+    <!-- Add predefined shop options -->
+    <option value="men">Men</option>
+    <option value="women">Women</option>
+  </select>
+
+  <select id="ingredient-filter">
+    <option value="">Ingredients</option>
+    {% for ingredient in ingredients %}
+      <option value="{{ ingredient.id }}">{{ ingredient.name }}</option>
+    {% endfor %}
+  </select>
+
+  <select id="skin-type-filter">
+    <option value="">Skin Type</option>
+    {% for skin_type in skin_types %}
+      <option value="{{ skin_type.id }}">{{ skin_type.name }}</option>
+    {% endfor %}
+  </select>
+
+  <select id="sort-by-filter">
+    <option value="">Sort by: Featured</option>
+    <!-- Add sort options -->
+    <option value="newest">Newest</option>
+    <option value="popular">Most Popular</option>
+  </select>
+</div>
+<!-- Product Grid -->
+<div class="product-grid">
+  {% for product in products %}
+    <div class="product-item">
+      <div class="product-image-container">
+        <!-- Wishlist Button -->
+        <button class="wishlist-btn" 
+                data-product-id="{{ product.id }}" 
+                data-added="{% if product.id in wishlist_ids %}true{% else %}false{% endif %}">
+          <i class="fa {% if product.id in wishlist_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart"></i>
+        </button>
+
+        <!-- Product Image -->
+        {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image {% if product.stock <= 0 %}out-of-stock-img{% endif %}">
+        {% else %}
+          <img src="/media/product_images/default_image.jpg" alt="No Image" class="product-image {% if product.stock <= 0 %}out-of-stock-img{% endif %}">
+        {% endif %}
+
+        <!-- ✅ Out of Stock Overlay -->
+        {% if product.stock <= 0 %}
+          <div class="out-of-stock-overlay">Out of Stock</div>
+        {% endif %}
+      </div>
+
+      <!-- Product Name and Price -->
+      <div class="product-name">{{ product.name }}</div>
+      <div class="product-price">
+        <span class="new-price">₹{{ product.price }}</span>
+        {% if product.old_price %}
+          <span class="old-price">₹{{ product.old_price }}</span>
+        {% endif %}
+      </div>
+
+      <!-- ✅ Button Logic -->
+      {% if product.stock > 0 %}
+        <div class="btn-container">
+          <button class="btn-details" onclick="openProductModal('{{ product.id }}', '{{ product.name }}')">
+            See Details
+          </button>
+        </div>
+      {% else %}
+        <div class="btn-container">
+          <button class="btn-details disabled" disabled>Currently Out of Stock</button>
+        </div>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p>No products found in this category.</p>
+  {% endfor %}
+</div>
+
+
+
+
+<!-- Product Detail Modal -->
+<div id="product-modal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeProductModal()">×</span>
+    <div class="modal-center">
+      <h2 id="modal-product-name"></h2>
+      <p id="modal-product-price"></p>
+      <p id="modal-product-description"></p>
+
+      <div id="modal-product-images" class="product-images"></div>
+
+      <div id="modal-product-reviews">
+        <h3>Customer Reviews</h3>
+        <div id="modal-review-list"></div>
+      </div>
+
+      <div id="modal-product-info">
+        <p><strong>Ratings:</strong> <span id="modal-product-ratings"></span>/5</p>
+        <p><strong>Reviews:</strong> <span id="modal-product-reviews-count"></span></p>
+        <p><strong>Stock:</strong> <span id="modal-product-stock"></span></p>
+        <p><strong>Manufacturing:</strong> <span id="modal-product-manufacturing-date"></span></p>
+        <p><strong>Expiry:</strong> <span id="modal-product-expiry-date"></span></p>
+        <p><strong>Shipping:</strong> ₹<span id="modal-product-shipping-cost"></span></p>
+        <p><strong>Delivery:</strong> <span id="modal-product-delivery-time"></span></p>
+      </div>
+
+      <div id="modal-product-return-policy">
+        <h3>Return Policy</h3>
+        <p id="modal-return-policy-text"></p>
+      </div>
+
+      <div id="modal-product-warranty">
+        <h3>Warranty</h3>
+        <p id="modal-warranty-text"></p>
+      </div>
+    </div>
+
+  <!-- 🛒 Add to Cart & Buy Now -->
+<button id="add-to-cart-btn" data-product-id="{{ product.id }}" onclick="addToCart(this)">🛒 Add to Cart</button>
+
+<button id="buy-now-btn" onclick="buyNow(this)" data-product-id="{{ product.id }}">
+  ⚡ Buy Now
+</button>
+
+<!-- 💡 "People Usually Buy This Together" Popup -->
+<div id="suggestedPopup" class="popup hidden">
+  <div class="popup-content">
+    <h3>People Usually Buy This Together</h3>
+    <p>Select the items you want to include in your checkout.</p>
+
+    <div id="suggestedProductsContainer" class="suggested-products"></div>
+
+    <div class="popup-actions">
+      <button id="continueCheckout" class="btn-continue">Continue to Checkout</button>
+      <button id="cancelPopup" class="btn-cancel">Cancel</button>
+    </div>
+  </div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="{% static 'js/category.js' %}" defer></script>
+
+</body>
+</html>

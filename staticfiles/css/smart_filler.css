@@ -1,0 +1,96 @@
+/* 🧠 Smart Gap Filler Section — Non-overlapping, Adaptive, and Beautiful */
+
+.smart-filler-container {
+  position: relative;
+  width: 95%;
+  margin: 30px auto;
+  padding: 15px 10px;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 15px;
+  background: linear-gradient(90deg, #fff8f8, #fdf0f0);
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  transition: all 0.3s ease;
+  z-index: 1; /* Ensures it stays below nav popups etc */
+}
+
+.smart-filler-container:hover {
+  background: linear-gradient(90deg, #fefefe, #fff4f4);
+}
+
+.smart-filler-item {
+  flex: 0 0 auto;
+  background: white;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  min-width: 160px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.smart-filler-item:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.smart-filler-item img {
+  width: 120px;
+  height: 120px;
+  border-radius: 10px;
+  object-fit: cover;
+  margin-bottom: 8px;
+}
+
+.smart-filler-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+/* ✨ For Ads — More Emphasis */
+.smart-filler-item.ad {
+  background: linear-gradient(145deg, #ffe3e3, #fff7f7);
+  color: #c91d4a;
+  font-weight: bold;
+}
+
+/* 📱 Responsive */
+@media (max-width: 768px) {
+  .smart-filler-container {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .smart-filler-item {
+    min-width: 130px;
+  }
+
+  .smart-filler-item img {
+    width: 100px;
+    height: 100px;
+  }
+
+  .smart-filler-text {
+    font-size: 13px;
+  }
+}
+
+
+/* ✨ Smart Filler Animation Effects */
+.smart-filler-container.fade-out {
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out;
+}
+
+.smart-filler-container.fade-in {
+  opacity: 1;
+  transition: opacity 0.8s ease-in-out;
+}

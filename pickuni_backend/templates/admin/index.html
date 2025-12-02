@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+
+    <!-- 🔥 Custom Dashboard Top Section -->
+    {% include "admin/custom_top_dashboard.html" %}
+
+    <!-- 🔥 Default Django Admin (Models, apps, recent actions) -->
+    {{ block.super }}
+
+{% endblock %}

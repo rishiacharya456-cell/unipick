@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Verify OTP - UNI PICK</title>
+
+  <!-- Load Static Files for Django -->
+  {% load static %}
+
+  <link rel="stylesheet" href="{% static 'css/auth-style.css' %}" />
+</head>
+<body>
+  <div class="split-container">
+    <!-- Left Side -->
+    <div class="left-panel">
+      <div class="overlay-text">
+        <h1>OTP Verification</h1>
+        <p>Please enter the OTP sent to your phone number.</p>
+        <img src="{% static 'images/signup.png' %}" alt="Signup Illustration" class="left-illustration" />
+      </div>
+    </div>
+
+    <!-- Right Side (OTP Form) -->
+    <div class="right-panel">
+      <h2>Verify OTP</h2>
+      <form method="POST">
+        {% csrf_token %}
+        <input type="text" placeholder="📲 Enter OTP" name="otp" required />
+        <button type="submit">Verify OTP</button>
+      </form>
+
+      <div>
+        {% if messages %}
+          {% for message in messages %}
+            <div class="message">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

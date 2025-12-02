@@ -1,0 +1,242 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Return & Exchange Policy - Uni Pick</title>
+
+  <style>
+    /* Overlay Background */
+    .popup-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    /* Popup Content Box */
+    .popup-content {
+      background: #fff;
+      color: #222;
+      width: 90%;
+      max-width: 750px;
+      border-radius: 18px;
+      padding: 35px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      font-family: 'Segoe UI', sans-serif;
+      animation: fadeIn 0.4s ease-in-out;
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+
+    /* Close Button */
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 18px;
+      font-size: 28px;
+      color: #333;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      color: #e60023;
+      transform: scale(1.2);
+    }
+
+    /* Heading */
+    h2 {
+      font-size: 1.9rem;
+      margin-bottom: 20px;
+      color: #111;
+      text-align: center;
+    }
+
+    /* Tabs */
+    .tab-buttons {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #eee;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      font-size: 1.05rem;
+      padding: 10px 15px;
+      cursor: pointer;
+      color: #444;
+      font-weight: 600;
+      transition: color 0.3s, border-bottom 0.3s;
+    }
+
+    .tab-btn.active {
+      border-bottom: 3px solid #007bff;
+      color: #007bff;
+    }
+
+    /* Tab Sections */
+    .tab-section {
+      display: none;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    .tab-section.active {
+      display: block;
+    }
+
+    /* Ordered & Unordered lists */
+    ol li, ul li {
+      margin-bottom: 15px;
+    }
+
+    /* Step Images */
+    .step-image {
+      width: 100%;
+      max-width: 400px;
+      height: 200px;
+      border-radius: 10px;
+      margin: 10px 0 25px 25px;
+      display: block;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    /* Table Styling */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #f5f5f5;
+      font-weight: bold;
+    }
+
+    .note {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 10px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Return & Exchange Policy Popup -->
+<div id="returns-popup" class="popup-overlay">
+  <div class="popup-content">
+    <button id="close-returns" class="close-btn">&times;</button>
+    <h2>📦 Uni Pick Return & Exchange Policy</h2>
+
+    <div class="tab-buttons">
+      <button class="tab-btn active" data-tab="how">How to Return a Product</button>
+      <button class="tab-btn" data-tab="policy">Return Policy</button>
+      <button class="tab-btn" data-tab="refund">Refund Policy</button>
+    </div>
+
+    <div class="tab-content">
+      <!-- How to Return -->
+      <div class="tab-section active" id="tab-how">
+        <ol>
+          <li>Login to your UniPick account and go to My Orders.</li>
+
+          <li>Select the order and click the 'Manage Order' button.</li>
+
+
+          <li>Click on 'Return Items'.</li>
+
+          <li>Fill in the return form and choose your pickup/drop option.</li>
+
+          <li>Pack the item in original packaging with return label securely attached.</li>
+
+          <li>Drop off the package or wait for our pickup service.</li>
+        </ol>
+      </div>
+
+      <!-- Return Policy -->
+      <div class="tab-section" id="tab-policy">
+        <ul>
+          <li>Return within 14 days of delivery (24 hrs for perishables).</li>
+          <li>Items must be unused, in original condition with tags, manuals, and packaging.</li>
+          <li>No return for personal, hygiene, and customized items.</li>
+          <li>Products delivered with visible damage or wrong item/size are eligible for return.</li>
+          <li>Items not matching product description/image can be returned.</li>
+        </ul>
+      </div>
+
+      <!-- Refund Policy -->
+      <div class="tab-section" id="tab-refund">
+        <table>
+          <thead>
+            <tr>
+              <th>Payment Method</th>
+              <th>Refund Method</th>
+              <th>Processing Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cash on Delivery</td>
+              <td>Bank Transfer / Voucher</td>
+              <td>1-5 working days</td>
+            </tr>
+            <tr>
+              <td>eSewa / IME Pay</td>
+              <td>Wallet Credit</td>
+              <td>3 working days</td>
+            </tr>
+            <tr>
+              <td>Debit/Credit Card</td>
+              <td>Bank Credit</td>
+              <td>7-10 working days</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">Note: Refund is processed after product quality check is complete.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Close Popup
+  document.getElementById("close-returns").onclick = function() {
+    document.getElementById("returns-popup").style.display = "none";
+  }
+
+  // Tab Switching
+  const tabButtons = document.querySelectorAll(".tab-btn");
+  const tabSections = document.querySelectorAll(".tab-section");
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabButtons.forEach(b => b.classList.remove("active"));
+      tabSections.forEach(s => s.classList.remove("active"));
+
+      btn.classList.add("active");
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+    });
+  });
+</script>
+
+</body>
+</html>

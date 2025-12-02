@@ -1,0 +1,324 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Account - Uni Pick</title>
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'css/checkout.css' %}?v={{ now|date:'U' }}">
+
+  <!-- Main Styles -->
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background-color: #fafafa;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .customer-account {
+      width: 90%;
+      max-width: 1200px;
+      margin: 40px auto;
+    }
+
+    /* 🌸 Profile Card */
+    .account-card {
+      background: linear-gradient(135deg, #fce3ec, #fde6e6);
+      border-radius: 18px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .account-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .account-info h2 {
+      font-size: 1.8rem;
+      color: #222;
+    }
+
+    .account-info p {
+      color: #666;
+      font-size: 0.95rem;
+      margin-top: 5px;
+    }
+
+    .account-points {
+      display: flex;
+      align-items: center;
+      background: #fff;
+      padding: 10px 15px;
+      border-radius: 12px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .points-icon {
+      margin-right: 6px;
+      font-size: 1.3rem;
+      color: #ff66a3;
+    }
+
+    .explore-banner {
+      background: #fff;
+      margin-top: 15px;
+      text-align: center;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 500;
+      color: #ff4081;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    /* 🌸 Balance Card */
+    .balance-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+
+    .balance-info h3 {
+      color: #222;
+      margin-top: 8px;
+    }
+
+    .add-balance {
+      background: linear-gradient(to right, #ff69b4, #ff4081);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.3s;
+    }
+
+    .add-balance:hover {
+      transform: scale(1.05);
+      background: linear-gradient(to right, #ff4081, #ff66a3);
+    }
+
+    /* 🌸 Info Section */
+    .info-section {
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .info-section h3 {
+      font-size: 1.2rem;
+      color: #ff4081;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #ffe1eb;
+      padding-bottom: 6px;
+    }
+
+    .info-list {
+      list-style: none;
+    }
+
+    .info-list li {
+      display: flex;
+      align-items: center;
+      padding: 10px 0;
+      font-size: 1rem;
+      cursor: pointer;
+      border-bottom: 1px solid #eee;
+      transition: 0.3s;
+    }
+
+    .info-list li:last-child {
+      border-bottom: none;
+    }
+
+    .info-list li:hover {
+      background: #fff6f9;
+      padding-left: 10px;
+      color: #ff4081;
+    }
+
+    .info-list li i {
+      margin-right: 10px;
+      color: #ff69b4;
+      font-size: 1.2rem;
+      width: 25px;
+      text-align: center;
+    }
+
+    /* 🌸 Account Actions */
+    .account-actions {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+
+    .account-actions button {
+      flex: 1;
+      min-width: 150px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .delete-account {
+      background: #ffcccc;
+      color: #b30000;
+    }
+
+    .delete-account:hover {
+      background: #ffb3b3;
+    }
+
+    .logout {
+      background: linear-gradient(to right, #ff4081, #ff66a3);
+      color: white;
+    }
+
+    .logout:hover {
+      transform: scale(1.05);
+    }
+
+    /* 🌟 Membership Badge Colors */
+    .membership.bronze { color: #cd7f32; font-weight: 600; }
+    .membership.silver { color: #b0b0b0; font-weight: 600; }
+    .membership.gold { color: #ffd700; font-weight: 600; }
+    .membership.platinum { color: #2818d8ff; font-weight: 600; text-shadow: 0 0 4px #ccc; }
+
+    @media (max-width: 768px) {
+      .account-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .account-points {
+        margin-top: 10px;
+      }
+
+      .info-list li {
+        font-size: 0.95rem;
+      }
+
+      .account-actions {
+        flex-direction: column;
+      }
+
+      .account-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <section class="customer-account">
+
+    <!-- Profile Card -->
+    <div class="account-card">
+      <div class="account-header">
+        <div class="account-info">
+          <h2>{{ user.first_name }} {{ user.last_name }}</h2>
+
+          <!-- 🪩 Dynamic membership tier -->
+          <p class="membership {% if membership == 'Bronze' %}bronze{% elif membership == 'Silver' %}silver{% elif membership == 'Gold' %}gold{% elif membership == 'Platinum' %}platinum{% endif %}">
+            ✨ {{ membership }} Member
+          </p>
+
+          <p class="validity">Valid till {{ validity|date:"F d, Y" }}</p>
+        </div>
+
+        <!-- Reward points -->
+        <div class="account-points">
+          <span class="points-icon">💎</span>
+          <span class="points-value">{{ points }} pts</span>
+        </div>
+      </div>
+      <div class="explore-banner">Explore the all new <strong>UniPick</strong></div>
+    </div>
+<!-- Balance -->
+<div class="balance-card">
+  <div class="balance-info">
+    <p>Available Balance</p>
+    <h3>₹{{ balance|default:0 }}</h3>
+  </div>
+  <button class="add-balance">Add Balance</button>
+</div>
+
+ 
+    <!-- Your Information -->
+    <div class="info-section">
+      <h3>Your Information</h3>
+      <ul class="info-list">
+        <li onclick="location.href='{% url 'shop:orders' %}'"><i class="fa fa-box"></i> My Orders</li>
+        <li onclick="location.href='{% url 'shop:wishlist' %}'"><i class="fa fa-heart"></i> Wishlist</li>
+        <li onclick="location.href='{% url 'shop:giftcards' %}'"><i class="fa fa-gift"></i> E-Gift Cards</li>
+        <li onclick="location.href='{% url 'support:help_centre' %}'"><i class="fa fa-headset"></i> Help & Support</li>
+        <li onclick="location.href='{% url 'shop:refund' %}'"><i class="fa fa-rupee-sign"></i> Refunds/Return/Replacement</li>
+        <li onclick="location.href='{% url 'shop:addresses' %}'"><i class="fa fa-map-marker-alt"></i> Saved Addresses</li>
+        <li onclick="location.href='{% url 'shop:profile' %}'"><i class="fa fa-user"></i> Profile</li>
+        <li onclick="location.href='{% url 'shop:rewards' %}'"><i class="fa fa-gift"></i> Rewards</li>
+        <li onclick="location.href='{% url 'shop:payment_management' %}'"><i class="fa fa-credit-card"></i> Payment Management</li>
+      </ul>
+    </div>
+
+
+    <!-- Actions -->
+    <div class="account-actions">
+      <button class="delete-account" onclick="location.href='{% url 'shop:delete_account' %}'">Delete Account</button>
+      <button class="logout" onclick="location.href='{% url 'shop:logout' %}'">Logout</button>
+    </div>
+
+  </section>
+
+  <script>
+    document.querySelector('.logout').addEventListener('click', () => {
+      alert("You have been logged out successfully!");
+    });
+    async function refundToUnipick(orderId) {
+  try {
+    const response = await fetch(`/refund/unipick/${orderId}/`);
+    const data = await response.json();
+
+    if (data.success) {
+      alert(data.message);
+      // 🧮 Update wallet balance instantly
+      const balanceElement = document.querySelector(".balance-info h3");
+      balanceElement.textContent = `₹${parseFloat(data.new_balance).toFixed(2)}`;
+    } else {
+      alert("Refund failed: " + data.message);
+    }
+  } catch (err) {
+    alert("Error processing refund.");
+  }
+}
+  </script>
+</body>
+</html>

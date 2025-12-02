@@ -1,0 +1,64 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="delete-account-container">
+  <h2>⚠️ Delete Account</h2>
+  <p>Are you sure you want to delete your account <strong>{{ user.username }}</strong>?  
+  This action <b>cannot be undone</b> and all your data will be permanently removed.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="confirm-delete">Yes, Delete My Account</button>
+    <button type="button" class="cancel" onclick="window.history.back()">Cancel</button>
+  </form>
+</div>
+
+<style>
+.delete-account-container {
+  max-width: 500px;
+  margin: 50px auto;
+  background: #fff;
+  padding: 30px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0,0,0,0.1);
+}
+.delete-account-container h2 {
+  color: #e74c3c;
+  margin-bottom: 20px;
+}
+.delete-account-container p {
+  color: #555;
+  font-size: 16px;
+  margin-bottom: 30px;
+}
+.confirm-delete {
+  background: #e74c3c;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.confirm-delete:hover {
+  background: #c0392b;
+}
+.cancel {
+  background: #95a5a6;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  margin-left: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.cancel:hover {
+  background: #7f8c8d;
+}
+</style>
+{% endblock %}

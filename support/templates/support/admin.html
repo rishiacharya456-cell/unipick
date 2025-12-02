@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title>Admin Live Chat</title>
+    <link rel="stylesheet" href="{% static 'support/admin_chat.css' %}">
+</head>
+<body>
+<div id="chat-container">
+    <div id="customer-list">
+        <h3>Users</h3>
+        <div id="customer-rows"></div>
+    </div>
+
+    <div id="chat-box">
+        <div id="messages"></div>
+        <div id="typing-indicator" style="display:none;">Customer is typing...</div>
+        <div id="input-area">
+            <input id="adminMessage" type="text" placeholder="Type a message..."/>
+            <button id="sendMessage">Send</button>
+        </div>
+    </div>
+</div>
+
+<div id="ring-popup" style="display:none;">
+    <p id="ring-text">User wants support</p>
+    <div class="ring-buttons">
+        <button id="allowBtn" class="ring-allow">Allow</button>
+        <button id="declineBtn" class="ring-decline">Decline</button>
+    </div>
+</div>
+
+<audio id="ringtone" src="{% static 'audio/ring.mp3' %}" preload="auto"></audio>
+
+<script src="{% static 'support/admin.js' %}?v={{ timestamp|default:0 }}"></script>
+</body>
+</html>

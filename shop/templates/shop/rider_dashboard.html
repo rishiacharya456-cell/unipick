@@ -1,0 +1,1092 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rider Dashboard | UNI PICK</title>
+
+  <!-- Meta CSRF for JavaScript -->
+  <meta name="csrf-token" content="{{ csrf_token }}">
+
+  <link rel="stylesheet" href="{% static 'css/rider_dashboard.css' %}?v={{ timestamp }}">
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_REAL_API_KEY&libraries=places"></script>
+
+
+  <style>
+body {
+  font-family: "Poppins", sans-serif;
+  margin: 0;
+  background: #f9f9f9;
+}
+
+/* ---------------- HEADER ---------------- */
+.dashboard-header {
+  background: #222;
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s ease;
+}
+
+/* HIDE HEADER ON MOBILE AFTER CLICK */
+.header-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+/* Profile Image */
+.profile-pic {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 10px;
+  object-fit: cover;
+}
+
+/* ---------------- LAYOUT ---------------- */
+.dashboard {
+  display: flex;
+  min-height: calc(100vh - 64px);
+}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar {
+  width: 230px;
+  background: #1e1e1e;
+  color: #fff;
+  padding-top: 10px;
+  transition: all 0.3s ease;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar li {
+  padding: 12px 20px;
+  cursor: pointer;
+  border-bottom: 1px solid #2c2c2c;
+  transition: background 0.2s;
+}
+
+.sidebar li.active,
+.sidebar li:hover {
+  background: #333;
+}
+
+/* MOBILE COLLAPSED SIDEBAR */
+.sidebar.collapsed {
+  width: 0;
+  overflow: hidden;
+}
+
+/* -------- MENU BUTTON (ONLY MOBILE) -------- */
+.menu-toggle {
+  display: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #fff;
+  margin-right: 15px;
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: block;
+  }
+}
+
+/* ---------------- CONTENT ---------------- */
+.content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.section {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.section.active {
+  display: block;
+}
+
+.stats-grid {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: #fff;
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  flex: 1;
+  text-align: center;
+}
+
+/* ---------------- TABLE RESPONSIVE ---------------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  background: #fff;
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+th,
+td {
+  border: 1px solid #eee;
+  padding: 8px;
+  text-align: center;
+}
+
+th {
+  background: #333;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* MOBILE scrollable tables */
+.table-responsive {
+  overflow-x: auto;
+  width: 100%;
+}
+
+/* ---------------- BUTTONS ---------------- */
+button {
+  background: #007bff;
+  color: #fff;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin: 2px;
+  transition: all 0.3s;
+}
+
+button.cancel {
+  background: crimson;
+}
+
+button.delivered {
+  background: green;
+}
+
+button.failed {
+  background-color: #ff4d4d;
+}
+
+button.failed:hover {
+  background-color: #ff2e2e;
+}
+
+/* ---------------- OTP SECTION ---------------- */
+.otp-box {
+  display: none;
+  margin-top: 6px;
+  padding: 8px;
+  background: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  animation: fadeIn 0.3s ease;
+}
+
+/* ---------------- PROFILE DROPDOWN ---------------- */
+#profileDetails {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.3s ease;
+  opacity: 0;
+}
+#profileDetails.show {
+  max-height: 400px;
+  opacity: 1;
+}
+
+/* ---------------- TOASTS ---------------- */
+#notifToasts {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  z-index: 12000;
+  width: 320px;
+  pointer-events: none;
+}
+
+.notif-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------------- RETURN / REPLACEMENT TABLE ---------------- */
+.refund-table-container {
+  margin-top: 15px;
+  overflow-x: auto;
+}
+
+.refund-table {
+  width: 100%;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 14px;
+}
+
+.refund-table th {
+  background: #007bff;
+  color: #fff;
+}
+
+.refund-table tr:nth-child(even) {
+  background: #f9f9f9;
+}
+
+/* ---------------- MOBILE RESPONSIVE FIXES ---------------- */
+@media (max-width: 768px) {
+  .dashboard {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: fixed;
+    height: 100vh;
+    left: 0;
+    top: 0;
+    z-index: 999;
+  }
+
+  .content {
+    padding: 12px;
+  }
+
+  .stats-grid {
+    flex-direction: column;
+  }
+
+  table {
+    font-size: 12px;
+  }
+
+  th,
+  td {
+    padding: 6px;
+  }
+
+  #notifToasts {
+    right: 10px;
+    width: 260px;
+  }
+}
+
+/* Fade animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------------- HAMBURGER (Mobile) ---------------- */
+.mobile-hamburger {
+  display: none;
+  font-size: 28px;
+  padding: 12px 16px;
+  cursor: pointer;
+  background: #222;
+  color: #fff;
+}
+
+/* Show hamburger only on mobile */
+@media (max-width: 768px) {
+  .mobile-hamburger {
+    display: block;
+  }
+
+  /* Sidebar hidden by default on mobile */
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 230px;
+    height: 100vh;
+    background: #1e1e1e;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    z-index: 9999;
+  }
+
+  /* Sidebar visible */
+  .sidebar.active {
+    transform: translateX(0);
+  }
+
+  /* Push content slightly when sidebar opens (optional) */
+  .dashboard.sidebar-open .content {
+    opacity: 0.4;
+  }
+}
+
+
+</style>
+
+</head>
+<body>
+  <header class="dashboard-header">
+    <div class="logo">🚴‍♂️ UNI PICK RIDER</div>
+<div class="user-info" id="openProfileModal"
+     style="display:flex; align-items:center; gap:10px; cursor:pointer; padding:10px; border-radius:10px; background:#222; color:#fff;">
+  <img src="{% if rider.face_image %}{{ rider.face_image.url }}{% else %}{% static 'img/default-user.png' %}{% endif %}"
+       alt="Rider" class="profile-pic"
+       style="width:50px; height:50px; border-radius:50%; object-fit:cover;">
+  <div>
+    <strong>{{ rider.first_name }} {{ rider.last_name }}</strong><br>
+    <small>Click to view or edit profile</small>
+  </div>
+</div>
+
+<!-- =======================
+     PROFILE POPUP MODAL
+     ======================= -->
+<div id="profileModal"
+     style="display:none; position:fixed; top:0; right:0; width:50%; height:100vh; background:#1e1e1e; color:#fff;
+            z-index:9999; box-shadow:-2px 0 10px rgba(0,0,0,0.5); overflow-y:auto; transition:transform 0.4s ease;
+            transform:translateX(100%);">
+  <div style="padding:20px; display:flex; justify-content:space-between; align-items:center;">
+    <h2 style="margin:0;">My Profile</h2>
+    <button id="closeProfileModal"
+            style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">✕</button>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" style="padding:20px;">
+    {% csrf_token %}
+    <div style="display:flex; flex-direction:column; gap:15px; max-width:400px;">
+
+      <!-- Profile Image Upload -->
+      <div style="display:flex; align-items:center; gap:15px;">
+        <img src="{% if rider.face_image %}{{ rider.face_image.url }}{% else %}{% static 'img/default-user.png' %}{% endif %}"
+             alt="Profile" style="width:120px; height:120px; border-radius:50%; object-fit:cover; border:2px solid #555;">
+        
+        <label style="background:#333; padding:6px 12px; border-radius:8px; cursor:pointer;">
+          Change Photo
+          <input type="file" name="face_image" style="display:none;">
+        </label>
+      </div>
+
+      <!-- Profile Fields -->
+      <label>First Name
+        <input type="text" name="first_name" value="{{ rider.first_name }}"
+               style="width:100%; padding:8px; border:none; border-radius:6px; background:#333; color:#fff;">
+      </label>
+
+      <label>Last Name
+        <input type="text" name="last_name" value="{{ rider.last_name }}"
+               style="width:100%; padding:8px; border:none; border-radius:6px; background:#333; color:#fff;">
+      </label>
+
+      <label>Phone
+        <input type="text" name="phone" value="{{ rider.phone }}"
+               style="width:100%; padding:8px; border:none; border-radius:6px; background:#333; color:#fff;">
+      </label>
+
+      <label>Email
+        <input type="email" name="email" value="{{ rider.email }}"
+               style="width:100%; padding:8px; border:none; border-radius:6px; background:#333; color:#fff;">
+      </label>
+
+      <label>Address
+        <input type="text" name="address" value="{{ rider.address }}"
+               style="width:100%; padding:8px; border:none; border-radius:6px; background:#333; color:#fff;">
+      </label>
+
+      <button type="submit" name="update_profile"
+              style="padding:10px; background:#4CAF50; border:none; border-radius:6px; color:#fff; cursor:pointer;">
+        💾 Save Changes
+      </button>
+    </div>
+  </form>
+</div>
+
+
+  </header>
+
+<div class="mobile-hamburger" id="hamburgerBtn">
+  ☰
+</div>
+
+<main class="dashboard">
+  <aside class="sidebar">
+    <ul>
+      <li data-target="overview" class="active">🏠 Overview</li>
+      <li data-target="deliveries">📦 Active Deliveries</li>
+      <li data-target="map">🗺️ Live Map</li>
+      <li data-target="history">📜 History & Earnings</li>
+      <li data-target="returns">♻️ Return / Replacement</li>
+      <li data-target="notifications">🔔 Notifications</li>
+      <li data-target="profile">👤 Profile</li>
+      <li class="logout">
+        <a href="{% url 'shop:rider_logout' %}" style="color:inherit; text-decoration:none;">🚪 Logout</a>
+      </li>
+    </ul>
+  </aside>
+
+
+
+    <section class="content">
+      <!-- Overview -->
+      <div id="overview" class="section active">
+        <h2>Welcome, {{ rider.first_name }} 👋</h2>
+        <p>Here’s your summary for today:</p>
+        <div class="stats-grid">
+          <div class="card"><h3>{{ today_deliveries|default:0 }}</h3><p>Deliveries Today</p></div>
+          <div class="card"><h3>{{ today_earnings|default:"₹0" }}</h3><p>Earnings</p></div>
+          <div class="card"><h3>{{ pending_orders|default:0 }}</h3><p>Pending Deliveries</p></div>
+        </div>
+      </div>
+
+
+<!-- Deliveries -->
+<div id="deliveries" class="section">
+  <h2>Active Deliveries</h2>
+  {% if deliveries %}
+  <table>
+    <tr>
+      <th>Order ID</th><th>Customer</th><th>Address</th><th>Email</th><th>Phone</th>
+      <th>Total Bill</th><th>Payment</th><th>Status</th><th>Action</th>
+    </tr>
+    {% for d in deliveries %}
+    <tr>
+      <td>#{{ d.order_id }}</td>
+      <td>{{ d.customer_name }}</td>
+      <td style="max-width:220px; white-space:normal; text-align:left;">{{ d.address }}</td>
+      <td>{{ d.email }}</td>
+      <td>{{ d.phone }}</td>
+      <td>₹{{ d.total_bill }}</td>
+      <td>{{ d.payment_method }}</td>
+      <td>{{ d.status }}</td>
+      <td>
+        <button onclick="openPickupModal('{{ d.id }}')">Picked</button>
+        <button class="cancel" onclick="openOtpModal('{{ d.id }}','{{ d.email }}')">Cancel</button>
+        <button class="delivered" onclick="openDeliveryModal('{{ d.id }}','{{ d.email }}')">Delivered</button>
+
+        <!-- 🆕 Delivery Failed Button -->
+        <button class="failed" onclick="markDeliveryFailed('{{ d.id }}')">Delivery Failed</button>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p>No active deliveries right now.</p>
+  {% endif %}
+</div>
+
+
+      <!-- Map -->
+      <div id="map" class="section">
+        <h2>Live Location Tracking</h2>
+        <div id="mapContainer" class="map-placeholder"></div>
+      </div>
+
+      <!-- History -->
+      <div id="history" class="section">
+        <h2>Delivery History & Earnings</h2>
+        <table>
+          <tr><th>Date</th><th>Order ID</th><th>Status</th><th>Earnings</th></tr>
+          {% for h in history %}
+          <tr><td>{{ h.updated_at|date:"Y-m-d" }}</td><td>#{{ h.id }}</td><td>{{ h.status }}</td><td>₹{{ h.shipping_cost }}</td></tr>
+          {% empty %}
+          <tr><td colspan="4">No history yet.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+
+<!-- ✅ Return & Replacement Orders -->
+<div id="returns" class="section">
+  <h2>♻️ Return & Replacement Orders</h2>
+  <p>Manage your assigned return and replacement tasks below.</p>
+
+  {% if assigned_refunds %}
+  <div class="refund-table-container">
+    <table class="refund-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Order</th>
+          <th>User</th>
+          <th>Type</th>
+          <th>Method</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in assigned_refunds %}
+        <tr>
+          <td>#{{ r.id }}</td>
+          <td>#{{ r.order.id }}</td>
+          <td>{{ r.user.username }}</td>
+          <td>{{ r.request_type }}</td>
+          <td>{{ r.return_method }}</td>
+          <td>₹{{ r.refund_amount }}</td>
+          <td><span class="status">{{ r.status }}</span></td>
+          <td>{{ r.request_date|date:"Y-m-d H:i" }}</td>
+          <td>
+            <div class="action-box">
+              {% if r.request_type == "Refund" %}
+                {% if r.status == "PICKING_RIDER_ASSIGNED" %}
+                  <button class="btn-primary" onclick="sendOTP('{{ r.id }}')">📦 Picked (Send OTP)</button>
+                  <div id="otp-box-{{ r.id }}" class="otp-box">
+                    <input type="text" id="otp-input-{{ r.id }}" placeholder="Enter OTP" maxlength="6" class="otp-input" />
+                    <button class="btn-verify" onclick="verifyOTP('{{ r.id }}')">Verify</button>
+                  </div>
+
+                {% elif r.status == "Picked" or r.status == "PICKED" %}
+                  <button class="btn-primary" onclick="updateRefundStatus('{{ r.id }}', 'On the Way')">🚚 On the Way</button>
+                {% elif r.status == "On the Way" %}
+                  <button class="btn-primary" onclick="updateRefundStatus('{{ r.id }}', 'Return Product Verified')">🧾 Verify Product</button>
+                {% elif r.status == "Return Product Verified" %}
+                  <button class="btn-primary" onclick="updateRefundStatus('{{ r.id }}', 'Drop to Warehouse')">🏠 Drop to Warehouse</button>
+                {% elif r.status == "Drop to Warehouse" %}
+                  <button class="btn-primary" onclick="updateRefundStatus('{{ r.id }}', 'Refunded')">💰 Refunded</button>
+                {% elif r.status == "Refunded" %}
+                  <span class="status-done">✅ Refunded</span>
+                {% else %}
+                  <span>—</span>
+                {% endif %}
+
+              {% elif r.request_type == "Replacement" %}
+                {% if r.status == "PICKING_RIDER_ASSIGNED" %}
+                  <button class="btn-primary" onclick="sendOTP('{{ r.id }}')">📦 Collected (Send OTP)</button>
+                  <div id="otp-box-{{ r.id }}" class="otp-box">
+                    <input type="text" id="otp-input-{{ r.id }}" placeholder="Enter OTP" maxlength="6" class="otp-input" />
+                    <button class="btn-verify" onclick="verifyOTP('{{ r.id }}')">Verify</button>
+                  </div>
+
+                {% elif r.status == "Replaced Product Collected" %}
+                  <button class="btn-primary" onclick="updateRefundStatus('{{ r.id }}', 'On the Way')">🚚 On the Way</button>
+                {% elif r.status == "On the Way" %}
+                  <button class="btn-primary" onclick="updateRefundStatus('{{ r.id }}', 'Replaced Product Verified')">🧾 Product Verified</button>
+                {% elif r.status == "Replaced Product Verified" %}
+                  <button class="btn-primary" onclick="updateRefundStatus('{{ r.id }}', 'Product Replaced')">🔄 Product Replaced</button>
+                {% elif r.status == "Product Replaced" %}
+                  <button class="btn-primary" onclick="updateRefundStatus('{{ r.id }}', 'On the Way to Warehouse')">🏠 To Warehouse</button>
+                {% elif r.status == "On the Way to Warehouse" %}
+                  <button class="btn-primary" onclick="updateRefundStatus('{{ r.id }}', 'Replaced Product Drop to Warehouse')">📦 Drop Done</button>
+                {% elif r.status == "Replaced Product Drop to Warehouse" %}
+                  <span class="status-done">✅ Completed</span>
+                {% else %}
+                  <span>—</span>
+                {% endif %}
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="no-orders">No assigned return/replacement orders at the moment.</p>
+  {% endif %}
+</div>
+
+
+      <!-- Notifications (static list) -->
+      <div id="notifications" class="section">
+        <h2>Notifications</h2>
+        <ul>
+          {% for n in notifications %}
+            <li>📢 {{ n.message }} <small>({{ n.date|timesince }} ago)</small></li>
+          {% empty %}
+            <li>No notifications.</li>
+          {% endfor %}
+        </ul>
+      </div>
+<!-- Profile -->
+<div id="profile" class="section">
+  <h2>My Profile</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div style="display:grid; gap:10px; max-width:480px;">
+      <label>First Name
+        <input type="text" name="first_name" value="{{ rider.first_name }}">
+      </label>
+
+      <label>Last Name
+        <input type="text" name="last_name" value="{{ rider.last_name }}">
+      </label>
+
+      <label>Phone
+        <input type="text" name="phone" value="{{ rider.phone }}">
+      </label>
+
+      <label>Address
+        <input type="text" name="address" value="{{ rider.address }}">
+      </label>
+
+      <button type="submit" name="update_profile">Update Profile</button>
+    </div>
+  </form>
+</div>
+
+
+  <!-- Cancel OTP Modal -->
+  <div id="otpModal" class="otp-modal" role="dialog" aria-hidden="true">
+    <div class="otp-box">
+      <h3>Cancel Order</h3>
+      <p>OTP sent to <strong id="otpEmail"></strong></p>
+      <input type="text" id="otpInput" placeholder="Enter OTP" maxlength="6" />
+      <textarea id="cancelReason" placeholder="Reason (optional)"></textarea>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button id="confirmCancelBtn">Confirm Cancel</button>
+        <button type="button" class="cancel" onclick="closeOtpModal()">Close</button>
+      </div>
+      <input type="hidden" id="otpOrderId">
+    </div>
+  </div>
+
+
+
+  <!-- Pickup Modal -->
+  <div id="pickupModal" class="otp-modal" role="dialog" aria-hidden="true">
+    <div class="otp-box">
+      <h3>Enter Expected Delivery</h3>
+      <form id="pickupForm">
+        <input type="hidden" id="pickupOrderId" name="order_id">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+        <input type="date" id="expected_date" name="expected_date" required><br>
+        <input type="time" id="expected_time" name="expected_time" required><br>
+        <div style="margin-top:8px;">
+          <button type="submit" id="pickupConfirmBtn">Confirm</button>
+          <button type="button" class="cancel" onclick="closePickupModal()">Close</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+
+  <!-- Delivery Modal -->
+  <div id="deliveryModal" class="otp-modal" role="dialog" aria-hidden="true">
+    <div class="otp-box">
+      <h3>Confirm Delivery</h3>
+      <video id="cameraStream" width="250" height="180" autoplay style="border-radius:6px;"></video>
+      <canvas id="snapshotCanvas" width="250" height="180" style="display:none;"></canvas>
+      <div style="margin-top:8px;">
+        <button type="button" id="captureBtn">📸 Capture</button>
+      </div>
+      <div id="otpSection" style="display:none; margin-top:10px;">
+        <input type="text" id="deliveryOtpInput" placeholder="Enter OTP" maxlength="6">
+        <button id="verifyDeliveryOtpBtn">Verify OTP</button>
+      </div>
+      <div style="margin-top:10px;">
+        <button type="button" class="cancel" onclick="closeDeliveryModal()">Close</button>
+      </div>
+      <input type="hidden" id="deliveryOrderId">
+      <input type="hidden" id="deliveryEmail">
+    </div>
+  </div>
+
+  <!-- Floating toast container for real-time notifications -->
+  <div id="notifToasts" aria-live="polite" aria-atomic="true"></div>
+
+
+  <script>
+
+
+
+// ================== RETURN / REPLACEMENT OTP ==================
+function sendOTP(refundId) {
+  fetch(`/send-refund-otp/${refundId}/`, {
+    method: "POST",
+    headers: {
+      "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value,
+    },
+  })
+    .then(res => {
+      if (!res.ok) throw new Error("Server error while sending OTP");
+      return res.json();
+    })
+    .then(data => {
+      if (data.success) {
+        alert(data.message);
+        const otpBox = document.getElementById(`otp-box-${refundId}`);
+        if (otpBox) otpBox.style.display = "block";
+      } else {
+        alert("❌ Failed to send OTP: " + (data.message || "Unknown error"));
+      }
+    })
+    .catch(err => {
+      console.error("Send OTP error:", err);
+      alert("⚠️ Failed to send OTP. Please check the console.");
+    });
+}
+
+function verifyOTP(refundId) {
+  const otpInput = document.getElementById(`otp-input-${refundId}`);
+  if (!otpInput || !otpInput.value) {
+    alert("Please enter the OTP first.");
+    return;
+  }
+
+  fetch(`/verify-refund-otp/${refundId}/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value,
+    },
+    body: JSON.stringify({ otp: otpInput.value }),
+  })
+    .then(res => {
+      if (!res.ok) throw new Error("Server error during OTP verification");
+      return res.json();
+    })
+    .then(data => {
+      if (data.success) {
+        alert("✅ OTP verified successfully. Status updated.");
+        location.reload();
+      } else {
+        alert("❌ " + data.message);
+      }
+    })
+    .catch(err => {
+      console.error("Verify OTP error:", err);
+      alert("⚠️ Could not verify OTP. Check console for details.");
+    });
+}
+
+// ================== UPDATE REFUND STATUS ==================
+function updateRefundStatus(refundId, newStatus) {
+  if (!confirm(`Change status to "${newStatus}"?`)) return;
+
+  fetch(`/rider/update-refund-status/${refundId}/`, {
+    method: "POST",
+    headers: {
+      "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ status: newStatus }),
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        alert("✅ Status updated to " + newStatus);
+        location.reload();
+      } else {
+        alert("❌ Error: " + (data.error || "Unknown issue"));
+      }
+    })
+    .catch(() => alert("Error updating status"));
+}
+
+
+// ================== CSRF TOKEN ==================
+function getCSRFToken() {
+  const meta = document.querySelector('meta[name="csrf-token"]');
+  if (meta && meta.getAttribute('content')) return meta.getAttribute('content');
+  const name = 'csrftoken=';
+  const cookie = document.cookie.split(';').map(s => s.trim()).find(s => s.startsWith(name));
+  return cookie ? cookie.substring(name.length) : '';
+}
+
+
+// ================== PROFILE MODAL ==================
+const openBtn = document.getElementById("openProfileModal");
+const modal = document.getElementById("profileModal");
+const closeBtn = document.getElementById("closeProfileModal");
+
+if (openBtn && modal && closeBtn) {
+  openBtn.addEventListener("click", () => {
+    modal.style.display = "block";
+    setTimeout(() => { modal.style.transform = "translateX(0)"; }, 10);
+  });
+
+  closeBtn.addEventListener("click", () => {
+    modal.style.transform = "translateX(100%)";
+    setTimeout(() => { modal.style.display = "none"; }, 400);
+  });
+}
+
+
+// ================== SIDEBAR NAV ==================
+document.querySelectorAll('.sidebar li[data-target]').forEach(li => {
+  li.addEventListener('click', () => {
+    document.querySelectorAll('.sidebar li').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+    li.classList.add('active');
+    document.getElementById(li.dataset.target).classList.add('active');
+  });
+});
+
+
+// ================== DELIVERY FAILED ==================
+function markDeliveryFailed(orderId) {
+  if (confirm("Are you sure the delivery attempt failed?")) {
+    fetch(`/rider/delivery-failed/${orderId}/`, {
+      method: "POST",
+      headers: { "X-CSRFToken": "{{ csrf_token }}" },
+    })
+      .then(response => {
+        if (response.ok) {
+          alert("Delivery attempt recorded!");
+          window.location.reload();
+        } else {
+          alert("Error recording delivery attempt.");
+        }
+      })
+      .catch(err => console.error("Request failed:", err));
+  }
+}
+
+
+// ================== CANCEL ORDER ==================
+function openOtpModal(id, email) {
+  document.getElementById('otpOrderId').value = id;
+  document.getElementById('otpEmail').textContent = email;
+  document.getElementById('otpModal').style.display = 'flex';
+  fetch(`/send-otp/${id}/`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-CSRFToken': getCSRFToken(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  });
+}
+
+function closeOtpModal() {
+  document.getElementById('otpModal').style.display = 'none';
+}
+
+document.getElementById('confirmCancelBtn').onclick = () => {
+  const id = document.getElementById('otpOrderId').value;
+  const otp = document.getElementById('otpInput').value;
+  const reason = document.getElementById('cancelReason').value;
+  fetch(`/verify-otp/${id}/`, {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'X-CSRFToken': getCSRFToken(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ otp, reason })
+  }).then(r => r.json()).then(d => {
+    if (d.valid) { alert('✅ Order cancelled'); location.reload(); }
+    else alert('❌ Invalid OTP');
+  });
+};
+
+
+// ================== PICKUP ==================
+function openPickupModal(id) {
+  document.getElementById('pickupOrderId').value = id;
+  document.getElementById('pickupModal').style.display = 'flex';
+}
+function closePickupModal() {
+  document.getElementById('pickupModal').style.display = 'none';
+}
+
+document.getElementById('pickupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = document.getElementById('pickupOrderId').value;
+  const form = new FormData(e.target);
+  const params = new URLSearchParams();
+  for (const [k, v] of form.entries()) params.append(k, v);
+  const resp = await fetch(`/rider/dashboard/pickup/${id}/`, {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'X-CSRFToken': getCSRFToken(), 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+    body: params.toString()
+  });
+  if (!resp.ok) { alert('Server error'); return; }
+  const data = await resp.json();
+  if (data.success) { alert('✅ Picked!'); closePickupModal(); location.reload(); }
+  else alert('❌ Failed');
+});
+
+
+// ================== DELIVERY CONFIRMATION ==================
+let cameraStream = null;
+
+function openDeliveryModal(id, email) {
+  document.getElementById('deliveryOrderId').value = id;
+  document.getElementById('deliveryEmail').value = email;
+  document.getElementById('deliveryModal').style.display = 'flex';
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => {
+      cameraStream = stream;
+      document.getElementById('cameraStream').srcObject = stream;
+    })
+    .catch(err => {
+      console.error('Camera error:', err);
+      alert('Camera access denied or unavailable.');
+    });
+}
+
+function closeDeliveryModal() {
+  document.getElementById('deliveryModal').style.display = 'none';
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(t => t.stop());
+    cameraStream = null;
+  }
+}
+
+document.getElementById('captureBtn').onclick = function () {
+  const video = document.getElementById('cameraStream');
+  const canvas = document.getElementById('snapshotCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  video.style.display = 'none';
+  canvas.style.display = 'block';
+  this.textContent = '📤 Send OTP';
+  this.onclick = sendDeliveryOTP;
+};
+
+function sendDeliveryOTP() {
+  const id = document.getElementById('deliveryOrderId').value;
+  const email = document.getElementById('deliveryEmail').value;
+
+  fetch(`/rider/dashboard/send-delivery-otp/${id}/`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-CSRFToken': getCSRFToken(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  })
+    .then(resp => resp.json())
+    .then(data => {
+      if (data.sent) {
+        alert('✅ OTP sent successfully!');
+        document.getElementById('otpSection').style.display = 'block';
+      } else {
+        alert('❌ Failed to send OTP.');
+      }
+    })
+    .catch(err => console.error('Send OTP error:', err));
+}
+
+document.getElementById('verifyDeliveryOtpBtn').onclick = function () {
+  const id = document.getElementById('deliveryOrderId').value;
+  const otp = document.getElementById('deliveryOtpInput').value;
+  const canvas = document.getElementById('snapshotCanvas');
+  const image = canvas.toDataURL('image/png');
+
+  fetch(`/rider/dashboard/verify-delivery/${id}/`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-CSRFToken': getCSRFToken(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ otp, image })
+  })
+    .then(async resp => {
+      const text = await resp.text();
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${text}`);
+      return JSON.parse(text);
+    })
+    .then(data => {
+      if (data.success) {
+        alert('✅ Delivery confirmed!');
+        closeDeliveryModal();
+        location.reload();
+      } else {
+        alert('❌ Invalid OTP or server rejected.');
+      }
+    })
+    .catch(err => {
+      console.error('Verify OTP error:', err);
+      alert('⚠️ Verification failed. See console for details.');
+    });
+};
+
+
+// ================== MAP ==================
+function initMap() {
+  const map = new google.maps.Map(document.getElementById("mapContainer"), { zoom: 12, center: { lat: 12.97, lng: 77.59 } });
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      new google.maps.Marker({ position: loc, map });
+      map.setCenter(loc);
+    });
+  }
+}
+window.onload = initMap;
+
+
+// ================== WEBSOCKET NOTIFICATIONS ==================
+(function () {
+  const riderId = "{{ rider.id }}";
+  if (!riderId) return;
+  const wsProto = window.location.protocol === "https:" ? "wss" : "ws";
+  const wsUrl = `${wsProto}://${window.location.host}/ws/rider/${riderId}/`;
+
+  let socket = new WebSocket(wsUrl);
+  socket.onopen = () => console.log("✅ WebSocket connected");
+  socket.onmessage = (event) => {
+    try {
+      const data = JSON.parse(event.data);
+      const message = data.message || "New update";
+      showToast(message, "info");
+    } catch (err) { console.error("Invalid WS message:", err); }
+  };
+  socket.onerror = err => console.error("❌ WebSocket error:", err);
+  socket.onclose = ev => {
+    console.warn("⚠️ WebSocket closed:", ev.code);
+    setTimeout(() => { socket = new WebSocket(wsUrl); }, 3000);
+  };
+
+  function showToast(message, type = "info") {
+    const container = document.getElementById("notifToasts");
+    if (!container) return;
+    const toast = document.createElement("div");
+    toast.className = `notif-toast notif-${type}`;
+    toast.innerHTML = `<div style="flex:1">${message}</div><button style="background:none;border:none;color:white;font-weight:700;cursor:pointer">×</button>`;
+    toast.querySelector("button").onclick = () => toast.remove();
+    container.prepend(toast);
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(-10px)";
+      setTimeout(() => toast.remove(), 300);
+    }, 6000);
+  }
+})();
+
+const hamburgerBtn = document.getElementById("hamburgerBtn");
+const sidebar = document.querySelector(".sidebar");
+const dashboard = document.querySelector(".dashboard");
+
+hamburgerBtn.addEventListener("click", () => {
+    sidebar.classList.toggle("active");
+    dashboard.classList.toggle("sidebar-open");
+});
+
+// Auto-close sidebar when clicking a menu item (mobile)
+document.querySelectorAll(".sidebar li").forEach(item => {
+    item.addEventListener("click", () => {
+        sidebar.classList.remove("active");
+        dashboard.classList.remove("sidebar-open");
+    });
+});
+
+
+
+</script>
+
+
+
+
+</body>
+</html>

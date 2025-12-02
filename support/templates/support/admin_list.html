@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin – Chat Sessions</title>
+    <link rel="stylesheet" href="{% static 'support/admin.css' %}">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; }
+        .session-card {
+            background: #fff;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: 0.2s ease;
+        }
+        .session-card:hover { background: #e9f4ff; }
+        .session-user { font-size: 18px; font-weight: bold; }
+        .session-last { font-size: 14px; color: #555; margin-top: 3px; }
+        .wrapper { padding: 20px; max-width: 600px; margin: auto; }
+        h1 { text-align: center; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <h1>All Chat Sessions</h1>
+
+    {% for s in sessions %}
+        <div class="session-card"
+             onclick="window.location.href='{% url 'support:admin_chat_detail' s.id %}'">
+
+            <div class="session-user">
+                👤 {{ s.user_name|default:"Guest User" }}
+            </div>
+
+            <div class="session-last">
+                Last active: {{ s.last_active|date:"M d, Y H:i" }}
+            </div>
+
+        </div>
+    {% empty %}
+        <p style="text-align:center;color:#777;font-size:16px;">
+            No chat sessions found.
+        </p>
+    {% endfor %}
+</div>
+
+</body>
+</html>

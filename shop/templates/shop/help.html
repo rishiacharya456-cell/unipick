@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="support-container">
+  <h2>Delivered / Cancelled Orders</h2>
+
+  {% if orders %}
+    <ul>
+      {% for o in orders %}
+        <li>Order #{{ o.id }} — {{ o.status }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No delivered or cancelled orders found.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,785 @@
+[
+  {
+    "model": "Derma.skinproblem",
+    "pk": 1,
+    "fields": {
+      "name": "Acne (Pimples)",
+      "symptoms": "Whiteheads, blackheads, inflamed pimples, pustules",
+      "causes": "Excess sebum, clogged pores, bacteria, hormones",
+      "recommended_ingredients": "Salicylic Acid, Benzoyl Peroxide, Niacinamide, Retinoids",
+      "solution": "Use BHA cleanser, niacinamide serum, and retinoid at night; avoid heavy oils."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 2,
+    "fields": {
+      "name": "Blackheads",
+      "symptoms": "Small dark bumps, clogged open pores",
+      "causes": "Oil buildup, dead skin, oxidized sebum",
+      "recommended_ingredients": "Salicylic Acid, Retinoids",
+      "solution": "Use 2% BHA cleanser daily and a retinoid serum at night."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 3,
+    "fields": {
+      "name": "Whiteheads",
+      "symptoms": "Small white bumps, closed clogged pores",
+      "causes": "Oil buildup trapped under skin",
+      "recommended_ingredients": "Salicylic Acid, Niacinamide, AHA",
+      "solution": "Use BHA exfoliant and niacinamide serum to reduce pore congestion."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 4,
+    "fields": {
+      "name": "Hormonal Acne",
+      "symptoms": "Painful deep pimples around jawline and chin",
+      "causes": "Hormonal fluctuations, excess androgens",
+      "recommended_ingredients": "Retinoids, Niacinamide, Benzoyl Peroxide",
+      "solution": "Use retinoid nightly, oil-free moisturizer, and avoid comedogenic products."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 5,
+    "fields": {
+      "name": "Acne Scars",
+      "symptoms": "Dark marks, pits, uneven skin texture",
+      "causes": "Inflammation damage, post-acne healing",
+      "recommended_ingredients": "Retinoids, Vitamin C, Niacinamide, AHA",
+      "solution": "Use retinoid serum, vitamin C in the morning, and exfoliating acids weekly."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 6,
+    "fields": {
+      "name": "Pigmentation",
+      "symptoms": "Dark patches, uneven tone, spots",
+      "causes": "Sun exposure, acne marks, hormones",
+      "recommended_ingredients": "Niacinamide, Vitamin C, Azelaic Acid, Alpha Arbutin",
+      "solution": "Use brightening serums with vitamin C and niacinamide; sunscreen daily."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 7,
+    "fields": {
+      "name": "Melasma",
+      "symptoms": "Brown patches on cheeks, forehead, nose",
+      "causes": "Hormones, sun exposure, genetics",
+      "recommended_ingredients": "Azelaic Acid, Niacinamide, Alpha Arbutin",
+      "solution": "Use azelaic acid and arbutin; strict SPF 50 protection."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 8,
+    "fields": {
+      "name": "Dark Spots (PIH)",
+      "symptoms": "Small dark marks after acne or injury",
+      "causes": "Inflammation, excess melanin",
+      "recommended_ingredients": "Vitamin C, Niacinamide, AHAs",
+      "solution": "Brightening serums and weekly exfoliation help fade spots."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 9,
+    "fields": {
+      "name": "Dark Circles",
+      "symptoms": "Darkness under eyes, tired look",
+      "causes": "Thin skin, genetics, dehydration",
+      "recommended_ingredients": "Niacinamide, Vitamin C, Peptides",
+      "solution": "Use peptide eye cream with niacinamide and vitamin C."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 10,
+    "fields": {
+      "name": "Sun Damage",
+      "symptoms": "Tanning, rough texture, dark spots",
+      "causes": "UV exposure",
+      "recommended_ingredients": "Sunscreen SPF 50, Vitamin C, Retinoids",
+      "solution": "Daily sunscreen and antioxidants help repair UV damage."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 11,
+    "fields": {
+      "name": "Rosacea",
+      "symptoms": "Redness, flushing, visible blood vessels",
+      "causes": "Inflammation, sensitivity",
+      "recommended_ingredients": "Azelaic Acid, Niacinamide, Ceramides",
+      "solution": "Use calming ingredients, avoid fragrances and alcohol-based products."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 12,
+    "fields": {
+      "name": "Redness & Irritation",
+      "symptoms": "Flushed skin, burning feeling",
+      "causes": "Barrier damage, allergies, harsh products",
+      "recommended_ingredients": "Niacinamide, Ceramides, Centella Asiatica",
+      "solution": "Repair skin barrier with ceramides and calming CICA creams."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 13,
+    "fields": {
+      "name": "Inflammation",
+      "symptoms": "Red, swollen irritated skin",
+      "causes": "Allergens, acne, UV, friction",
+      "recommended_ingredients": "Centella, Green Tea, Niacinamide",
+      "solution": "Use calming serums and avoid exfoliants temporarily."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 14,
+    "fields": {
+      "name": "Post-inflammatory Redness (PIE)",
+      "symptoms": "Pink/red marks after acne",
+      "causes": "Inflammation, broken capillaries",
+      "recommended_ingredients": "Niacinamide, Azelaic Acid",
+      "solution": "Redness fades with anti-inflammatory serums and SPF."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 15,
+    "fields": {
+      "name": "Dry Skin",
+      "symptoms": "Flaky, tight, dull skin",
+      "causes": "Low moisture barrier damage",
+      "recommended_ingredients": "Hyaluronic Acid, Ceramides, Squalane",
+      "solution": "Use hydrating serum + ceramide moisturizer."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 16,
+    "fields": {
+      "name": "Dehydrated Skin",
+      "symptoms": "Tight, dull, fine dehydration lines",
+      "causes": "Lack of water, harsh cleansers",
+      "recommended_ingredients": "Hyaluronic Acid, Panthenol",
+      "solution": "Layer hydrating serums and use gentle cleaners."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 17,
+    "fields": {
+      "name": "Dull Skin",
+      "symptoms": "Lack of glow, uneven tone",
+      "causes": "Dead skin buildup, pollution",
+      "recommended_ingredients": "Vitamin C, AHA, Niacinamide",
+      "solution": "Glow improves with exfoliation and antioxidants."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 18,
+    "fields": {
+      "name": "Flaky Skin",
+      "symptoms": "Visible peeling and dryness",
+      "causes": "Extreme dryness, eczema, cold weather",
+      "recommended_ingredients": "Ceramides, Urea, Lactic Acid",
+      "solution": "Use urea cream and ceramide moisturizer."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 19,
+    "fields": {
+      "name": "Peeling Skin",
+      "symptoms": "Skin shedding in layers",
+      "causes": "Over exfoliation, sunburn",
+      "recommended_ingredients": "Ceramides, Hyaluronic Acid",
+      "solution": "Stop actives; moisturize heavily for 7 days."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 20,
+    "fields": {
+      "name": "Oily Skin",
+      "symptoms": "Shiny skin, enlarged pores",
+      "causes": "Excess sebum production",
+      "recommended_ingredients": "Niacinamide, Salicylic Acid, Zinc PCA",
+      "solution": "Use lightweight serums; avoid heavy creams."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 21,
+    "fields": {
+      "name": "Combination Skin",
+      "symptoms": "Oily T-zone, dry cheeks",
+      "causes": "Mixed sebum levels",
+      "recommended_ingredients": "Niacinamide, Hyaluronic Acid",
+      "solution": "Spot treat oily and dry areas differently."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 22,
+    "fields": {
+      "name": "Large Pores",
+      "symptoms": "Visible open pores",
+      "causes": "Excess oil, aging, genetics",
+      "recommended_ingredients": "Niacinamide, Retinoids",
+      "solution": "Use niacinamide daily; use retinoids at night."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 23,
+    "fields": {
+      "name": "Clogged Pores",
+      "symptoms": "Tiny bumps, texture issues",
+      "causes": "Oil buildup, improper cleansing",
+      "recommended_ingredients": "Salicylic Acid, Retinoids",
+      "solution": "Use BHA cleanser daily; retinoid weekly."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 24,
+    "fields": {
+      "name": "Sebum Bumps",
+      "symptoms": "Small bumps under skin",
+      "causes": "Excess oil trapped",
+      "recommended_ingredients": "BHA, Niacinamide",
+      "solution": "Use mild exfoliants to clear pores."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 25,
+    "fields": {
+      "name": "Uneven Skin Tone",
+      "symptoms": "Patchy dark and bright areas",
+      "causes": "Sun damage, pigmentation",
+      "recommended_ingredients": "Vitamin C, Alpha Arbutin",
+      "solution": "Daily antioxidant use + sunscreen."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 26,
+    "fields": {
+      "name": "Textured Skin",
+      "symptoms": "Rough, uneven skin surface",
+      "causes": "Dead skin buildup, clogged pores",
+      "recommended_ingredients": "AHA, BHA, Retinoids",
+      "solution": "Use exfoliation and retinoids weekly."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 27,
+    "fields": {
+      "name": "Fine Lines",
+      "symptoms": "Small wrinkles, dryness lines",
+      "causes": "Aging, dehydration",
+      "recommended_ingredients": "Retinol, Peptides, Hyaluronic Acid",
+      "solution": "Nightly retinol + hydration improves lines."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 28,
+    "fields": {
+      "name": "Wrinkles",
+      "symptoms": "Deep lines, sagging",
+      "causes": "Loss of collagen",
+      "recommended_ingredients": "Retinoids, Peptides",
+      "solution": "Collagen boosting ingredients repair wrinkles."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 29,
+    "fields": {
+      "name": "Premature Aging",
+      "symptoms": "Early wrinkles, dullness",
+      "causes": "Sun exposure, lifestyle",
+      "recommended_ingredients": "Retinol, Vitamin C",
+      "solution": "Antioxidants + retinoids reverse early aging."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 30,
+    "fields": {
+      "name": "Sensitive Skin",
+      "symptoms": "Easily irritated, redness",
+      "causes": "Weak skin barrier",
+      "recommended_ingredients": "Ceramides, Panthenol, CICA",
+      "solution": "Barrier repair routine with ceramides."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 31,
+    "fields": {
+      "name": "Barrier Damage",
+      "symptoms": "Burning sensation, redness, tightness",
+      "causes": "Over exfoliation, harsh cleansers",
+      "recommended_ingredients": "Ceramides, Panthenol, Squalane",
+      "solution": "Stop actives and use barrier repair creams."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 32,
+    "fields": {
+      "name": "Allergic Reaction",
+      "symptoms": "Rashes, bumps, itching",
+      "causes": "Allergens, fragrances, harsh formulas",
+      "recommended_ingredients": "Centella, Panthenol",
+      "solution": "Stop active products; use soothing creams only."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 33,
+    "fields": {
+      "name": "Rashes",
+      "symptoms": "Red itchy patches",
+      "causes": "Irritation, reaction",
+      "recommended_ingredients": "Centella, Aloe Vera",
+      "solution": "Apply calming gel; avoid actives for 5–7 days."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 34,
+    "fields": {
+      "name": "Itchy Skin",
+      "symptoms": "Persistent itching and dryness",
+      "causes": "Allergic reaction or dryness",
+      "recommended_ingredients": "Ceramides, Panthenol",
+      "solution": "Use ceramide-based moisturizers regularly."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 35,
+    "fields": {
+      "name": "Eczema",
+      "symptoms": "Red patches, dryness, flakes",
+      "causes": "Genetic barrier weakness",
+      "recommended_ingredients": "Ceramides, Urea, Panthenol",
+      "solution": "Repair barrier and avoid fragrance products."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 36,
+    "fields": {
+      "name": "Psoriasis",
+      "symptoms": "Thick scaly patches",
+      "causes": "Autoimmune triggers",
+      "recommended_ingredients": "Salicylic Acid, Urea",
+      "solution": "Use exfoliating moisturizers; avoid triggers."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 37,
+    "fields": {
+      "name": "Dermatitis",
+      "symptoms": "Inflamed itchy skin",
+      "causes": "Irritants, allergies",
+      "recommended_ingredients": "Ceramides, Panthenol",
+      "solution": "Use fragrance-free barrier creams."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 38,
+    "fields": {
+      "name": "Folliculitis",
+      "symptoms": "Pimple-like bumps on body or beard area",
+      "causes": "Ingrown hair, bacteria",
+      "recommended_ingredients": "Salicylic Acid, Benzoyl Peroxide",
+      "solution": "Use BHA exfoliants and antibacterial washes."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 39,
+    "fields": {
+      "name": "Keratosis Pilaris",
+      "symptoms": "Small rough bumps on arms and thighs",
+      "causes": "Keratin buildup",
+      "recommended_ingredients": "Lactic Acid, Urea",
+      "solution": "Use exfoliating lotions with urea to smooth skin."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 40,
+    "fields": {
+      "name": "Tanning",
+      "symptoms": "Darkened skin tone from sun",
+      "causes": "UV rays",
+      "recommended_ingredients": "Vitamin C, AHA",
+      "solution": "Use vitamin C and exfoliation to brighten."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 41,
+    "fields": {
+      "name": "Sunburn",
+      "symptoms": "Red painful skin",
+      "causes": "UV overexposure",
+      "recommended_ingredients": "Aloe Vera, Panthenol",
+      "solution": "Cool the skin and avoid sun for 5 days."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 42,
+    "fields": {
+      "name": "Freckles",
+      "symptoms": "Small brown spots",
+      "causes": "UV exposure genetics",
+      "recommended_ingredients": "Vitamin C, Alpha Arbutin",
+      "solution": "Use antioxidants and strict sunscreen."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 43,
+    "fields": {
+      "name": "Heat Rash",
+      "symptoms": "Red itchy bumps",
+      "causes": "Blocked sweat glands",
+      "recommended_ingredients": "Aloe Vera, Calamine",
+      "solution": "Use soothing gel and avoid heat."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 44,
+    "fields": {
+      "name": "Sweat Pimples",
+      "symptoms": "Small white bumps from sweating",
+      "causes": "Clogged sweat ducts",
+      "recommended_ingredients": "Salicylic Acid",
+      "solution": "Use mild BHA cleansers after sweating."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 45,
+    "fields": {
+      "name": "Chapped Lips",
+      "symptoms": "Dry cracked lips",
+      "causes": "Dehydration climate",
+      "recommended_ingredients": "Hyaluronic Acid, Shea Butter",
+      "solution": "Hydrating lip masks and balms daily."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 46,
+    "fields": {
+      "name": "Lip Pigmentation",
+      "symptoms": "Dark or uneven lip tone",
+      "causes": "Dehydration sun smoking",
+      "recommended_ingredients": "Vitamin C, Niacinamide",
+      "solution": "Use brightening lip creams and SPF lip balm."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 47,
+    "fields": {
+      "name": "Perioral Dermatitis",
+      "symptoms": "Red bumps around mouth",
+      "causes": "Steroids, harsh toothpaste",
+      "recommended_ingredients": "Niacinamide, Azelaic Acid",
+      "solution": "Use gentle cleansers; avoid steroids."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 48,
+    "fields": {
+      "name": "Dark Neck",
+      "symptoms": "Pigmented dark skin around neck",
+      "causes": "Friction, insulin resistance",
+      "recommended_ingredients": "AHA, Niacinamide",
+      "solution": "Brightening serums and exfoliation weekly."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 49,
+    "fields": {
+      "name": "Dark Underarms",
+      "symptoms": "Pigmented skin under arms",
+      "causes": "Shaving, friction",
+      "recommended_ingredients": "AHA, Niacinamide",
+      "solution": "Use exfoliant + brightening serum weekly."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 50,
+    "fields": {
+      "name": "Ingrown Hair",
+      "symptoms": "Painful bumps after shaving",
+      "causes": "Hair curling under skin",
+      "recommended_ingredients": "Salicylic Acid, Glycolic Acid",
+      "solution": "Exfoliate area with AHA/BHA weekly."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 51,
+    "fields": {
+      "name": "Body Acne",
+      "symptoms": "Acne on back and shoulders",
+      "causes": "Sweat buildup bacteria",
+      "recommended_ingredients": "Salicylic Acid, Benzoyl Peroxide",
+      "solution": "Use BHA body wash 3–4 times weekly."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 52,
+    "fields": {
+      "name": "Back Acne Marks",
+      "symptoms": "Dark spots on back",
+      "causes": "Post acne pigmentation",
+      "recommended_ingredients": "Glycolic Acid, Vitamin C",
+      "solution": "Use AHA body lotion and vitamin C."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 53,
+    "fields": {
+      "name": "Chest Acne",
+      "symptoms": "Spots on chest area",
+      "causes": "Sweat dirt friction",
+      "recommended_ingredients": "Salicylic Acid",
+      "solution": "Use BHA wash and wear loose clothing."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 54,
+    "fields": {
+      "name": "Bumpy Skin",
+      "symptoms": "Small texture bumps",
+      "causes": "Keratin buildup",
+      "recommended_ingredients": "Lactic Acid, Urea",
+      "solution": "Use smoothing lotions regularly."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 55,
+    "fields": {
+      "name": "Fungal Acne",
+      "symptoms": "Uniform itchy bumps",
+      "causes": "Yeast overgrowth",
+      "recommended_ingredients": "Ketoconazole, Sulfur",
+      "solution": "Use anti-fungal wash 3 times weekly."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 56,
+    "fields": {
+      "name": "Skin Brightening",
+      "symptoms": "Dull uneven skin tone",
+      "causes": "Pollution sun",
+      "recommended_ingredients": "Vitamin C, Niacinamide",
+      "solution": "Daily antioxidant routine boosts glow."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 57,
+    "fields": {
+      "name": "Uneven Texture",
+      "symptoms": "Rough bumpy feel",
+      "causes": "Dead skin buildup",
+      "recommended_ingredients": "AHA, BHA",
+      "solution": "Weekly exfoliation + hydration."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 58,
+    "fields": {
+      "name": "Blotchy Skin",
+      "symptoms": "Uneven patches",
+      "causes": "Sun damage and dryness",
+      "recommended_ingredients": "Niacinamide, AHA",
+      "solution": "Brightening + exfoliation improves tone."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 59,
+    "fields": {
+      "name": "Sensitive Red Patches",
+      "symptoms": "Localized redness",
+      "causes": "Barrier damage",
+      "recommended_ingredients": "Ceramides, Panthenol",
+      "solution": "Calming routine for 2 weeks."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 60,
+    "fields": {
+      "name": "Under-eye Puffiness",
+      "symptoms": "Swollen under-eye bags",
+      "causes": "Fluid retention, allergies",
+      "recommended_ingredients": "Caffeine, Peptides",
+      "solution": "Use caffeine serum and cold compress."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 61,
+    "fields": {
+      "name": "Premature Fine Lines (Under Eye)",
+      "symptoms": "Small wrinkles around eyes",
+      "causes": "Aging dehydration",
+      "recommended_ingredients": "Peptides, Retinol (eye-safe)",
+      "solution": "Use nourishing peptide creams daily."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 62,
+    "fields": {
+      "name": "Dehydration Lines",
+      "symptoms": "Fine shallow lines",
+      "causes": "Lack of moisture",
+      "recommended_ingredients": "Hyaluronic Acid",
+      "solution": "Hydrating serums reduce lines quickly."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 63,
+    "fields": {
+      "name": "Stress Acne",
+      "symptoms": "Breakouts during stress",
+      "causes": "Cortisol imbalance",
+      "recommended_ingredients": "Niacinamide, Salicylic Acid",
+      "solution": "Daily niacinamide controls stress oil."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 64,
+    "fields": {
+      "name": "Pore Congestion",
+      "symptoms": "Blocked pores, small bumps",
+      "causes": "Sebum buildup",
+      "recommended_ingredients": "BHA, Retinoids",
+      "solution": "Use BHAs regularly to unclog pores."
+    }
+  },
+
+  {
+    "model": "Derma.skinproblem",
+    "pk": 65,
+    "fields": {
+      "name": "Chemical Burn",
+      "symptoms": "Red painful patches",
+      "causes": "Overuse of acids",
+      "recommended_ingredients": "Ceramides, Panthenol",
+      "solution": "Stop active products for 10 days."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 66,
+    "fields": {
+      "name": "Over-exfoliation Damage",
+      "symptoms": "Red, stinging skin",
+      "causes": "Too much AHA/BHA",
+      "recommended_ingredients": "Ceramides, Squalane",
+      "solution": "Focus on barrier repair cream."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 67,
+    "fields": {
+      "name": "Black Lips",
+      "symptoms": "Hyperpigmentation of lips",
+      "causes": "Dryness sun smoking",
+      "recommended_ingredients": "Vitamin C, Niacinamide",
+      "solution": "Brightening lip care + SPF."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 68,
+    "fields": {
+      "name": "Open Pores",
+      "symptoms": "Visible large pores",
+      "causes": "Oil and aging",
+      "recommended_ingredients": "Niacinamide, Retinol",
+      "solution": "Use pore-minimizing serums daily."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 69,
+    "fields": {
+      "name": "Chin Breakouts",
+      "symptoms": "Acne around chin",
+      "causes": "Hormonal imbalance",
+      "recommended_ingredients": "Retinoids, BHA",
+      "solution": "Spot treat with retinoids and BHA."
+    }
+  },
+  {
+    "model": "Derma.skinproblem",
+    "pk": 70,
+    "fields": {
+      "name": "Forehead Bumps",
+      "symptoms": "Small closed comedones",
+      "causes": "Blocked pores sweat",
+      "recommended_ingredients": "Salicylic Acid, Retinoids",
+      "solution": "Use BHA toner and retinoid serum nightly."
+    }
+  }
+]

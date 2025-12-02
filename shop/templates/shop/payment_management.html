@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.payment-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 15px;
+}
+
+section {
+  background: #fff;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+h2, h3 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+form input,
+form select,
+form button {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+form button {
+  background: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+form button:hover {
+  background: #0056b3;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+th {
+  background: #f5f5f5;
+}
+
+/* ✅ Mobile Responsive */
+@media (max-width: 768px) {
+  .payment-container {
+    padding: 10px;
+  }
+
+  table, thead, tbody, th, td, tr {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 10px;
+  }
+
+  td {
+    text-align: left;
+    border: none;
+    padding: 6px 0;
+  }
+
+  td:before {
+    content: attr(data-label);
+    font-weight: bold;
+    display: block;
+    color: #444;
+  }
+}
+</style>
+
+<div class="payment-container">
+  <h2>💳 Payment Management</h2>
+
+  <!-- Saved Payment Methods -->
+  <section class="saved-methods">
+    <h3>Saved Payment Methods</h3>
+    <form method="post" id="paymentForm">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_method">
+
+      <select id="methodType" name="method_type" required>
+        <option value="">Select Payment Method</option>
+        <option value="debit_card">Debit Card</option>
+        <option value="credit_card">Credit Card</option>
+        <option value="esewa">eSewa</option>
+        <option value="khalti">Khalti by IME</option>
+        <option value="fonepay">FonePay</option>
+        <option value="connectips">Connect IPS</option>
+        <option value="bank_account">Bank Account</option>
+      </select>
+
+      <!-- Dynamic Input Fields -->
+      <div id="dynamicFields"></div>
+
+      <button type="submit">Save Payment Method</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Details</th>
+          <th>Default</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for m in methods %}
+        <tr>
+          <td data-label="Type">{{ m.get_payment_type_display }}</td>
+          <td data-label="Details">
+            {% if m.masked_card %}{{ m.masked_card }}
+            {% elif m.upi_id %}{{ m.upi_id }}
+            {% elif m.bank_account %}{{ m.bank_account }}{% endif %}
+          </td>
+          <td data-label="Default">{% if m.is_default %}✅{% endif %}</td>
+          <td data-label="Action">
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="method_id" value="{{ m.id }}">
+              <input type="hidden" name="action" value="set_default">
+              <button type="submit">Set Default</button>
+            </form>
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="method_id" value="{{ m.id }}">
+              <input type="hidden" name="action" value="remove_method">
+              <button type="submit" style="background:#dc3545;">Remove</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">No saved payment methods yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Payment History -->
+  <section class="payment-history">
+    <h3>Payment History</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Mode</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Return/Refund</th>
+          <th>Receipt</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for o in orders %}
+        <tr>
+          <td data-label="Order ID">#{{ o.id }}</td>
+          <td data-label="Mode">{{ o.get_payment_method_display }}</td>
+          <td data-label="Amount">₹{{ o.total_price }}</td>
+          <td data-label="Status">
+            {% if o.status == "Delivered" %}🟢 Success
+            {% elif o.status == "Cancelled" %}🔴 Cancelled
+            {% elif o.status == "Pending" %}🟡 Pending
+            {% else %}⚪ {{ o.status }}{% endif %}
+          </td>
+          <td data-label="Return/Refund">
+            {% for r in refunds %}
+              {% if r.order.id == o.id %}{{ r.status }} via {{ r.request_type }}{% endif %}
+            {% endfor %}
+          </td>
+          <td data-label="Receipt">
+            {% if o.status != "Pending" %}
+              <a href="{% url 'shop:download_receipt' o.id %}" style="color:#007bff;">Download</a>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">No payment records found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const methodType = document.getElementById("methodType");
+  const dynamicFields = document.getElementById("dynamicFields");
+
+  const banks = [
+    "Nabil Bank", "Global IME Bank", "NIC Asia Bank", "NMB Bank",
+    "Nepal Investment Mega Bank", "Kumari Bank", "Machhapuchchhre Bank",
+    "Citizens Bank", "Standard Chartered", "Himalayan Bank", "Sanima Bank",
+    "Prime Bank", "Laxmi Sunrise Bank", "Siddhartha Bank"
+  ];
+
+  methodType.addEventListener("change", function() {
+    const type = this.value;
+    dynamicFields.innerHTML = "";
+
+    if (type === "debit_card" || type === "credit_card") {
+      dynamicFields.innerHTML = `
+        <input type="text" name="name_on_card" placeholder="Name on Card" required>
+        <input type="text" name="card_number" placeholder="Card Number (e.g. 4111 1111 1111 1111)" required>
+        <input type="text" name="expiry_date" placeholder="MM/YYYY" required>
+      `;
+    } 
+    else if (["esewa", "khalti", "fonepay"].includes(type)) {
+      const label = type.charAt(0).toUpperCase() + type.slice(1);
+      dynamicFields.innerHTML = `
+        <input type="text" name="account_name" placeholder="Account Holder Name" required>
+        <input type="text" name="upi_id" placeholder="${label} ID / Mobile Number" required>
+      `;
+    } 
+    else if (["connectips", "bank_account"].includes(type)) {
+      const options = banks.map(b => `<option value="${b}">${b}</option>`).join("");
+      dynamicFields.innerHTML = `
+        <input type="text" name="account_name" placeholder="Account Holder Name" required>
+        <select name="bank_name" required>
+          <option value="">Select Bank</option>${options}
+        </select>
+        <input type="text" name="bank_account" placeholder="Bank Account Number" required>
+      `;
+    }
+  });
+});
+</script>
+{% endblock %}

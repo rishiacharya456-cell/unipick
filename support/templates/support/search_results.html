@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Search results for "{{ query }}"</h1>
+<ul>
+  {% for r in results %}
+    <li><a href="{% url 'support:article_detail' r.slug %}">{{ r.title }}</a> — {{ r.category.name }}</li>
+  {% empty %}
+    <li>No results</li>
+  {% endfor %}
+</ul>
+<p><a href="{% url 'support:help_centre' %}">Back</a></p>
+{% endblock %}

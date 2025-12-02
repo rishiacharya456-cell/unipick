@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Send OTP - UNI PICK</title>
+
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/auth-style.css' %}" />
+</head>
+<body>
+  <div class="split-container">
+
+    <!-- Left Side -->
+    <div class="left-panel">
+      <div class="overlay-text">
+        <h1>OTP Verification</h1>
+        <p>Please enter your phone number to receive an OTP for registration.</p>
+        <img src="{% static 'images/signup.png' %}" alt="Signup Illustration" class="left-illustration" />
+      </div>
+    </div>
+
+    <!-- Right Side -->
+    <div class="right-panel">
+      <h2>Enter Your Phone Number</h2>
+      
+      <!-- Corrected form action -->
+      <form method="POST" action="{% url 'send_otp' %}">
+        {% csrf_token %}
+
+        <div class="phone-input-container">
+          <span class="country-code">+977</span>
+          <input 
+            type="text"
+            placeholder="Enter phone number after +977"
+            name="phone"
+            id="phone"
+            maxlength="14"
+            required
+            oninput="validatePhoneNumber()"
+          />
+        </div>
+
+        <button type="submit">Send OTP</button>
+      </form>
+
+      <!-- Messages -->
+      <div>
+        {% if messages %}
+          {% for message in messages %}
+            <div class="message">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function validatePhoneNumber() {
+      const phoneInput = document.getElementById('phone');
+      let phoneValue = phoneInput.value;
+
+      if (!phoneValue.startsWith('+977')) {
+        phoneInput.value = '+977';
+      }
+
+      if (phoneValue.length > 14) {
+        phoneInput.value = phoneValue.substring(0, 14);
+      }
+    }
+  </script>
+
+</body>
+</html>

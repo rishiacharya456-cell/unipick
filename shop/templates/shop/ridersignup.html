@@ -1,0 +1,1801 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Unipick Rider — Signup</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+     body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #d6336c; /* Dark pink background */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .signup-wrapper {
+      background: #fff; /* white foreground */
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      display: flex;
+      overflow: hidden;
+      width: 90%;
+      max-width: 1100px;
+      min-height: 600px;
+    }
+
+    /* Left side */
+   
+.left-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* pushes header to top, footer to bottom */
+  align-items: center;
+  height: 100%; /* make sure it fills container */
+  padding: 20px;
+}
+
+.left-panel h1 {
+  font-size: 28px;
+  color: #d6336c;
+  margin: 0;
+}
+
+.left-panel img {
+  flex-grow: 1; /* make image take the remaining vertical space */
+  max-width: 400px;
+  width: 400px;
+  height: 600px;
+  object-fit: cover; /* keeps proportions without distortion */
+  margin: 20px 0;
+}
+
+.left-panel p {
+  font-size: 15px;
+  color: #555;
+  margin: 0;
+  text-align: center;
+  max-width: 340px;
+}
+.right-panel .header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 70px;
+}
+
+.right-panel .logo {
+  width: 110px;   /* bigger logo */
+  height: auto;
+}
+
+.right-panel h2 {
+  font-size: 30px;  /* bigger header */
+  font-weight: 800;
+  margin: 0;
+  justify-content:center;
+  color: #d6336c; /* stylish pink */
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 2px 2px 8px rgba(214, 51, 108, 0.3); /* glowing effect */
+}
+
+.right-panel .muted {
+  font-size: 18px;
+  margin-top: 8px;
+  color: #444;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-shadow: 1px 1px 4px rgba(0,0,0,0.1); /* soft effect */
+}
+
+    input[type=text], input[type=email], input[type=tel], input[type=password], input[type=date], select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    input:focus {
+      border-color: #d6336c;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(214,51,108,0.2);
+    }
+
+    .cta {
+      background: #d6336c;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .cta:hover {
+      background: #a1224d;
+    }
+    .ghost {
+      background: transparent;
+      border: 1px solid #d6336c;
+      color: #d6336c;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .ghost:hover {
+      background: #ffe3ec;
+    }
+
+    .nav-buttons {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .signup-wrapper {
+        flex-direction: column;
+      }
+      .left-panel {
+        border-right: none;
+        border-bottom: 1px solid #eee;
+        align-items: center;
+        text-align: center;
+      }
+      .left-panel img {
+        max-width: 200px;
+        margin-top: 20px;
+      }
+
+
+
+    }
+  </style>
+</head>
+<body>
+  <div class="signup-wrapper">
+    <!-- Left side -->
+   <div class="left-panel">
+  <h1>Join UNI PICK Riders</h1>
+  <img src="{% static 'images/riderillustrations.jpg' %}" alt="Rider illustration">
+  <p>Deliver locally. Earn daily. Fill the steps to complete signup.</p>
+</div>
+<div class="right-panel">
+  <div class="header">
+    <img src="{% static 'images/LogoUni.png' %}" alt="Logo" class="logo">
+    <div class="header-text">
+      <h2 id="formTitle">Rider — Sign up</h2>
+      <div class="muted">Follow the steps to complete signup.</div>
+    </div>
+  </div>
+      <div class="steps">
+        <div class="messages">
+          {% if messages %}
+            <ul>
+              {% for message in messages %}
+                <li style="color:{% if 'error' in message.tags %}red{% elif 'warning' in message.tags %}orange{% else %}green{% endif %};">
+                  {{ message }}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+
+        {# STEP 1 - Language #}
+        {% if current_step == 1 %}      
+        <form method="post" action="{% url 'shop:ridersignup' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          <h3>🌐 Select Language</h3>
+          <div style="margin-top:8px;">
+            <label><input type="radio" name="language" value="en" checked> English</label> &nbsp;
+            <label><input type="radio" name="language" value="np"> नेपाली</label>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" name="step1_next" class="cta">Continue</button>
+          </div>
+        </form>
+        {% endif %}
+
+       {# STEP 2 - Personal Details #}
+{% if current_step == 2 %}
+<form method="post">
+  {% csrf_token %}
+  <h3>👤 Personal Details</h3>
+
+<!-- Name row -->
+<div style="display:flex;gap:8px;">
+  <input type="text" name="first_name" placeholder="First name" required
+         value="{{ rider_data.first_name|default:'' }}">
+  <input type="text" name="middle_name" placeholder="Middle name"
+         value="{{ rider_data.middle_name|default:'' }}">
+  <input type="text" name="last_name" placeholder="Last name" required
+         value="{{ rider_data.last_name|default:'' }}">
+</div>
+
+<!-- Father's name -->
+<div style="margin-top:8px;">
+  <input type="text" name="father_name" placeholder="Father's name"
+         value="{{ rider_data.father_name|default:'' }}">
+</div>
+
+<!-- Contact row -->
+<div style="display:flex;gap:8px;margin-top:8px;">
+  <input type="email" name="personal_email" placeholder="Email (optional)"
+         value="{{ rider_data.personal_email|default:'' }}">
+  <input type="tel" name="personal_phone" placeholder="Phone (optional)"
+         value="{{ rider_data.personal_phone|default:'' }}">
+</div>
+
+<!-- Address fields -->
+<h4 style="margin-top:12px;">📍 Address</h4>
+<div style="display:flex;gap:8px;margin-top:8px;">
+  <input type="text" name="province" placeholder="Province" required
+         value="{{ rider_data.province|default:'' }}">
+  <input type="text" name="district" placeholder="District" required
+         value="{{ rider_data.district|default:'' }}">
+</div>
+<div style="display:flex;gap:8px;margin-top:8px;">
+  <input type="text" name="municipality" placeholder="Municipality / Metro / Sub-Metro / VDC" required
+         value="{{ rider_data.municipality|default:'' }}">
+  <input type="text" name="ward_no" placeholder="Ward No." required
+         value="{{ rider_data.ward_no|default:'' }}">
+  <input type="text" name="tole_street" placeholder="Tole / Street" required
+         value="{{ rider_data.tole_street|default:'' }}">
+</div>
+
+<!-- Navigation -->
+<div style="margin-top:12px;">
+  <button type="submit" name="step2_next" class="cta">Next</button>
+  <button type="submit" name="step2_save" class="success">💾 Save</button>
+  <button type="submit" name="back" class="ghost">Back</button>
+</div>
+
+</form>
+{% endif %}
+
+{% if current_step == 3 %}
+<style>
+.upload-section { margin-top:16px; display:flex; flex-direction:column; gap:16px; }
+.upload-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.upload-label { min-width:160px; font-weight:600; color:#374151; }
+
+.form-row { display:flex; gap:60px; margin-bottom:12px; }
+.form-group { flex:1; display:flex; flex-direction:column; }
+.form-group label { font-weight:600; font-size:14px; margin-bottom:4px; color:#374151; }
+.form-group input { padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; }
+
+.small-upload-box {
+  width:300px;
+  height:100px;
+  background:#000;                
+  border:2px solid hsla(0, 0%, 0%, 1.00);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  position:relative;
+  border-radius:6px;
+}
+
+.small-upload-box input[type="file"] {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+  z-index:3;
+}
+
+.small-upload-box img.preview-img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:none;
+  z-index:2;
+}
+
+.small-upload-box .preview-placeholder {
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  text-align:center;
+  padding:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+}
+</style>
+<form method="post" action="{% url 'shop:ridersignup' %}" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="citizen_name">Name as per Citizenship:</label>
+      <input type="text" id="citizen_name" name="citizen_name" required
+             value="{{ rider_data.citizen_name|default_if_none:'' }}">
+    </div>
+    <div class="form-group">
+      <label for="citizen_number">Citizenship Number:</label>
+      <input type="text" id="citizen_number" name="citizen_number" maxlength="11" required
+             value="{{ rider_data.citizen_number|default_if_none:'' }}">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="dob_bs">Date of Birth (B.S):</label>
+      <input type="text" id="dob_bs" name="dob_bs" required
+             value="{{ rider_data.dob_bs|default_if_none:'' }}">
+    </div>
+    <div class="form-group">
+      <label for="dob_ad">Date of Birth (A.D):</label>
+      <input type="date" id="dob_ad" name="dob_ad" required onchange="setMinIssueDate()"
+             value="{{ rider_data.dob_ad|date:'Y-m-d' }}">
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="issue_date">Issue Date:</label>
+      <input type="date" id="issue_date" name="issue_date" required
+             value="{{ rider_data.issue_date|date:'Y-m-d' }}">
+    </div>
+    <div class="form-group">
+      <label for="issue_place">Place of Issue:</label>
+      <input type="text" id="issue_place" name="issue_place" required
+             value="{{ rider_data.issue_place|default_if_none:'' }}">
+    </div>
+  </div>
+
+  <!-- Upload section -->
+  <div class="upload-section">
+    <div class="upload-row">
+      <div class="upload-label">Citizenship (Front)</div>
+      <div class="small-upload-box">
+        {% if rider_data.citizen_front %}
+          <img id="frontPreviewImg" class="preview-img" src="{{ rider_data.citizen_front.url }}" alt="Front">
+        {% else %}
+          <img id="frontPreviewImg" class="preview-img" src="" alt="Front">
+        {% endif %}
+        <div id="frontPlaceholder" class="preview-placeholder">Front</div>
+        <input type="file" name="citizen_front" accept="image/*,application/pdf"
+               onchange="previewSmallBox(event, 'frontPreviewImg', 'frontPlaceholder')">
+      </div>
+    </div>
+
+    <div class="upload-row">
+      <div class="upload-label">Citizenship (Back)</div>
+      <div class="small-upload-box">
+        {% if rider_data.citizen_back %}
+          <img id="backPreviewImg" class="preview-img" src="{{ rider_data.citizen_back.url }}" alt="Back">
+        {% else %}
+          <img id="backPreviewImg" class="preview-img" src="" alt="Back">
+        {% endif %}
+        <div id="backPlaceholder" class="preview-placeholder">Back</div>
+        <input type="file" name="citizen_back" accept="image/*,application/pdf"
+               onchange="previewSmallBox(event, 'backPreviewImg', 'backPlaceholder')">
+      </div>
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <div style="margin-top:16px;">
+    <button type="submit" name="step3_save" class="success">💾 Save</button>
+    <button type="submit" name="step3_next" class="cta">Next</button>
+    <button type="submit" name="back" value="2" class="ghost">Back</button>
+  </div>
+</form>
+
+
+<script>
+function previewSmallBox(event, imgId, placeholderId) {
+  const input = event.target;
+  const file = input.files && input.files[0];
+  const img = document.getElementById(imgId);
+  const ph = document.getElementById(placeholderId);
+
+  if (!file) {
+    img.style.display = 'none';
+    ph.style.display = 'flex';
+    return;
+  }
+
+  if (file.type.startsWith('image/')) {
+    const url = URL.createObjectURL(file);
+    img.src = url;
+    img.style.display = 'block';
+    ph.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    ph.textContent = (file.name.split('.').pop() || 'FILE').toUpperCase();
+    ph.style.display = 'flex';
+  }
+}
+
+// Limit citizenship number to 11 digits max
+document.getElementById("citizen_number").addEventListener("input", function() {
+  this.value = this.value.replace(/\D/g, ""); // allow only digits
+  if (this.value.length > 11) {
+    this.value = this.value.slice(0, 11);
+  }
+});
+
+// Set minimum issue date = dob + 16 years
+function setMinIssueDate() {
+  const dob = document.getElementById("dob_ad").value;
+  if (!dob) return;
+  const dobDate = new Date(dob);
+  dobDate.setFullYear(dobDate.getFullYear() + 16);
+  const minDate = dobDate.toISOString().split("T")[0];
+  document.getElementById("issue_date").setAttribute("min", minDate);
+}
+</script>
+{% endif %}
+
+ {# STEP 4 - Vehicle selection #}
+ {% if current_step == 4 %}
+        <form method="post">
+          {% csrf_token %}
+          <h3>🚘 Select Vehicle</h3>
+          <div style="margin-top:8px;">
+            <label class="card"><input type="radio" name="vehicle_type" value="bike"> 🏍️ Bike</label>
+            <label class="card"><input type="radio" name="vehicle_type" value="ev"> ⚡ EV</label>
+            <label class="card"><input type="radio" name="vehicle_type" value="scooter"> 🛵 Scooter</label>
+          </div>
+          <div style="margin-top:12px;">
+             <button type="submit" name="step4_save" class="success">💾 Save</button>
+            <button type="submit" name="step4_next" class="cta">Continue</button>
+            <button type="submit" name="back" class="ghost">Back</button>
+          </div>
+        </form>
+        {% endif %}
+
+        {# STEP 5 - Vehicle details & docs #}
+{% if current_step == 5 %}
+<style>
+.form-row { display:flex; gap:12px; margin-bottom:12px; }
+.form-group { flex:1; display:flex; flex-direction:column; }
+.form-group input { padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px; }
+
+.upload-section { margin-top:16px; display:flex; flex-direction:column; gap:16px; }
+.upload-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.upload-label { min-width:200px; font-weight:600; color:#374151; }
+
+.small-upload-box {
+  width:260px;
+  height:60px;
+  background:#000;                
+  border:2px solid #000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  position:relative;
+  border-radius:6px;
+}
+
+.small-upload-box input[type="file"] {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+  z-index:3;
+}
+
+.small-upload-box img.preview-img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:none;
+  z-index:2;
+}
+
+.small-upload-box .preview-placeholder {
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  text-align:center;
+  padding:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+}
+</style>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <h3>📝 Vehicle Details</h3>
+
+  <!-- Vehicle Info Fields -->
+  <div class="form-row">
+    <input type="text" name="vehicle_number" placeholder="Vehicle Number (e.g., Ba.47 Pa.3377)" required>
+    <input type="text" name="manufacturer_year" placeholder="Manufacture Year" required>
+  </div>
+
+  <div class="form-row">
+    <input type="text" name="vehicle_type" placeholder="Vehicle Type (e.g., Car, Bike)" required>
+    <input type="text" name="manufacturer_company" placeholder="Manufactured Company" required>
+  </div>
+
+  <div class="form-row">
+    <input type="text" name="vehicle_color" placeholder="Color" required>
+    <input type="text" name="vehicle_owner" placeholder="Vehicle Owner Name" required>
+  </div>
+
+  <!-- Upload Section -->
+  <div class="upload-section">
+
+    <div class="upload-row">
+      <div class="upload-label">Vehicle Picture</div>
+      <div class="small-upload-box">
+        <img id="vehiclePreviewImg" class="preview-img" src="" alt="">
+        <div id="vehiclePlaceholder" class="preview-placeholder">Picture</div>
+        <input type="file" name="vehicle_picture" accept="image/*"
+               onchange="previewSmallBox(event, 'vehiclePreviewImg', 'vehiclePlaceholder')">
+      </div>
+    </div>
+
+    <div class="upload-row">
+      <div class="upload-label">Insurance Paper</div>
+      <div class="small-upload-box">
+        <img id="insurancePreviewImg" class="preview-img" src="" alt="">
+        <div id="insurancePlaceholder" class="preview-placeholder">Insurance</div>
+        <input type="file" name="insurance" accept="image/*,application/pdf"
+               onchange="previewSmallBox(event, 'insurancePreviewImg', 'insurancePlaceholder')">
+      </div>
+    </div>
+
+    <div class="upload-row">
+      <div class="upload-label">Bluebook (Owner Details)</div>
+      <div class="small-upload-box">
+        <img id="bluebookPreviewImg" class="preview-img" src="" alt="">
+        <div id="bluebookPlaceholder" class="preview-placeholder">Bluebook</div>
+        <input type="file" name="bluebook_front_owner" accept="image/*,application/pdf"
+               onchange="previewSmallBox(event, 'bluebookPreviewImg', 'bluebookPlaceholder')">
+      </div>
+    </div>
+
+    <div class="upload-row">
+      <div class="upload-label">Tax Clearance (Fiscal Year)</div>
+      <div class="small-upload-box">
+        <img id="taxPreviewImg" class="preview-img" src="" alt="">
+        <div id="taxPlaceholder" class="preview-placeholder">Tax</div>
+        <input type="file" name="tax_clearance" accept="image/*,application/pdf"
+               onchange="previewSmallBox(event, 'taxPreviewImg', 'taxPlaceholder')">
+      </div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:16px;">
+     <button type="submit" name="step5_save" class="success">💾 Save</button>
+    <button type="submit" name="step5_next" class="cta">Next</button>
+    <button type="submit" name="back" class="ghost">Back</button>
+  </div>
+</form>
+<script>
+// 📌 Preview uploaded file into small box
+function previewSmallBox(event, imgId, placeholderId) {
+  const input = event.target;
+  const file = input.files && input.files[0];
+  const img = document.getElementById(imgId);
+  const ph = document.getElementById(placeholderId);
+
+  if (!img || !ph) return; // safety check
+
+  // Reset placeholder text if needed
+  if (!file) {
+    img.style.display = "none";
+    ph.style.display = "flex";
+    ph.textContent = "Upload"; // fallback text
+    return;
+  }
+
+  // ✅ If image file
+  if (file.type.startsWith("image/")) {
+    const url = URL.createObjectURL(file);
+    img.src = url;
+    img.style.display = "block";
+    ph.style.display = "none";
+
+    // Release memory when image is loaded
+    img.onload = () => URL.revokeObjectURL(url);
+  } 
+  // ✅ If non-image file
+  else {
+    img.style.display = "none";
+    ph.textContent = (file.name.split(".").pop() || "FILE").toUpperCase();
+    ph.style.display = "flex";
+  }
+}
+</script>
+{% endif %}
+
+
+{# STEP 6 - License details #}
+{% if current_step == 6 %}
+<style>
+.upload-section { margin-top:16px; display:flex; flex-direction:column; gap:16px; }
+.upload-row { display:flex; align-items:center; gap:30px; flex-wrap:wrap; }
+.upload-label { min-width:160px; font-weight:600; color:#374151; }
+
+.input-row { 
+  display:flex; 
+  gap:35px; 
+  margin-bottom:12px; 
+  flex-wrap:wrap; 
+}
+.input-group {
+  display:flex;
+  flex-direction:column;
+  flex:1;
+}
+.input-group label {
+  font-size:14px;
+  font-weight:600;
+  color:#374151;
+  margin-bottom:4px;
+}
+.input-group input {
+  padding:8px;
+  border:1px solid #ccc;
+  border-radius:6px;
+}
+.small-upload-box {
+  width:360px;
+  height:130px;
+  background:#000;
+  border:2px solid #000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  position:relative;
+  border-radius:6px;
+}
+.small-upload-box input[type="file"] {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+  z-index:3;
+}
+.small-upload-box img.preview-img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:none;
+  z-index:2;
+}
+.small-upload-box .preview-placeholder {
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  text-align:center;
+  padding:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+}
+</style>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <h3>🪪 License Details</h3>
+
+  <!-- License info fields -->
+  <div class="input-row">
+    <div class="input-group">
+      <label for="license_name">Name as per License</label>
+      <input type="text" id="license_name" name="license_name" required>
+    </div>
+    <div class="input-group">
+      <label for="license_number">License Number</label>
+      <input type="text" id="license_number" name="license_number" placeholder="e.g., 01-12345" required>
+    </div>
+  </div>
+
+  <div class="input-row">
+    <div class="input-group">
+      <label for="dob_bs_license">Date of Birth (B.S)</label>
+      <input type="text" id="dob_bs_license" name="license_dob_bs" required>
+    </div>
+    <div class="input-group">
+      <label for="dob_ad_license">Date of Birth (A.D)</label>
+      <input type="date" id="dob_ad_license" name="license_dob_ad" required>
+    </div>
+  </div>
+
+  <div class="input-row">
+    <div class="input-group">
+      <label for="license_issue_date">Date of Issue</label>
+      <input type="date" id="license_issue_date" name="license_issue_date" required>
+    </div>
+    <div class="input-group">
+      <label for="license_expiry_date">Date of Expiry</label>
+      <input type="date" id="license_expiry_date" name="license_expiry_date" required>
+    </div>
+  </div>
+
+  <!-- Upload section -->
+  <div class="upload-section">
+    <div class="upload-row">
+      <div class="upload-label">License (Front)</div>
+      <div class="small-upload-box">
+        <img id="licenseFrontPreview" class="preview-img" src="" alt="">
+        <div id="licenseFrontPlaceholder" class="preview-placeholder">Front</div>
+        <input type="file" name="license_front" accept="image/*,application/pdf"
+               onchange="previewSmallBox(event, 'licenseFrontPreview', 'licenseFrontPlaceholder')">
+      </div>
+    </div>
+
+    <div class="upload-row">
+      <div class="upload-label">License (Back)</div>
+      <div class="small-upload-box">
+        <img id="licenseBackPreview" class="preview-img" src="" alt="">
+        <div id="licenseBackPlaceholder" class="preview-placeholder">Back</div>
+        <input type="file" name="license_back" accept="image/*,application/pdf"
+               onchange="previewSmallBox(event, 'licenseBackPreview', 'licenseBackPlaceholder')">
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px;">
+     <button type="submit" name="step2_save" class="success">💾 Save</button>
+    <button type="submit" name="step6_next" class="cta">Next</button>
+    <button type="submit" name="back" class="ghost">Back</button>
+  </div>
+</form>
+<script>
+// 📌 Preview uploaded file into small box
+function previewSmallBox(event, imgId, placeholderId) {
+  const input = event.target;
+  const file = input.files && input.files[0];
+  const img = document.getElementById(imgId);
+  const ph = document.getElementById(placeholderId);
+
+  if (!file) {
+    if (img) img.style.display = 'none';
+    if (ph) ph.style.display = 'flex';
+    return;
+  }
+
+  if (file.type.startsWith('image/')) {
+    const url = URL.createObjectURL(file);
+    if (img) {
+      img.src = url;
+      img.style.display = 'block';
+    }
+    if (ph) ph.style.display = 'none';
+
+    // ✅ Release memory when image loads
+    img.onload = () => URL.revokeObjectURL(url);
+  } else {
+    if (img) img.style.display = 'none';
+    if (ph) {
+      ph.textContent = (file.name.split('.').pop() || 'FILE').toUpperCase();
+      ph.style.display = 'flex';
+    }
+  }
+}
+
+// 📌 Restrict license number input (only digits + "-")
+document.addEventListener("DOMContentLoaded", function () {
+  const licenseField = document.getElementById("license_number");
+  if (licenseField) {
+    licenseField.addEventListener("input", function() {
+      this.value = this.value.replace(/[^0-9-]/g, "");
+    });
+  }
+});
+</script>
+
+{% endif %}
+
+{% if current_step == 7 %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <h3>📋 Review & Proceed</h3>
+
+  <style>
+    .preview-wrapper {
+      max-height: 450px;  /* Adjust height as needed */
+      overflow-y: auto;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      background: #fafafa;
+    }
+
+    .preview-section {
+      margin-bottom: 24px;
+      padding: 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fff;
+      width:580px;
+    }
+
+    .preview-section h4 {
+      margin-bottom: 12px;
+      font-size: 18px;
+      border-bottom: 2px solid #ccc;
+      padding-bottom: 4px;
+      color: #333;
+    }
+
+    .preview-row {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preview-field {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .preview-label {
+      font-weight: 600;
+      color: #444;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .preview-value {
+      color: #222;
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background: #fdfdfd;
+    }
+
+    .preview-img {
+      height: 100px;
+      margin-right: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .preview-actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cta {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+.preview-img-small {
+  width: 120px;
+  height: auto;
+  border-radius: 6px;
+  margin: 5px;
+  border: 1px solid #ccc;
+  object-fit: cover;
+}
+
+
+    .ghost {
+      background: #f1f1f1;
+      border: 1px solid #ccc;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+
+  <!-- Scrollable preview container -->
+  <div class="preview-wrapper">
+
+    <!-- Personal Details -->
+    <div class="preview-section">
+      <h4>👤 Personal Details</h4>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Full Name</span>
+          <div class="preview-value">
+  {{ rider_data.first_name }} {{ rider_data.middle_name }} {{ rider_data.last_name }}
+</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Father's Name</span>
+          <div class="preview-value">{{ rider_data.father_name }}</div>
+        </div>
+      </div>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Phone Number</span>
+          <div class="preview-value">{{ rider_data.personal_phone }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Email</span>
+          <div class="preview-value">{{ rider_data.personal_email }}</div>
+        </div>
+      </div>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Address</span>
+          <div class="preview-value">
+  {{ rider_data.municipality }} {{ rider_data.ward_no}} {{ rider_data.district }} {{ rider_data.tole_street }} {{ rider_data.province }}
+</div>
+        </div>
+      </div>
+    </div>
+<!-- Citizenship Details -->
+<div class="preview-section">
+  <h4>🪪 Citizenship Details</h4>
+  
+  <div class="preview-row">
+    <div class="preview-field">
+      <span class="preview-label">Name as per Citizenship</span>
+      <div class="preview-value">{{ rider_data.citizen_name }}</div>
+    </div>
+    <div class="preview-field">
+      <span class="preview-label">Citizenship Number</span>
+      <div class="preview-value">{{ rider_data.citizenship_number }}</div>
+    </div>
+  </div>
+
+  <div class="preview-row">
+    <div class="preview-field">
+      <span class="preview-label">DOB (B.S)</span>
+      <div class="preview-value">{{ rider_data.citizenship_dob_bs }}</div>
+    </div>
+    <div class="preview-field">
+      <span class="preview-label">DOB (A.D)</span>
+      <div class="preview-value">{{ rider_data.citizenship_dob_ad }}</div>
+    </div>
+  </div>
+
+  <div class="preview-row">
+    <div class="preview-field">
+      <span class="preview-label">Issue Date</span>
+      <div class="preview-value">{{ rider_data.citizenship_issue_date }}</div>
+    </div>
+    <div class="preview-field">
+      <span class="preview-label">Place of Issue</span>
+      <div class="preview-value">{{ rider_data.citizenship_issue_place }}</div>
+    </div>
+  </div>
+
+  {% if rider_data.citizen_front or rider_data.citizen_back %}
+  <div class="preview-row">
+    {% if rider_data.citizen_front %}
+      <div class="preview-field">
+        <span class="preview-label">Front</span>
+        <img src="{{ rider_data.citizen_front.url }}" class="preview-img-small">
+      </div>
+    {% endif %}
+    {% if rider_data.citizen_back %}
+      <div class="preview-field">
+        <span class="preview-label">Back</span>
+        <img src="{{ rider_data.citizen_back.url }}" class="preview-img-small">
+      </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+    <!-- Vehicle Details -->
+    <div class="preview-section">
+      <h4>🚘 Vehicle Details</h4>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Vehicle Type</span>
+          <div class="preview-value">{{ rider_data.vehicle_type }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Vehicle Number</span>
+          <div class="preview-value">{{ rider_data.vehicle_number }}</div>
+        </div>
+      </div>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Owner</span>
+          <div class="preview-value">{{ rider_data.vehicle_owner }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Manufacturer Year</span>
+          <div class="preview-value">{{ rider_data.vehicle_manufacturer_year }}</div>
+        </div>
+      </div>
+      {% if rider_data.bluebook_front_owner or rider_data.insurance or rider_data.tax_clearance %}
+      <div class="preview-row">
+        {% if rider_data.bluebook_front_owner %}
+          <img src="{{ rider_data.bluebook_front_owner.url }}" class="preview-img">
+        {% endif %}
+        {% if rider_data.insurance %}
+          <img src="{{ rider_data.insurance.url }}" class="preview-img">
+        {% endif %}
+        {% if rider_data.tax_clearance %}
+          <img src="{{ rider_data.tax_clearance.url }}" class="preview-img">
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- License Details -->
+    <div class="preview-section">
+      <h4>🎫 License Details</h4>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Name</span>
+          <div class="preview-value">{{ rider_data.license_name }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">License Number</span>
+          <div class="preview-value">{{ rider_data.license_number }}</div>
+        </div>
+      </div>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">DOB (BS)</span>
+          <div class="preview-value">{{ rider_data.license_dob_bs }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">DOB (AD)</span>
+          <div class="preview-value">{{ rider_data.license_dob_ad }}</div>
+        </div>
+      </div>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Issue Date</span>
+          <div class="preview-value">{{ rider_data.license_issue_date }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Expiry Date</span>
+          <div class="preview-value">{{ rider_data.license_expiry_date }}</div>
+        </div>
+      </div>
+      {% if rider_data.license_front or rider_data.license_back %}
+      <div class="preview-row">
+        {% if rider_data.license_front %}
+          <img src="{{ rider_data.license_front.url }}" class="preview-img">
+        {% endif %}
+        {% if rider_data.license_back %}
+          <img src="{{ rider_data.license_back.url }}" class="preview-img">
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+  </div> <!-- End scrollable wrapper -->
+
+  <div class="preview-actions">
+     <button type="submit" name="step2_save" class="success">💾 Save</button>
+    <button type="submit" name="step7_next" class="cta">✅ Proceed to Biometric Capture</button>
+    <button type="submit" name="back" class="ghost">Back</button>
+
+  </div>
+</form>
+{% endif %}
+{% if current_step == 8 %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <h3>📸 Biometric Capture</h3>
+
+  <!-- Camera preview -->
+  <video id="cameraPreview" autoplay playsinline 
+         style="width:100%;max-width:320px;border-radius:8px;border:1px solid #eee;">
+  </video>
+
+  <!-- Instruction + Countdown -->
+  <div id="instruction" style="margin-top:10px;font-weight:bold;color:#444;"></div>
+  <div id="countdown" style="font-size:22px;margin:10px 0;color:#d33;"></div>
+
+  <!-- Capture buttons -->
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+    <button type="button" class="cta" 
+            onclick="startTimer('face_image_b64','Please keep your face in front of the camera')">
+      Capture Face
+    </button>
+    <button type="button" class="ghost" 
+            onclick="startTimer('thumb_r_b64','Please place your RIGHT thumb in front of the camera')">
+      Capture Right Thumb
+    </button>
+    <button type="button" class="ghost" 
+            onclick="startTimer('thumb_l_b64','Please place your LEFT thumb in front of the camera')">
+      Capture Left Thumb
+    </button>
+  </div>
+
+  <!-- Preview captured images -->
+  <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap;">
+    <img id="faceImg" src="" alt="" style="width:90px;height:90px;object-fit:cover;border:1px dashed #ddd">
+    <img id="thumbR" src="" alt="" style="width:90px;height:90px;object-fit:cover;border:1px dashed #ddd">
+    <img id="thumbL" src="" alt="" style="width:90px;height:90px;object-fit:cover;border:1px dashed #ddd">
+  </div>
+
+  <!-- Hidden inputs for captured images -->
+  <input type="hidden" name="face_image_b64" id="face_image_b64">
+  <input type="hidden" name="thumb_r_b64" id="thumb_r_b64">
+  <input type="hidden" name="thumb_l_b64" id="thumb_l_b64">
+
+  <!-- Navigation buttons -->
+  <div style="margin-top:12px;">
+    <button type="submit" name="step8_next" class="cta">Continue</button>
+    <button type="submit" name="back" class="ghost">Back</button>
+  </div>
+</form>
+
+<script>
+let videoStream;
+let activeTimer = null;
+
+// Start camera
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => {
+    videoStream = stream;
+    document.getElementById("cameraPreview").srcObject = stream;
+  })
+  .catch(err => {
+    alert("Unable to access camera: " + err);
+  });
+
+// Stop camera
+function stopCamera() {
+  if (videoStream) {
+    videoStream.getTracks().forEach(track => track.stop());
+    videoStream = null;
+  }
+  const video = document.getElementById("cameraPreview");
+  if (video) video.srcObject = null;
+}
+
+// Timer + capture function
+function startTimer(fieldId, message) {
+  let countdownEl = document.getElementById("countdown");
+  let instructionEl = document.getElementById("instruction");
+  let timeLeft = 10;
+
+  // Clear existing timer if already running
+  if (activeTimer) clearInterval(activeTimer);
+
+  instructionEl.innerText = message;
+  countdownEl.innerText = timeLeft + " sec remaining...";
+
+  activeTimer = setInterval(() => {
+    timeLeft--;
+    countdownEl.innerText = timeLeft + " sec remaining...";
+
+    if (timeLeft <= 0) {
+      clearInterval(activeTimer);
+      countdownEl.innerText = "Capturing...";
+
+      captureImage(fieldId);
+
+      countdownEl.innerText = "Captured ✅";
+      setTimeout(() => {
+        countdownEl.innerText = "";
+        instructionEl.innerText = "";
+      }, 1500);
+    }
+  }, 1000);
+}
+
+// Capture image into hidden field + preview
+function captureImage(fieldId) {
+  let video = document.getElementById("cameraPreview");
+  if (!video) return;
+
+  let canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth || 320;
+  canvas.height = video.videoHeight || 240;
+
+  let ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  let dataUrl = canvas.toDataURL("image/png");
+  document.getElementById(fieldId).value = dataUrl;
+
+  // Show preview
+  if (fieldId === "face_image_b64") document.getElementById("faceImg").src = dataUrl;
+  if (fieldId === "thumb_r_b64") document.getElementById("thumbR").src = dataUrl;
+  if (fieldId === "thumb_l_b64") document.getElementById("thumbL").src = dataUrl;
+}
+
+// Stop camera when leaving page
+window.addEventListener("beforeunload", stopCamera);
+</script>
+{% endif %}
+
+
+{% if current_step == 9 %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <h3>🔍 Preview Your Details</h3>
+
+  <!-- Scrollable preview container -->
+  <div class="preview-wrapper">
+
+    <!-- Personal Details -->
+    <div class="preview-section">
+      <h4>👤 Personal Details</h4>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Full Name</span>
+          <div class="preview-value">
+            {{ rider_data.first_name }} {{ rider_data.middle_name }} {{ rider_data.last_name }}
+          </div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Father's Name</span>
+          <div class="preview-value">{{ rider_data.father_name }}</div>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Phone Number</span>
+          <div class="preview-value">{{ rider_data.personal_phone }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Email</span>
+          <div class="preview-value">{{ rider_data.personal_email }}</div>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        <div class="preview-field" style="flex:2;">
+          <span class="preview-label">Address</span>
+          <div class="preview-value">
+            {{ rider_data.municipality }} {{ rider_data.ward_no }} {{ rider_data.district }}
+            {{ rider_data.tole_street }} {{ rider_data.province }}
+          </div>
+        </div>
+
+        {% if rider_data.face_photo %}
+        <div class="preview-field" style="max-width:160px;text-align:center;">
+          <span class="preview-label">Captured Photo</span>
+          <img src="{{ rider_data.face_photo.url }}" class="preview-img-small">
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Citizenship Details -->
+    <div class="preview-section">
+      <h4>🪪 Citizenship Details</h4>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Name as per Citizenship</span>
+          <div class="preview-value">{{ rider_data.citizen_name }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Citizenship Number</span>
+          <div class="preview-value">{{ rider_data.citizenship_number }}</div>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">DOB (B.S)</span>
+          <div class="preview-value">{{ rider_data.citizenship_dob_bs }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">DOB (A.D)</span>
+          <div class="preview-value">{{ rider_data.citizenship_dob_ad }}</div>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Issue Date</span>
+          <div class="preview-value">{{ rider_data.citizenship_issue_date }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Place of Issue</span>
+          <div class="preview-value">{{ rider_data.citizenship_issue_place }}</div>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        {% if rider_data.citizen_front %}
+        <div class="preview-field">
+          <span class="preview-label">Front</span>
+          <img src="{{ rider_data.citizen_front.url }}" class="preview-img-small">
+        </div>
+        {% endif %}
+        {% if rider_data.citizen_back %}
+        <div class="preview-field">
+          <span class="preview-label">Back</span>
+          <img src="{{ rider_data.citizen_back.url }}" class="preview-img-small">
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Vehicle Details -->
+    <div class="preview-section">
+      <h4>🚘 Vehicle Details</h4>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Vehicle Type</span>
+          <div class="preview-value">{{ rider_data.vehicle_type }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Vehicle Number</span>
+          <div class="preview-value">{{ rider_data.vehicle_number }}</div>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Owner</span>
+          <div class="preview-value">{{ rider_data.vehicle_owner }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Manufacturer Year</span>
+          <div class="preview-value">{{ rider_data.vehicle_manufacturer_year }}</div>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        {% if rider_data.bluebook_front_owner %}
+        <img src="{{ rider_data.bluebook_front_owner.url }}" class="preview-img">
+        {% endif %}
+        {% if rider_data.insurance %}
+        <img src="{{ rider_data.insurance.url }}" class="preview-img">
+        {% endif %}
+        {% if rider_data.tax_clearance %}
+        <img src="{{ rider_data.tax_clearance.url }}" class="preview-img">
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- License Details -->
+    <div class="preview-section">
+      <h4>🎫 License Details</h4>
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Name</span>
+          <div class="preview-value">{{ rider_data.license_name }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">License Number</span>
+          <div class="preview-value">{{ rider_data.license_number }}</div>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">DOB (BS)</span>
+          <div class="preview-value">{{ rider_data.license_dob_bs }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">DOB (AD)</span>
+          <div class="preview-value">{{ rider_data.license_dob_ad }}</div>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        <div class="preview-field">
+          <span class="preview-label">Issue Date</span>
+          <div class="preview-value">{{ rider_data.license_issue_date }}</div>
+        </div>
+        <div class="preview-field">
+          <span class="preview-label">Expiry Date</span>
+          <div class="preview-value">{{ rider_data.license_expiry_date }}</div>
+        </div>
+      </div>
+
+      <div class="preview-row">
+        {% if rider_data.license_front %}
+        <img src="{{ rider_data.license_front.url }}" class="preview-img">
+        {% endif %}
+        {% if rider_data.license_back %}
+        <img src="{{ rider_data.license_back.url }}" class="preview-img">
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Biometric Section -->
+    <div class="preview-section">
+      <h4>🧬 Biometric Verification</h4>
+      <div class="preview-row">
+        {% if rider_data.right_thumb %}
+        <div class="preview-field" style="text-align:center;">
+          <span class="preview-label">Right Thumbprint</span>
+          <img src="{{ rider_data.right_thumb.url }}" class="preview-img-small">
+        </div>
+        {% endif %}
+        {% if rider_data.left_thumb %}
+        <div class="preview-field" style="text-align:center;">
+          <span class="preview-label">Left Thumbprint</span>
+          <img src="{{ rider_data.left_thumb.url }}" class="preview-img-small">
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Consent Section -->
+    <div class="preview-section">
+      <h4>✅ Consent</h4>
+      <div class="preview-row" style="flex-direction:column;gap:10px;">
+        <label><input type="checkbox" required> The details that I have provided are correct.</label>
+        <label><input type="checkbox" required> If any mistakes are found, I shall be punished according to the laws of the Government of Nepal.</label>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Actions -->
+  <div class="preview-actions">
+     <button type="submit" name="step2_save" class="success">💾 Save</button>
+    <button type="submit" name="back" class="ghost">Back</button>
+    <button type="submit" name="step9_next" class="cta">Confirm & Submit</button>
+  </div>
+</form>
+
+<style>
+  .preview-wrapper {
+    max-height: 450px;  /* scroll if overflow */
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #fafafa;
+  }
+
+  .preview-section {
+    margin-bottom: 24px;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    width: 580px;
+  }
+
+  .preview-section h4 {
+    margin-bottom: 12px;
+    font-size: 18px;
+    border-bottom: 2px solid #ccc;
+    padding-bottom: 4px;
+    color: #333;
+  }
+
+  .preview-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .preview-field {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .preview-label {
+    font-weight: 600;
+    color: #444;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .preview-value {
+    color: #222;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: #fdfdfd;
+  }
+
+  .preview-img {
+    height: 100px;
+    margin-right: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+
+  .preview-img-small {
+    width: 120px;
+    height: auto;
+    border-radius: 6px;
+    margin: 5px;
+    border: 1px solid #ccc;
+    object-fit: cover;
+  }
+
+  .preview-actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cta {
+    background: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .ghost {
+    background: #f1f1f1;
+    border: 1px solid #ccc;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  /* Custom scrollbar */
+  .preview-wrapper::-webkit-scrollbar {
+    width: 8px;
+  }
+  .preview-wrapper::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+  .preview-wrapper::-webkit-scrollbar-thumb {
+    background: #aaa;
+    border-radius: 10px;
+  }
+  .preview-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #888;
+  }
+</style>
+{% endif %}
+
+        {# STEP 9 - Consent #}
+        {% if current_step == 10 %}
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <h3>✅ Consent & Declarations</h3>
+          <div><label><input type="checkbox" name="consent_1" id="c1" required> मैले दिएको सबै विवरण सत्य छ।</label></div>
+          <div><label><input type="checkbox" name="consent_2" id="c2" required> मेरो व्यक्तिगत र बायोमेट्रिक डेटा प्रयोग गर्न सहमत छु।</label></div>
+          <div style="margin-top:12px;">
+             <button type="submit" name="step2_save" class="success">💾 Save</button>
+            <button type="submit" name="step10_next" class="cta">Agree & Continue</button>
+            <button type="submit" name="back" class="ghost">Back</button>
+          </div>
+        </form>
+        {% endif %}
+
+{# STEP 10 - Choose method & Send OTP #}
+{% if current_step == 11 %}
+<h3>🔐 Signup</h3>
+<form method="post">
+  {% csrf_token %}
+  <div>
+    <label class="small">Choose verification method</label><br>
+    <label><input type="radio" name="contact_method" value="phone" checked> Phone</label> &nbsp;
+    <label><input type="radio" name="contact_method" value="email"> Email</label>
+  </div>
+
+  <div style="margin-top:8px;">
+    <input type="text" name="contact_value" placeholder="Phone or email" />
+    <button type="submit" name="send_otp" class="cta" style="margin-left:48px; margin-top:10px;">Send OTP</button>
+  </div>
+
+  <div style="margin-top:12px;">
+    <button type="submit" name="back" class="ghost">Back</button>
+
+  </div>
+</form>
+{% endif %}
+
+
+{# STEP 11 - Enter OTP #}
+{% if current_step == 12%}
+<h3>📲 Verify OTP</h3>
+<form method="post">
+  {% csrf_token %}
+  <div class="otp-row">
+    <input type="text" name="otp1" maxlength="1" class="otp" oninput="moveNext(this, 'otp2')">
+    <input type="text" name="otp2" maxlength="1" class="otp" oninput="moveNext(this, 'otp3')">
+    <input type="text" name="otp3" maxlength="1" class="otp" oninput="moveNext(this, 'otp4')">
+    <input type="text" name="otp4" maxlength="1" class="otp" oninput="moveNext(this, 'otp5')">
+    <input type="text" name="otp5" maxlength="1" class="otp" oninput="moveNext(this, 'otp6')">
+    <input type="text" name="otp6" maxlength="1" class="otp">
+  </div>
+
+  <div style="margin-top:12px;">
+    <button type="submit" name="verify_otp" class="cta">Verify OTP</button>
+    <button type="submit" name="back" class="ghost">Back</button>
+  </div>
+</form>
+
+<style>
+.otp-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.otp {
+  width: 10px;
+  height: 20px;
+  font-size: 10px;
+  text-align: center;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+</style>
+<script>
+function moveNext(current, nextName) {
+  if (current.value.length === 1) {
+    const next = document.getElementsByName(nextName)[0];
+    if (next) next.focus();
+  }
+
+  // ensure we don't add multiple keydown listeners
+  if (!current.dataset.listenerAdded) {
+    current.addEventListener("keydown", function(e) {
+      if (e.key === "Backspace" && !current.value) {
+        const prev = current.previousElementSibling;
+        if (prev) prev.focus();
+      }
+    });
+    current.dataset.listenerAdded = "true";
+  }
+}
+</script>
+{% endif %}
+
+
+{# STEP 12 - Create Password #}
+{% if current_step == 13 %}
+<h3>🔑 Set Password</h3>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div>
+    <input type="password" name="password" placeholder="Create password (strong)" />
+    <input type="password" name="password_confirm" placeholder="Confirm password" style="margin-left:8px;" />
+  </div>
+
+  <div style="margin-top:12px;">
+    <button type="submit" name="set_password" class="cta">Save & Continue</button>
+    <button type="submit" name="back" value="11" class="ghost">Back</button>
+  </div>
+</form>
+{% endif %}
+
+
+{# STEP 13 - Success + Redirect #}
+{% if current_step == 14%}
+<div>
+  <h3>🎉 Registration Complete</h3>
+  <div class="preview-box">
+    <p>✅ Congratulations! You have successfully registered your rider account.</p>
+    <p>👉 Please use your <strong>email address</strong> (if verified by email) or your <strong>phone number</strong> (if verified by phone) as the username, along with your password to log in.</p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" style="margin-top:12px;">
+  {% csrf_token %}
+  <button type="submit" name="go_login" class="cta">Go to Login</button>
+</form>
+
+</div>
+{% endif %}
+<script>
+  // toggle phone/email fields for step 10 (optional placeholder)
+  document.addEventListener('change', function(e) {
+    if (e.target && e.target.name === 'contact_method') {
+      // You can toggle placeholders here if needed
+    }
+  });
+
+  // Preview uploaded image
+  function previewImage(event, previewId) {
+    const previewBox = document.getElementById(previewId);
+    const file = event.target.files[0];
+
+    if (file && previewBox) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        previewBox.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = ev.target.result;
+        img.alt = "Preview";
+        previewBox.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  // OTP auto-focus
+  document.addEventListener('input', function(e) {
+    if (e.target?.classList?.contains('otp')) {
+      if (e.target.value.length === 1) {
+        const next = e.target.nextElementSibling;
+        if (next?.classList?.contains('otp')) next.focus();
+      }
+    }
+  });
+
+  // Camera capture
+  let _stream = null;
+
+  async function startCapture(targetHiddenId) {
+    try {
+      _stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      const video = document.getElementById('cameraPreview');
+      if (video) {
+        video.srcObject = _stream;
+        video.play();
+      }
+
+      // capture after 1 second
+      setTimeout(() => {
+        captureOnce(targetHiddenId);
+        stopCamera();
+      }, 1000);
+
+    } catch (err) {
+      alert('Camera error: ' + (err.message || err));
+    }
+  }
+
+  function captureOnce(targetHiddenId) {
+    const video = document.getElementById('cameraPreview');
+    if (!video) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const dataUrl = canvas.toDataURL('image/png');
+
+    // set hidden input value
+    const hid = document.getElementById(targetHiddenId);
+    if (hid) hid.value = dataUrl;
+
+    // preview captured image
+    if (targetHiddenId === 'face_image_b64') {
+      document.getElementById('faceImg').src = dataUrl;
+    } else if (targetHiddenId === 'thumb_r_b64') {
+      document.getElementById('thumbR').src = dataUrl;
+    } else if (targetHiddenId === 'thumb_l_b64') {
+      document.getElementById('thumbL').src = dataUrl;
+    }
+  }
+
+  function stopCamera() {
+    if (_stream) {
+      _stream.getTracks().forEach(track => track.stop());
+      _stream = null;
+    }
+    const video = document.getElementById('cameraPreview');
+    if (video) video.srcObject = null;
+  }
+
+  window.addEventListener('beforeunload', stopCamera);
+</script>
+
+</body>
+</html>

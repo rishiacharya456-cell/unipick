@@ -1,0 +1,268 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block branding %}
+<style>
+/* FULL WIDTH HEADER */
+.unipick-header-container {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+/* Header Box */
+.unipick-admin-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 40px;
+    background: #ffffff;
+    border-bottom: 1px solid #e6e6e6;
+    box-sizing: border-box;
+    gap: 40px;
+}
+
+/* LEFT SECTION */
+.admin-left {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+/* Logo */
+.admin-logo img {
+    height: 65px;
+    width: auto;
+}
+
+/* Title Area */
+.admin-title-wrapper { display: flex; flex-direction: column; }
+.admin-title { margin: 0; font-size: 26px; font-weight: 700; color: #000; }
+.admin-subtitle { margin: 0; font-size: 14px; color: #ff7b52; font-weight: 600; }
+
+/* Search Container */
+.admin-search-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+.admin-search-wrapper form {
+    width: 900px;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    border: 1px solid #ddd;
+    background: #fafafa;
+    padding: 8px 15px;
+    border-radius: 25px;
+}
+.admin-search-wrapper input {
+    flex: 1;
+    border: none;
+    background: none;
+    padding: 8px;
+    outline: none;
+    font-size: 15px;
+}
+.admin-search-wrapper button {
+    border: none;
+    background: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #ff4f9f;
+}
+
+/* USER TOOLS */
+#user-tools {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333 !important;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+#user-tools a { color: #ff4f9f !important; font-weight: 600; margin-left: 10px; }
+
+/* Notification Bell */
+.admin-noti-bell {
+    font-size: 24px;
+    cursor: pointer;
+    position: relative;
+}
+.admin-noti-bell span {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: red;
+    color: white;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 50%;
+    display: none;
+}
+
+/* RIGHT SLIDE-IN PANEL */
+.admin-noti-panel {
+    position: fixed;
+    top: 0;
+    right: -350px;
+    width: 350px;
+    height: 100vh;
+    background: #fff;
+    box-shadow: -2px 0 10px rgba(0,0,0,0.15);
+    padding: 20px;
+    transition: all 0.3s ease;
+    z-index: 999999;
+    overflow-y: auto;
+}
+.admin-noti-panel.active { right: 0; }
+
+/* HEADER BLACK + BORDER RED */
+.noti-header {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    border-bottom: 2px solid red !important;
+    padding-bottom: 10px;
+    color: black !important;  /* HEADER BLACK */
+}
+
+/* NOTIFICATION MESSAGE RED */
+.noti-item {
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    background: #ffffff;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    color: red !important;  /* FULL MESSAGE RED */
+    font-size: 14px;
+    line-height: 1.4;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* TITLE INSIDE NOTIFICATION RED + BOLD */
+.noti-item strong {
+    font-size: 15px;
+    color: red !important;
+    font-weight: 700;
+}
+
+/* Toast Popup */
+.admin-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: red;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    font-size: 15px;
+    animation: fadeIn 0.3s ease;
+    z-index: 99999;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Hide default Django header */
+#header {
+    background: transparent !important;
+    border: none !important;
+    height: auto !important;
+    padding: 0 !important;
+}
+#header #site-name { display: none !important; }
+</style>
+
+<div class="unipick-header-container">
+    <div class="unipick-admin-header">
+
+        <div class="admin-left">
+            <div class="admin-logo">
+                <img src="{% static 'images/LogoUni.png' %}" alt="Unipick Logo">
+            </div>
+
+            <div class="admin-title-wrapper">
+                <h1 class="admin-title">UniPick Admin Panel</h1>
+                <p class="admin-subtitle">Welcome to the UniPick System</p>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="admin-search-wrapper">
+            <form action="{% url 'admin:index' %}" method="get">
+                <input type="text" name="q" placeholder="Search products, categories...">
+                <button type="submit">🔍</button>
+            </form>
+        </div>
+
+        <!-- User Tools + NOTIFICATION BELL -->
+        <div id="user-tools">
+            <div id="adminBell" class="admin-noti-bell">
+                🔔
+                <span id="adminNotiCount">0</span>
+            </div>
+
+            {{ block.super }}
+        </div>
+
+    </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div id="adminNotiPanel" class="admin-noti-panel">
+    <div class="noti-header">Notifications</div>
+    <div id="adminNotiList"></div>
+</div>
+
+<!-- WebSocket Script -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const panel = document.getElementById("adminNotiPanel");
+    const bell = document.getElementById("adminBell");
+    const list = document.getElementById("adminNotiList");
+    const bellCount = document.getElementById("adminNotiCount");
+
+    bell.addEventListener("click", () => {
+        panel.classList.toggle("active");
+        bellCount.innerText = "0";
+        bellCount.style.display = "none";
+    });
+
+    const socket = new WebSocket("ws://" + window.location.host + "/ws/admin/notifications/");
+    const sound = new Audio("{% static 'sound/receivedmessage.mp3' %}");
+
+    socket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+
+        const item = document.createElement("div");
+        item.className = "noti-item";
+        item.innerHTML = `<strong>${data.title}</strong><br>${data.message}`;
+        list.prepend(item);
+
+        if (bellCount.style.display === "none") {
+            bellCount.style.display = "inline-block";
+        }
+        bellCount.innerText = parseInt(bellCount.innerText) + 1;
+
+        showToast(data.title, data.message);
+        sound.play();
+    };
+
+    function showToast(title, message) {
+        const box = document.createElement("div");
+        box.className = "admin-toast";
+        box.innerHTML = `<strong>${title}</strong><br>${message}`;
+        document.body.appendChild(box);
+
+        setTimeout(() => box.remove(), 5000);
+    }
+});
+</script>
+
+{% endblock %}

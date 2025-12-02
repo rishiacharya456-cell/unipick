@@ -1,0 +1,290 @@
+/* ❤️ Valentine Scrollable Banner Styles */
+.valentine-scroll-banner {
+  background-color: #e7bfca; /* Romantic Valentine Red */
+  padding: 20px 0;
+  overflow: hidden;
+  width:100%;
+}
+
+.valentine-banner-wrapper {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.valentine-banner-container {
+  display: flex;
+  overflow-x: auto;
+  gap:30px;
+  scroll-behavior: smooth;
+  padding: 10px 60px;
+}
+
+.valentine-banner-container img {
+  flex: 0 0 auto;
+  width: 100%; /* Full screen width */
+  height: 670px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(255, 255, 255, 0.3);
+}
+
+.valentine-scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: rgba(255, 255, 255, 0.7);
+  color: #d00036;
+  font-size: 32px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.valentine-scroll-btn.left {
+  left: 15px;
+}
+
+.valentine-scroll-btn.right {
+  right: 15px;
+}
+
+.scroll-btn.left {
+  left: 10px;
+}
+.scroll-btn.right {
+  right: 10px;
+}
+.valentine-categories {
+  background-color: #ffe4e6;
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.section-title {
+  font-size: 32px;
+  color: #c2185b;
+  margin-bottom: 40px;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.heart-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 90px;
+}
+.valentine-week-section {
+  padding: 60px 20px;
+  background: #ffe6eb;
+  text-align: center;
+}
+
+.valentine-heading {
+  font-size: 2rem;
+  color: #c6003c;
+  margin-bottom: 30px;
+}
+
+.valentine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 40px;
+  justify-items: center;
+}
+
+.heart-link {
+  text-decoration: none;
+  color: #000;
+  text-align: center;
+}
+
+.heart-shape {
+  width: 160px;
+  height: 140px;
+  margin: 0 auto 15px;
+  background: #ff4d6d;
+  position: relative;
+  -webkit-mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 32 29.6" xmlns="http://www.w3.org/2000/svg"><path fill="white" d="M23.6,0c-2.9,0-5.4,1.9-6.6,4.7C15.8,1.9,13.3,0,10.4,0C4.7,0,0,4.7,0,10.4c0,6.7,6.6,12.2,16,19.2 c9.4-7,16-12.5,16-19.2C32,4.7,27.3,0,21.6,0z"/></svg>');
+  mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 32 29.6" xmlns="http://www.w3.org/2000/svg"><path fill="white" d="M23.6,0c-2.9,0-5.4,1.9-6.6,4.7C15.8,1.9,13.3,0,10.4,0C4.7,0,0,4.7,0,10.4c0,6.7,6.6,12.2,16,19.2 c9.4-7,16-12.5,16-19.2C32,4.7,27.3,0,21.6,0z"/></svg>');
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  overflow: hidden;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+  animation: heartbeat 1.5s infinite ease-in-out;
+}
+.heart-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.heart-shape:hover {
+  transform: scale(1.05);
+}
+
+.heart-link {
+  text-align: center;
+  text-decoration: none;
+  color: #000;
+}
+
+.day-title {
+  margin-top: 10px;
+  font-weight: bold;
+  font-size: 1.1rem;
+  color: #c6003c;
+}
+
+.day-desc {
+  font-size: 0.85rem;
+  color: #444;
+}
+@keyframes heartbeat {
+  0% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.2);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.15);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+.valentine-heart-section {
+  position: relative;
+  background: linear-gradient(to bottom, #ff4d6d, #ffe6eb);
+  overflow: hidden;
+  padding: 80px 20px;
+}
+
+/* Floating hearts for decoration */
+.valentine-heart-section::before,
+.valentine-heart-section::after {
+  content: "❤ ❤ ❤ ❤ ❤ ❤ ❤ ❤ ❤ ❤";
+  font-size: 40px;
+  color: rgba(255, 255, 255, 0.3);
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  animation: floatHearts 15s linear infinite;
+  white-space: nowrap;
+  top: 10%;
+}
+
+.valentine-heart-section::after {
+  content: "❤ 🧡 💖 💘 💝 ❤ 🧡 💖 💘 💝";
+  top: 80%;
+  animation-delay: 7s;
+  font-size: 36px;
+}
+
+
+@keyframes floatHearts {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.valentine-trending-section {
+  background: linear-gradient(to bottom, #ffccd5, #ffe6ea);
+  padding: 50px 30px;
+  text-align: left;
+}
+
+.section-title {
+  font-size: 2.5em;
+  color: #d6336c;
+  margin-bottom: 30px;
+  font-family: 'Segoe Script', cursive;
+  text-align: center;
+}
+
+.products-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  justify-content: flex-start;
+}
+
+.product-wrapper {
+  width: 220px;
+  text-align: center;
+}
+
+.product-box {
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  height: 220px;
+  overflow: hidden;
+  position: relative;
+  transition: transform 0.3s;
+}
+
+.product-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 15px;
+}
+
+.product-box:hover {
+  transform: scale(1.02);
+}
+
+.wishlist-btn {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 20px;
+  color: #d6336c;
+  cursor: pointer;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 3px 6px;
+  border-radius: 50%;
+}
+
+.product-price {
+  color: #d6336c;
+  font-size: 16px;
+  font-weight: bold;
+  margin: 10px 0 5px;
+}
+
+.product-name {
+  color: #333;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.cart-btn {
+  width: 100%;
+  padding: 8px 0;
+  background-color: #ff4d6d;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.cart-btn:hover {
+  background-color: #d6336c;
+}

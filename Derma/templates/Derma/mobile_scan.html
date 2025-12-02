@@ -1,0 +1,56 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Derma — Take Selfie</title>
+  <link rel="stylesheet" href="{% static 'derma/css/derma.css' %}">
+  <style>
+    body{font-family:Poppins,system-ui,Arial;margin:0;padding:18px;text-align:center;background:#fbfbfd}
+    video{width:100%;max-width:420px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.08)}
+    .btn{margin-top:12px;background:#6b00ff;color:#fff;padding:12px 18px;border-radius:10px;border:none;font-weight:600}
+  </style>
+</head>
+<body>
+  <h2>Take a Selfie</h2>
+  <p style="color:#666">Align your face in the camera and press Capture</p>
+
+  <video id="video" autoplay playsinline></video>
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <div>
+    <button id="capture" class="btn">📸 Capture & Upload</button>
+  </div>
+
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+
+navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}})
+.then(stream => { video.srcObject = stream; })
+.catch(err => { alert("Cannot access camera: " + err); });
+
+document.getElementById('capture').addEventListener('click', async () => {
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 800;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const b64 = dataUrl.replace(/^data:image\/jpeg;base64,/, '');
+
+    const resp = await fetch("/Derma/mobile_upload/{{ session_id }}/", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({image: b64})
+    });
+    const j = await resp.json();
+    if (j.status === "ok") {
+        alert("Uploaded! Return to your laptop to view results.");
+    } else {
+        alert("Upload failed: " + (j.error || "unknown"));
+    }
+});
+</script>
+</body>
+</html>

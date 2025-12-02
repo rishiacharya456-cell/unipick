@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up - UNI PICK</title>
+
+  <!-- Load Static Files for Django -->
+  {% load static %}
+
+  <link rel="stylesheet" href="{% static 'css/auth-style.css' %}?v={{ now|date:'U' }}" />
+</head>
+<body>
+  <div class="split-container">
+    <!-- Left Side -->
+    <div class="left-panel">
+      <div class="overlay-text">
+        <h1>Join the UNI PICK Family</h1>
+        <p>नेपाली जिवनशैलीका लागि एक मात्र रोजाइ – UNI PICK!</p>
+        <img src="{% static 'images/signup.png' %}" alt="Signup Illustration" class="left-illustration" />
+        <p>"घरमै बसेर किनमेल, अब नेपाली स्टाइलमा।" – UNI PICK !</p>
+      </div>
+    </div>
+
+    <!-- Right Side (Signup Form) -->
+    <div class="right-panel">
+      <h2>Create an Account</h2>
+
+      <!-- Signup Form -->
+      <form method="POST" action="{% url 'shop:send_otp' %}" id="signup-form" onsubmit="return validateForm(event)">
+        {% csrf_token %}
+        
+        <!-- Name Field -->
+        <input type="text" placeholder="👤 Name" name="name" required />
+        
+        <!-- Phone number input with Flag icon and +977 inside the box -->
+        <div class="phone-input-container">
+          <span class="country-code">
+             <img src="{% static 'images/nepal.jpg' %}" alt="Nepal Flag" class="country-flag" />
+            <span>+977</span>
+          </span>
+          <input 
+            type="text" 
+            placeholder="Enter phone number" 
+            name="phone" 
+            id="phone" 
+            maxlength="10" 
+            required 
+            class="phone-input" 
+            oninput="validatePhoneNumber()" />
+        </div>
+        
+        <!-- Email Field -->
+        <input type="email" placeholder="📧 Email" name="email" id="email" required />
+        
+        <!-- Address Field -->
+        <textarea placeholder="✍️ Address" rows="3" name="address" id="addressField" readonly></textarea>
+        
+        <!-- Button to Get Live Location -->
+        <button type="button" id="getLocationBtn" onclick="getLiveLocation()">Get Live Location</button>
+        
+        <!-- Password Fields -->
+        <input type="password" id="signup-pass" placeholder="🔒 Password" name="password" required oninput="validatePassword()" />
+        <input type="password" id="signup-confirm" placeholder="🔒 Confirm Password" name="confirm_password" required oninput="validatePassword()" />
+        
+        <label>
+          <input type="checkbox" onclick="togglePassword('signup-pass'); togglePassword('signup-confirm');" />
+          Show Passwords
+        </label>
+
+        <!-- Password Strength Feedback -->
+        <div id="password-error"></div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="submit-button">Submit</button>
+      </form>
+
+      <!-- Display success or error messages -->
+      <div>
+        {% if messages %}
+          {% for message in messages %}
+            <div class="message">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <!-- OTP Section (Initially Hidden) -->
+      <div id="otp-section" style="display: none;">
+        <h3>An OTP has been sent to your email. Please enter it below to verify your account.</h3>
+        <form method="POST" action="{% url 'shop:verify_otp' %}">
+          {% csrf_token %}
+          <input type="text" placeholder="Enter OTP" name="otp" required />
+          <button type="submit">Verify OTP</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Function to validate phone number input
+  function validatePhoneNumber() {
+    const phoneInput = document.getElementById('phone');
+    let phoneValue = phoneInput.value;
+
+    // Ensure the phone number starts with 10 digits, without +977
+    if (phoneValue.length > 10) {
+      phoneInput.value = phoneValue.substring(0, 10); // Limit input to 10 digits
+    }
+  }
+
+  // Function to validate password strength
+  function validatePassword() {
+    const passwordInput = document.getElementById('signup-pass');
+    const confirmPasswordInput = document.getElementById('signup-confirm');
+    const passwordError = document.getElementById('password-error');
+    
+    const password = passwordInput.value;
+    const confirmPassword = confirmPasswordInput.value;
+
+    // Regular expression for password validation (min 8 chars, 1 lowercase, 1 uppercase, 1 number, 1 special char)
+    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+    // Password strength check
+    if (!regex.test(password)) {
+      passwordError.textContent = 'Password must be at least 8 characters long, include an uppercase letter, a lowercase letter, a number, and a special character.';
+      passwordError.style.color = 'red';
+    } else {
+      passwordError.textContent = 'Password is strong!';
+      passwordError.style.color = 'green';
+    }
+
+    // Confirm password check
+    if (password !== confirmPassword) {
+      passwordError.textContent = 'Passwords do not match.';
+      passwordError.style.color = 'red';
+    } else if (regex.test(password)) {
+      passwordError.textContent = 'Passwords match and are strong!';
+      passwordError.style.color = 'green';
+    }
+  }
+
+  // Example of how to call the validation on form submission
+  function validateForm(event) {
+    const passwordInput = document.getElementById('signup-pass');
+    const confirmPasswordInput = document.getElementById('signup-confirm');
+
+    // If password is empty or not valid, prevent form submission
+    if (passwordInput.value === '' || confirmPasswordInput.value === '') {
+      alert('Please enter and confirm your password.');
+      event.preventDefault();
+      return false;
+    }
+
+    // Trigger password validation
+    validatePassword();
+
+    // If password is not strong or does not match, prevent form submission
+    if (document.getElementById('password-error').style.color === 'red') {
+      event.preventDefault();
+      return false;
+    }
+
+    return true;  // Allow form submission if all checks pass
+  }
+
+  // Function to get the live location and update the address field
+  function getLiveLocation() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function(position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+
+        // Call the reverse geocoding API with the fetched coordinates
+        const apiKey = '942f6f5d3dc94bc6a067044dcbebe1dc';  // Replace with your actual Geoapify API key
+        const geocodeUrl = `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lon}&apiKey=${apiKey}`;
+
+        fetch(geocodeUrl)
+          .then(response => response.json())
+          .then(data => {
+            if (data.features && data.features.length > 0) {
+              const properties = data.features[0].properties;
+
+              // Get individual address components
+              const street = properties.street || '';
+              const city = properties.city || '';
+              const state = properties.state || '';
+              const country = properties.country || '';
+              const postcode = properties.postcode || '';
+              const suburb = properties.suburb || '';
+              const municipality = properties.municipality || '';
+              const ward = properties.ward || '';  // This might be included in some places
+
+              // Build the full address by combining components
+              const fullAddress = [street, suburb, city, municipality, state, postcode, country, ward].filter(Boolean).join(', ');
+
+              // Fill the address field with the full address
+              document.getElementById('addressField').value = fullAddress;
+
+            } else {
+              document.getElementById('addressField').value = 'Address not found.';
+            }
+          })
+          .catch(error => {
+            console.error('Error fetching address:', error);
+            document.getElementById('addressField').value = 'Unable to retrieve address.';
+          });
+      }, function(error) {
+        console.error('Error getting location:', error);
+        document.getElementById('addressField').value = 'Geolocation not available or permission denied.';
+      }, {
+        enableHighAccuracy: true,  // Request high accuracy
+        timeout: 5000,             // Timeout after 5 seconds
+        maximumAge: 0              // Do not use cached location
+      });
+    } else {
+      document.getElementById('addressField').value = 'Geolocation is not supported by this browser.';
+    }
+  }
+</script>
+</body>
+</html>

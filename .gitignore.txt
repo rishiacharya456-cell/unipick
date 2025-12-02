@@ -1,0 +1,56 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+
+# === Virtual Environment ===
+venv/
+env/
+.venv/
+ENV/
+
+# === Django ===
+*.log
+*.pot
+*.pyc
+
+# SQLite database
+db.sqlite3
+db.sqlite3-journal
+
+# Django media & static
+media/
+staticfiles/
+static/
+
+# Django migrations (optional — keep if you want to store)
+**/migrations/*.py
+!**/migrations/__init__.py
+
+# === Environment Variables / Secrets ===
+.env
+*.env
+secrets/
+*.json
+*.key
+
+# === IDE files ===
+.vscode/
+.idea/
+
+# === OS files ===
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# === Node / Build (if present) ===
+node_modules/
+build/
+dist/
+
+# === Git backup from earlier issues ===
+.git_old/

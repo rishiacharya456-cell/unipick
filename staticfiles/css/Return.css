@@ -1,0 +1,236 @@
+/* Global Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Roboto', sans-serif;
+}
+
+body {
+  background-color: #f5f8fa;
+  font-size: 16px;
+  color: #333;
+  padding: 20px;
+}
+
+/* Remove default blue outline/focus on links and buttons */
+a, button {
+  outline: none;
+  border: none;
+}
+
+/* Navigation link */
+ul {
+  padding: 20px;
+  list-style-type: none;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+li {
+  display: inline-block;
+  margin: 10px;
+}
+
+a {
+  text-decoration: none;
+  color: #007bff; /* Blue color */
+  font-weight: 600;
+  font-size: 18px;
+  padding: 12px 25px;
+  background-color: transparent;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+  box-shadow: none; /* Remove any box shadow */
+}
+
+a:hover {
+  color: #0056b3; /* Darker blue color on hover */
+  background-color: transparent; /* No background color on hover */
+  transform: none; /* No transformation */
+}
+
+/* Fullscreen Popup */
+.popup-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+/* Popup content */
+.popup-content {
+  background-color: #ffffff;
+  padding: 30px;
+  width: 80%;
+  max-width: 900px;
+  box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  overflow-y: auto;
+  animation: slideUp 0.4s ease-out;
+  max-height: 85%;
+}
+
+/* Close button */
+.close-btn {
+  background: transparent;
+  border: none;
+  font-size: 36px;
+  font-weight: bold;
+  color: #333;
+  cursor: pointer;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  color: red;
+  transform: scale(1.1);
+}
+
+/* Header */
+h2 {
+  font-size: 32px;
+  color: #333;
+  margin-bottom: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Tabs */
+.tab-buttons {
+  display: flex;
+  justify-content: space-evenly;
+  margin-bottom: 30px;
+}
+
+.tab-btn {
+  background-color: #f1f1f1;
+  border: 2px solid #ddd;
+  padding: 15px 30px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 18px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+  border-radius: 5px;
+  color: #007bff;
+}
+
+.tab-btn.active {
+  background-color: #007bff;
+  color: white;
+  border: 2px solid #007bff;
+}
+
+.tab-btn:hover {
+  background-color: #ddd;
+}
+
+/* Tab Content */
+.tab-content {
+  margin-top: 20px;
+}
+
+.tab-section {
+  display: none;
+}
+
+.tab-section.active {
+  display: block;
+}
+
+/* Lists */
+ol, ul {
+  margin-left: 30px;
+  margin-bottom: 20px;
+}
+
+.step-image img {
+  width: 100%;
+  border-radius: 8px;
+  max-width: 700px;
+  margin-bottom: 20px;
+  box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Ordered List Styling for Serial Steps */
+ol {
+  margin-left: 30px;
+  margin-bottom: 20px;
+  padding-left: 20px;
+}
+
+ol li {
+  margin-bottom: 15px; /* Adds spacing between each step */
+  font-size: 16px;
+}
+
+/* Additional styling for Step Images */
+.step-image {
+  margin-bottom: 30px;
+}
+
+.step-image h3 {
+  font-size: 20px;
+  color: #007bff;
+  margin-bottom: 10px;
+}
+
+.step-image img {
+  width: 100%;
+  max-width: 700px;
+  border-radius: 8px;
+  box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+/* Table Styling */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+th, td {
+  padding: 15px;
+  text-align: left;
+  border: 1px solid #ddd;
+  font-size: 16px;
+}
+
+th {
+  background-color: #f7f7f7;
+}
+
+tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+/* Note styling */
+.note {
+  margin-top: 20px;
+  font-style: italic;
+  color: #666;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes slideUp {
+  0% { transform: translateY(20px); }
+  100% { transform: translateY(0); }
+}

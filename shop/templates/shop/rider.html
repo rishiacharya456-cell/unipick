@@ -1,0 +1,112 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rider Login - UNI PICK</title>
+  
+  <link rel="stylesheet" href="{% static 'css/auth-style.css' %}?v={{ now|date:'U' }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+  <style>
+    .left-illustration {
+      width: 100%;
+      max-width: 350px;
+      height: 450px;
+      display: block;
+      margin: 20px auto;
+      object-fit: contain;
+    }
+    .logo {
+      max-width: 120px;
+      margin-bottom: 15px;
+    }
+    .right-panel h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+    .overlay-text {
+      text-align: center;
+      padding: 10px;
+    }
+    .signup-link {
+      margin-top: 15px;
+      text-align: center;
+    }
+    .signup-link a {
+      color: #007bff;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .signup-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="split-container">
+    <!-- Left Side -->
+    <div class="left-panel">
+      <div class="overlay-text">
+        <h1>Join as UNI PICK Rider</h1>
+        <p>"Delivering Smiles — Fast, Local & Trusted"</p>
+        <img src="{% static 'images/riderimage.png' %}" alt="riderpage" class="left-illustration"/>
+        <p>🛵 Become part of UNI PICK delivery team today.</p>
+      </div>
+    </div>
+
+    <!-- Right Side (Rider Login Form) -->
+    <div class="right-panel">
+      <img src="{% static 'images/LogoUni.png' %}" alt="UNI PICK Logo" class="logo" />
+      <h2>Rider Account Login</h2>
+
+      <!-- Display error messages -->
+      {% if messages %}
+        <ul class="messages">
+          {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <!-- Rider Login Form -->
+      <form method="POST" action="{% url 'shop:rider' %}">
+        {% csrf_token %}
+        <input type="email" name="email" placeholder="📧 Rider Email Address" required />
+        <input type="password" name="password" id="rider-pass" placeholder="🔒 Rider Password" required />
+
+        <label>
+          <input type="checkbox" onclick="togglePassword('rider-pass')" />
+          Show Password
+        </label>
+
+        <button type="submit">🚴 Login as Rider</button>
+
+        <div class="links">
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap;">
+            <a href="#">Forgot Password?</a>
+            <a href="{% url 'shop:login' %}">← Back to User Login</a>
+          </div>
+        </div>
+      </form>
+
+      <!-- Rider Signup Link -->
+      <div class="signup-link">
+        <p>Don’t have a Rider account?</p>
+        <a href="{% url 'shop:ridersignup' %}">Sign up to become a UNI PICK Delivery Hero 🚀</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function togglePassword(id) {
+      const field = document.getElementById(id);
+      field.type = field.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+</body>
+</html>

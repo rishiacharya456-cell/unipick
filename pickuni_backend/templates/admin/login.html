@@ -1,0 +1,224 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+<style>
+
+/* 🌄 BACKGROUND IMAGE */
+body.login {
+    background: url("{% static 'images/AdminBackground.png' %}") no-repeat center center fixed;
+    background-size: cover;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-family: "Poppins", sans-serif;
+}
+
+/* 🔵 FULL PAGE BLUE BORDER */
+.full-border-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 12px solid #4e74ff;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* 🚫 HIDE DEFAULT DJANGO HEADER */
+#header, .navbar, .branding {
+    display: none !important;
+}
+
+/* ⚪ LOGIN CARD */
+.login-container {
+    width: 1100px;
+    height: 520px;
+    background: #ffffff;
+    border-radius: 20px;
+    border: 6px solid #d63384;
+    display: flex;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    overflow: hidden;
+}
+
+/* LEFT PANEL */
+.login-left {
+    width: 55%;
+    padding: 40px;
+}
+
+.login-left h1 {
+    color: #c13268;
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.login-left img {
+    width: 100%;
+}
+
+/* RIGHT PANEL */
+.login-right {
+    width: 45%;
+    padding: 50px 40px;
+    border-left: 3px solid #ff0033;
+}
+
+.login-right img.logo {
+    display: block;
+    margin: 0 auto 10px;
+    width: 85px;
+}
+
+.login-right h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-weight: 600;
+    font-size: 22px;
+}
+
+/* INPUT STYLE */
+.login-field {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.login-field label {
+    font-size: 14px;
+    color: #555;
+}
+
+.login-field input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #d3dae8;
+    background: #eef3ff;
+    font-size: 14px;
+    outline: none;
+    margin-top: 5px;
+}
+
+/* LOGIN BUTTON */
+.login-btn {
+    margin-top: 15px;
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(to right, #ff4d67, #ff8147);
+    border: none;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.login-btn:hover {
+    opacity: 0.9;
+}
+
+/* TOTP STATUS BADGE */
+.totp-status {
+    margin-top: -5px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 10px;
+    display: inline-block;
+    border-radius: 6px;
+}
+
+/* GREEN = ENABLED */
+.totp-enabled {
+    background: #2ecc71;
+    color: #fff;
+}
+
+/* RED = DISABLED */
+.totp-disabled {
+    background: #e74c3c;
+    color: #fff;
+}
+
+/* EXTRA LINKS */
+.extra-links {
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.extra-links a {
+    display: block;
+    margin-bottom: 4px;
+    color: #415eff;
+    text-decoration: none;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="full-border-wrapper">
+
+    <div class="login-container">
+
+        <!-- LEFT SIDE -->
+        <div class="login-left">
+            <h1>Welcome to UNI PICK</h1>
+            <img src="{% static 'images/Adminlogin.png' %}">
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="login-right">
+            <img class="logo" src="{% static 'images/LogoUni.png' %}">
+            <h2>Admin Login</h2>
+
+            <form action="" method="post">
+                {% csrf_token %}
+
+                <div class="login-field">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Username" autofocus required>
+                </div>
+
+                <div class="login-field">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Password" required>
+                </div>
+
+                <!-- 🔐 TOTP STATUS BADGE -->
+                {% if totp_enabled %}
+                    <div class="totp-status totp-enabled">
+                        Google Authenticator 2FA Enabled
+                    </div>
+                {% else %}
+                    <div class="totp-status totp-disabled">
+                        Two-Factor Authentication Off
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="login-btn">Login</button>
+
+                <div class="extra-links">
+                    <a href="#">Forgot Password?</a>
+                </div>
+
+            </form>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

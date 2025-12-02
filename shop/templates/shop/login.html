@@ -1,0 +1,76 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - UNI PICK</title>
+  
+  
+  <link rel="stylesheet" href="{% static 'css/auth-style.css' %}?v={{ now|date:'U' }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="split-container">
+    <!-- Left Side -->
+    <div class="left-panel">
+      <div class="overlay-text">
+        <h1>Welcome to UNI PICK</h1>
+        <p>"UNI PICK — गाउँदेखि सहरसम्म, सबैको रोजाइ।"</p>
+        <img src="{% static 'images/loginpage.png' %}" alt="loginpage" class="left-illustration"/>
+        <p>Your everyday online store. Fast. Local. Trusted.</p>
+      </div>
+    </div>
+
+    <!-- Right Side (Login Form) -->
+    <div class="right-panel">
+      <img src="{% static 'images/LogoUni.png' %}" alt="UNI PICK Logo" class="logo" />
+      <h2>Login to Your Account</h2>
+
+      <!-- Display error messages -->
+      {% if messages %}
+        <ul class="messages">
+          {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <!-- Login Form -->
+      <form method="POST" action="{% url 'shop:login' %}">
+        {% csrf_token %}
+        <input type="text" name="phone" placeholder="📱 Phone Number" required />
+        <input type="password" name="password" id="login-pass" placeholder="🔒 Password" required />
+
+        <label>
+          <input type="checkbox" onclick="togglePassword('login-pass')" />
+          Show Password
+        </label>
+
+        <button type="submit">Login</button>
+
+        <div class="links">
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap;">
+            <a href="#">Forgot Password?</a>
+            <a href="{% url 'shop:signup' %}">New to UNI PICK? Sign Up</a>
+            <!-- 🚴 Rider Join/Login Link -->
+            <a href="{% url 'shop:rider' %}" style="color:#4A57E6; font-weight:600;">🚴 Join as Rider</a>
+          </div>
+          <div style="margin-top: 10px; text-align: center;">
+            <a href="{% url 'shop:admin' %}" style="color: #c94f7c;">🔐 Admin Login</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function togglePassword(id) {
+      const field = document.getElementById(id);
+      field.type = field.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+</body>
+</html>

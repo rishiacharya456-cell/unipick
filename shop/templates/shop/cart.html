@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="cart-container">
+  <h1>Your Shopping Cart</h1>
+
+  <div class="cart-content">
+    <!-- Left: Cart Items -->
+    <div class="cart-items" id="cart-items">
+      {% if cart_items %}
+        {% for item in cart_items %}
+        <div class="cart-item" data-product-id="{{ item.product.id }}">
+          <img src="{{ item.product.image.url }}" alt="Product">
+
+          <div class="item-info">
+            <h3>{{ item.product.name }}</h3>
+            <p>Price: ₹{{ item.product.price }}</p>
+
+            <!-- Quantity Update Form -->
+            <form method="POST" action="{% url 'shop:cart' %}" class="quantity-form">
+              {% csrf_token %}
+              <input type="hidden" name="product_id" value="{{ item.product.id }}">
+              <div class="quantity">
+                <button type="submit" name="action" value="decrease" class="qty-btn decrease">−</button>
+                <input type="number" value="{{ item.quantity }}" readonly>
+                <button type="submit" name="action" value="increase" class="qty-btn increase">+</button>
+              </div>
+            </form>
+
+            <p>Delivery Fee: ₹{{ item.product.shipping_cost }}</p>
+            <p class="item-total">
+              Total: ₹{{ item.total_price|add:item.product.shipping_cost }}
+            </p>
+
+            <!-- Buy Now -->
+            <form method="GET" action="{% url 'shop:buy_now' item.product.id %}">
+              <button type="submit" class="buy-now-btn">Buy Now</button>
+            </form>
+
+            <!-- Remove from cart -->
+            <form method="POST" action="{% url 'shop:cart' %}">
+              {% csrf_token %}
+              <input type="hidden" name="product_id" value="{{ item.product.id }}">
+              <button type="submit" name="action" value="remove" class="remove-btn">Remove</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p>Your cart is empty. Add some products to continue shopping!</p>
+      {% endif %}
+    </div>
+
+    <!-- Right: Summary -->
+    <div class="cart-summary">
+      <h2>Price Summary</h2>
+
+      <div class="summary-row">
+        <p>Subtotal (Products):</p>
+        <p>₹<span id="subtotal">{{ total_price }}</span></p>
+      </div>
+
+      <div class="summary-row">
+        <p>Delivery Fee:</p>
+        <p>₹<span id="delivery-fee">{{ delivery_fee }}</span></p>
+      </div>
+
+      <hr>
+
+      <div class="summary-row total">
+        <p><strong>Grand Total:</strong></p>
+        <p><strong>₹<span id="grand-total">{{ grand_total }}</span></strong></p>
+      </div>
+<button type="button" id="proceedCheckout" class="checkout-btn">
+  Proceed to Checkout
+</button>
+
+    </div>
+  </div>
+</div>
+
+<!-- Hidden placeholder if you ever want inline suggestions -->
+<div id="suggestedProducts" class="suggested-products-container" style="display:none;"></div>
+
+<!-- Suggested Products Modal -->
+<div id="suggestedModal" class="suggested-modal" aria-hidden="true" style="display:none;">
+  <div class="suggested-modal-content" role="dialog" aria-modal="true" aria-labelledby="suggestedTitle">
+    <button id="closeSuggested" class="close-btn" aria-label="Close suggested products">&times;</button>
+    <h3 id="suggestedTitle">🛍️ People Usually Buy These Together</h3>
+    <p style="color:#666;margin-top:6px;">Check items you'd like to add to your cart before continuing to checkout.</p>
+    <div id="suggestedList" class="suggested-list"></div>
+
+    <div class="modal-actions">
+      <button id="addSelected" class="btn-primary">Add Selected &amp; Continue</button>
+      <button id="skipSuggested" class="btn-secondary">Skip</button>
+    </div>
+  </div>
+</div>
+
+<!-- load cart.js (we'll provide new content) -->
+<script src="{% static 'js/cart.js' %}" defer></script>
+
+<link rel="stylesheet" href="{% static 'css/cart-style.css' %}?v={{ now|date:'U' }}">
+
+{% endblock %}

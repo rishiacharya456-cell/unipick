@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="addresses-container">
+  <h2 class="title">📍 My Saved Addresses</h2>
+
+  <form method="POST" class="address-form">
+    {% csrf_token %}
+    <div class="form-grid">
+      <div class="input-group">
+        <label>🏠 Label</label>
+        <input type="text" name="label" placeholder="Home, Office, etc." required>
+      </div>
+
+      <div class="input-group full">
+        <label>📦 Full Address</label>
+        <textarea name="address_line" placeholder="Enter your complete address..." required></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>🏙️ City</label>
+        <input type="text" name="city" placeholder="City" required>
+      </div>
+
+      <div class="input-group">
+        <label>🌆 State</label>
+        <input type="text" name="state" placeholder="State">
+      </div>
+
+      <div class="input-group">
+        <label>📮 Postal Code</label>
+        <input type="text" name="postal_code" placeholder="Postal Code">
+      </div>
+
+      <input type="hidden" id="latitude" name="latitude">
+      <input type="hidden" id="longitude" name="longitude">
+    </div>
+
+    <div class="button-group">
+      <button type="button" class="live-btn" onclick="getLiveLocation()">📡 Use Live Location</button>
+      <button type="submit" class="save-btn">💾 Save Address</button>
+    </div>
+  </form>
+
+  <h3 class="subtitle">🏘️ Saved Addresses</h3>
+  {% if addresses %}
+  <div class="address-list">
+    {% for addr in addresses %}
+    <div class="address-card">
+      <div class="card-header">
+        <h4>{{ addr.label }}</h4>
+      </div>
+      <p>{{ addr.address_line }}</p>
+      <p>{{ addr.city }}, {{ addr.state }} {{ addr.postal_code }}</p>
+      {% if addr.latitude and addr.longitude %}
+      <small class="coords">📍 ({{ addr.latitude }}, {{ addr.longitude }})</small>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="no-address">No addresses saved yet.</p>
+  {% endif %}
+</div>
+
+<style>
+/* ---------- Main Container ---------- */
+.addresses-container {
+  max-width: 850px;
+  margin: 60px auto;
+  padding: 40px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+/* ---------- Headings ---------- */
+.title {
+  font-size: 26px;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+  margin-bottom: 25px;
+}
+.subtitle {
+  font-size: 20px;
+  text-align: center;
+  margin-top: 40px;
+  color: #444;
+}
+
+/* ---------- Form Layout ---------- */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.input-group {
+  display: flex;
+  flex-direction: column;
+}
+.input-group.full {
+  grid-column: span 2;
+}
+label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #555;
+  margin-bottom: 6px;
+}
+input, textarea {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+input:focus, textarea:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 4px rgba(0,123,255,0.3);
+  outline: none;
+}
+textarea {
+  resize: none;
+  min-height: 80px;
+}
+
+/* ---------- Buttons ---------- */
+.button-group {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 25px;
+}
+button {
+  border: none;
+  padding: 12px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.live-btn {
+  background: #007bff;
+  color: white;
+}
+.live-btn:hover {
+  background: #0069d9;
+}
+.save-btn {
+  background: #28a745;
+  color: white;
+}
+.save-btn:hover {
+  background: #218838;
+}
+
+/* ---------- Saved Addresses ---------- */
+.address-list {
+  margin-top: 25px;
+  display: grid;
+  gap: 15px;
+}
+.address-card {
+  background: #f8f9fa;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid #e3e3e3;
+  transition: all 0.2s ease;
+}
+.address-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.address-card h4 {
+  margin-bottom: 8px;
+  color: #007bff;
+}
+.coords {
+  display: block;
+  color: #666;
+  margin-top: 5px;
+  font-size: 13px;
+}
+.no-address {
+  text-align: center;
+  color: #999;
+  font-style: italic;
+  margin-top: 20px;
+}
+
+/* ---------- Animation ---------- */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .addresses-container {
+    padding: 25px;
+  }
+}
+</style>
+
+<script>
+function getLiveLocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(function(position) {
+      document.getElementById("latitude").value = position.coords.latitude;
+      document.getElementById("longitude").value = position.coords.longitude;
+      alert("📍 Location captured successfully!");
+    }, function(error) {
+      alert("Unable to fetch location. Please allow location access.");
+    });
+  } else {
+    alert("Geolocation is not supported by your browser.");
+  }
+}
+</script>
+{% endblock %}

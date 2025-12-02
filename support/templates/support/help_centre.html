@@ -1,0 +1,1352 @@
+
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="help-center-container">
+  <h1>Help & Support</h1>
+
+  <!-- 🔍 Search Bar -->
+  <form id="help-search" action="{% url 'support:search_help' %}" method="get" class="help-search-bar">
+    <input type="search" name="q" placeholder="Search help articles..." value="{{ request.GET.q|default:'' }}">
+    <button type="submit" class="btn-primary">🔍 Search</button>
+  </form>
+
+  <!-- 📚 Categories -->
+  <section class="help-categories">
+    <h2>Categories</h2>
+    <div class="category-grid">
+      {% for cat in categories %}
+      <div class="category-card">
+        <h3>{{ cat.name }}</h3>
+        <ul>
+          {% for art in cat.articles.all|slice:":10" %}
+          <li><a href="{% url 'support:article_detail' art.slug %}">{{ art.title }}</a></li>
+          {% empty %}
+          <li>No articles yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ⭐ Featured -->
+  <section class="featured-articles">
+    <h2>Featured Articles</h2>
+    <ul>
+      {% for a in featured_articles %}
+      <li><a href="{% url 'support:article_detail' a.slug %}">{{ a.title }}</a></li>
+      {% empty %}
+      <li>No featured articles found.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+<div id="jyotix-widget">
+    <div id="jyotix-bubble" title="Chat with UniPick Assistant">💬</div>
+
+    <div id="jyotix-panel" class="hidden" role="dialog" aria-label="UniPick Assistant Chat" aria-hidden="true">
+        <div class="jy-header">
+            <div class="jy-title-group">
+                <div class="jy-title">UniPick Assistant</div>
+                <div id="jy-status" class="jy-status">Online</div> 
+            </div>
+            
+            <div class="jy-actions">
+                <button id="jy-call" class="jy-call-btn" title="Call Admin/Agent">📞</button>
+                <button id="jy-close" aria-label="Close chat">✕</button>
+            </div>
+        </div>
+
+        <div id="jy-messages" aria-live="polite" role="log"></div>
+
+        <div class="jy-input">
+            <input id="jy-input" placeholder="Type a message..." aria-label="Chat input" autocomplete="off" />
+            <button id="jy-send" aria-label="Send">➤</button>
+        </div>
+    </div>
+
+    <div id="jyotix-call-overlay" class="call-overlay">
+        
+        <div class="call-content">
+            <div class="call-avatar">
+                <span id="call-initials">A</span>
+            </div>
+            
+            <div id="call-status-display" class="call-status-text">📞 Ringing...</div>
+            <div id="call-timer" class="call-timer">00:00</div>
+        </div>
+
+        <div id="call-controls" class="call-controls">
+            <button id="call-end-btn" class="control-btn end-call-btn">
+                <span class="control-icon">⏏</span> END
+            </button>
+
+            <button id="call-mute-btn" class="control-btn mute-btn">
+                <span class="control-icon">🔇</span> MUTE
+            </button>
+
+            <button id="call-speaker-btn" class="control-btn speaker-btn">
+                <span class="control-icon">🔊</span> SPEAKER
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ---- Page & help styles ---- */
+.help-center-container {
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+    color: #222;
+}
+.help-search-bar { display: flex; gap: 10px; margin-bottom: 25px; }
+.help-search-bar input {
+    flex: 1;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid #e6e6e9;
+    background: linear-gradient(180deg,#fff,#fbfbfd);
+    box-shadow: 0 2px 8px rgba(36,37,38,0.04);
+}
+.btn-primary {
+    background: linear-gradient(135deg,#8a84ff,#5d53ff);
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(93,83,255,0.18);
+}
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+.category-card {
+    background: linear-gradient(180deg,#ffffff,#fbfbff);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 8px 30px rgba(17,22,29,0.04);
+    border: 1px solid rgba(90,86,255,0.03);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.category-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgba(17,22,29,0.06);
+}
+/* ---- Chat widget ---- */
+#jyotix-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    font-family: "Poppins", sans-serif;
+    z-index: 999999;
+}
+#jyotix-bubble {
+    background: linear-gradient(135deg,#8a84ff,#5d53ff);
+    color: white;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 14px 40px rgba(45,42,120,0.18);
+    transition: transform .18s cubic-bezier(.2,.9,.3,1);
+    font-size: 28px;
+}
+#jyotix-bubble:hover { transform: translateY(-4px) scale(1.03); }
+
+#jyotix-panel {
+    width: 380px;
+    height: 560px;
+    background: linear-gradient(180deg,#ffffff,#fbfbff);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(25,22,70,0.12);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    bottom: 98px;
+    right: 24px;
+    opacity: 0;
+    transform: translateY(6px) scale(.98);
+    transition: all .22s cubic-bezier(.2,.9,.3,1);
+    border: 1px solid rgba(90,86,255,0.06);
+}
+#jyotix-panel.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.hidden { display: none !important; }
+
+/* ----------------------------------------------------
+-- UPDATED HEADER/CALL STYLES --
+---------------------------------------------------- */
+.jy-header {
+    background: linear-gradient(135deg,#8a84ff,#5d53ff);
+    color: white;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.jy-title-group {
+    /* New container for title and status */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+.jy-title { 
+    font-weight: 700; 
+    font-size: 15px; 
+    letter-spacing: .2px; 
+}
+.jy-status {
+    /* New style for the Online/Offline status */
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.8;
+    margin-top: 2px;
+}
+
+.jy-actions {
+    /* Container for Call and Close buttons */
+    display: flex;
+    gap: 10px; 
+    align-items: center;
+}
+
+.jy-call-btn {
+    /* Styling for the Call (📞) button */
+    background: rgba(255, 255, 255, 0.15); /* Slightly transparent white background */
+    border: none;
+    color: white;
+    font-size: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.jy-call-btn:hover {
+    background-color: rgba(255, 255, 255, 0.3); /* Lighter hover effect */
+}
+
+.jy-header button {
+    /* Apply existing styles to all header buttons (excluding the specific call button for clarity) */
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+/* Ensure the close button stays clean */
+#jy-close {
+    font-size: 18px;
+}
+
+/* ----------------------------------------------------
+-- CHAT MESSAGES & INPUT (UNCHANGED) --
+---------------------------------------------------- */
+#jy-messages {
+    flex: 1;
+    padding: 18px;
+    overflow-y: auto;
+    background: linear-gradient(180deg,#f8f9ff,#fbfbff);
+    scroll-behavior: smooth;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.msg {
+    max-width: 82%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    display: inline-block;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+    box-shadow: 0 6px 20px rgba(16,18,40,0.04);
+}
+.msg.user {
+    background: linear-gradient(180deg,#dcf8c6,#eafde0);
+    align-self: flex-end;
+    border-bottom-right-radius: 6px;
+}
+.msg.bot {
+    background: #fff;
+    align-self: flex-start;
+    border-bottom-left-radius: 6px;
+    border: 1px solid rgba(24,24,27,0.03);
+}
+.msg.agent {
+    background: #fffefc;
+    align-self: flex-start;
+    border: 1px solid rgba(24,24,27,0.04);
+}
+.msg .meta {
+    font-size: 11px;
+    color: #7a7a85;
+    margin-top: 8px;
+    opacity: .9;
+}
+.jy-input {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid rgba(20,20,25,0.04);
+    background: transparent;
+    align-items: center;
+}
+#jy-input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(20,20,25,0.06);
+    background: #fff;
+    box-shadow: inset 0 2px 6px rgba(16,18,40,0.02);
+    outline: none;
+}
+#jy-send {
+    background: linear-gradient(135deg,#ff7a95,#e54b8a);
+    color: white;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(229,75,138,0.12);
+}
+.chat-card {
+    background: linear-gradient(180deg,#fff,#fcfcff);
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid rgba(16,18,40,0.03);
+    box-shadow: 0 10px 30px rgba(24,24,48,0.04);
+}
+.chat-card input,
+.chat-card select,
+.chat-card textarea,
+.input-field {
+    width: 100%;
+    display: block !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 12px 14px !important;
+    margin-top: 10px;
+    border-radius: 10px !important;
+    border: 1px solid rgba(16,16,20,0.1) !important;
+    background: #fff !important;
+    font-size: 15px !important;
+    color: #000 !important;
+    box-sizing: border-box !important;
+}
+.chat-card input::placeholder,
+.chat-card textarea::placeholder,
+.input-field::placeholder {
+    color: #7a7a7a !important;
+    opacity: 1 !important;
+}
+.chat-card input:focus::placeholder,
+.chat-card textarea:focus::placeholder {
+    opacity: .6 !important;
+}
+.reason-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+.reason-chip {
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg,#f6f7ff,#ffffff);
+    border: 1px solid rgba(80,80,200,0.06);
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(32,32,80,0.04);
+    transition: transform .12s ease, box-shadow .12s ease;
+    font-weight: 600;
+    color: #333;
+}
+.reason-chip:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(32,32,80,0.06);
+}
+.reason-chip.selected {
+    background: linear-gradient(135deg,#8a84ff,#5d53ff);
+    color: #fff;
+    box-shadow: 0 14px 36px rgba(93,83,255,0.14);
+}
+@media (max-width: 420px) {
+    #jyotix-panel {
+        right: 12px;
+        width: 340px;
+        height: 520px;
+    }
+}
+
+
+/* ----------------------------------------------------
+-- 📞 VOICE CALL OVERLAY STYLES (MERGED) 📞 --
+-- CSS for Full Screen (Default) is UNCHANGED --
+---------------------------------------------------- */
+
+/* --- KEYFRAMES for Ringing Animation --- */
+@keyframes ring {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* --- CALL OVERLAY STYLES (DEFAULT FULL-SCREEN) --- */
+#jyotix-call-overlay {
+    display: none; 
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transition: all 0.3s ease-in-out; 
+    
+    background: linear-gradient(135deg, #1f1f3f, #3a408e); 
+    color: white;
+    z-index: 999999 + 1; /* Ensures it's above everything when full screen */
+
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+/* ----------------------------------------------------
+-- 🤏 IVR ACTIVE/MINIMIZED STATE (CRITICAL UPDATE) 🤏 --
+-- Targets a horizontal bar positioned *next to* the chat widget --
+---------------------------------------------------- */
+#jyotix-call-overlay.ivr-active {
+    /* --- 1. Position it relative to the chat widget --- */
+    /* Adjust these values based on your chat widget's exact position and size */
+    right: 420px; /* Assuming your chat widget is 380px wide + 20px right margin + 20px gap */
+    bottom: 20px; /* Align with the bottom of the chat widget */
+    width: 300px; /* Width of the minimized call bar itself */
+    height: 60px; /* Height of the minimized call bar */
+    top: auto; /* Remove top positioning from full-screen */
+    left: auto; /* Remove left positioning from full-screen */
+
+    /* --- 2. Layout for the horizontal bar --- */
+    flex-direction: row; /* Horizontal layout */
+    justify-content: space-between; /* Distribute items (avatar/status and controls) */
+    align-items: center;
+    padding: 5px 15px; /* Smaller padding */
+    
+    /* --- 3. Visuals --- */
+    background: rgba(31, 31, 63, 0.95); /* Semi-transparent dark background */
+    backdrop-filter: blur(5px);
+    border-radius: 10px; /* Slightly rounded corners for the bar */
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3); /* Subtle shadow */
+    z-index: 999999; /* Slightly lower z-index than full screen, but still high */
+}
+
+/* ----------------------------------------------------
+-- Internal elements for minimized state 
+---------------------------------------------------- */
+#jyotix-call-overlay.ivr-active .call-content {
+    flex-direction: row; /* Avatar/Status/Timer aligned horizontally */
+    align-items: center;
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+
+/* Avatar in Minimized State */
+#jyotix-call-overlay.ivr-active .call-avatar {
+    width: 40px; /* Even smaller avatar */
+    height: 40px;
+    font-size: 18px; /* Smaller icon/text inside avatar */
+    margin-bottom: 0;
+    margin-right: 10px; /* Space between avatar and status text */
+}
+
+/* Pulsating Ring disabled when minimized */
+#jyotix-call-overlay.ivr-active .call-avatar.ringing::before {
+    animation: none;
+    border: none;
+}
+
+/* Status and Timer Alignment */
+.call-status-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* Align text left */
+    /* Give it some flex-grow so it takes available space */
+    flex-grow: 1; 
+}
+
+#jyotix-call-overlay.ivr-active .call-status-text {
+    font-size: 14px; /* Smaller, clearer status */
+    margin-bottom: 0;
+    line-height: 1.2;
+    white-space: nowrap; /* Prevent status text from wrapping too much */
+    overflow: hidden;
+    text-overflow: ellipsis; /* Add ellipsis if text is too long */
+}
+
+#jyotix-call-overlay.ivr-active .call-timer {
+    font-size: 12px;
+}
+
+/* Controls in Minimized State */
+#jyotix-call-overlay.ivr-active .call-controls {
+    gap: 10px; /* Smaller gap between buttons */
+    margin-bottom: 0;
+    flex-shrink: 0; /* Prevent controls from shrinking */
+}
+
+#jyotix-call-overlay.ivr-active .control-btn {
+    width: 35px; /* Even smaller buttons */
+    height: 35px;
+    font-size: 0; /* Hide text label */
+}
+
+#jyotix-call-overlay.ivr-active .control-icon {
+    font-size: 16px; /* Smaller icons */
+    margin: 0;
+}
+/* ----------------------------------------------------
+-- END IVR STATE 
+---------------------------------------------------- */
+
+
+/* --- Original (Full Screen) Styles (Ensure these are correctly separated if needed) --- */
+/* Your original full-screen .call-content, .call-avatar, .call-status-text, .call-timer, .call-controls, .control-btn etc. should follow here for the default state. 
+   Make sure these are NOT within an .ivr-active selector, as .ivr-active should override them. 
+   I've included them below for completeness as per your previous request.
+*/
+
+.call-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+/* Agent/Admin Avatar */
+.call-avatar {
+    position: relative;
+    width: 110px; 
+    height: 110px;
+    border-radius: 50%;
+    background: #5d53ff; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 30px;
+    font-size: 44px;
+    font-weight: bold;
+}
+
+/* Pulsating Ring Effect (Added via JS when ringing) */
+.call-avatar.ringing::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    animation: ring 1.5s infinite ease-out;
+}
+
+.call-status-text {
+    font-size: 30px; 
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+}
+
+.call-timer {
+    font-size: 20px;
+    font-weight: 300;
+    opacity: 0.8;
+}
+
+/* --- CALL CONTROLS STYLES --- */
+.call-controls {
+    display: flex;
+    gap: 40px; 
+    margin-bottom: 50px;
+}
+
+.control-btn {
+    border: none;
+    cursor: pointer;
+    color: white;
+    border-radius: 50%;
+    width: 75px; 
+    height: 75px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: background 0.2s;
+    padding: 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.control-icon {
+    font-size: 26px; 
+    line-height: 1;
+    margin-bottom: 3px;
+}
+
+.end-call-btn {
+    background: #ff4d4d; 
+}
+.end-call-btn:hover {
+    background: #cc0000;
+}
+
+.mute-btn, .speaker-btn {
+    background: rgba(255, 255, 255, 0.2); 
+    color: white; 
+}
+.mute-btn:hover, .speaker-btn:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+
+</style>
+
+
+
+
+<script src="{% static 'js/unipickcall.js' %}" defer></script>
+
+<script>
+/**
+ * UniPickChat — merged version with non-invasive audio & typing indicator
+ * - CRITICAL UPDATE: Integration of external call flow logic via window.initCallFlow
+ */
+class UniPickChat {
+	constructor(opts = {}) {
+		// config (unchanged)
+		this.wsPath = opts.wsPath || '/ws/support/chat/';
+		this.reconnectDelay = opts.reconnectDelay || 1500;
+		this.tabLockKey = opts.tabLockKey || 'unipick_chat_lock';
+
+		// state
+		this.ws = null;
+		this.reconnectTimer = null;
+		this.awaitingReturnReason = false;
+		this.wsDisabled = false;
+        
+        // NEW: Property to hold the call flow handler returned by unipickcall.js
+        this.callFlowHandler = null; 
+
+		// DOM (guarded)
+		this.bubble = document.getElementById('jyotix-bubble');
+		this.panel = document.getElementById('jyotix-panel');
+		this.closeBtn = document.getElementById('jy-close');
+		this.sendBtn = document.getElementById('jy-send');
+		this.input = document.getElementById('jy-input');
+		this.messages = document.getElementById('jy-messages');
+
+		// UX flags
+		this.greetedKey = 'jyotix_greeted';
+		this.greeted = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(this.greetedKey) === 'true');
+
+		// Audio / typing helpers
+		this._initAudio();
+		this.typingEl = null;
+		this.typingSoundTimer = null;
+
+		// init
+		this._applyTabLock();
+		this._wireUI();
+		this._initWS();
+
+		// debug helpers (safe)
+		try {
+            // CRITICAL FIX: EXPOSE PUSH MESSAGE GLOBALLY (window.appendMessage is used by unipickcall.js)
+            window.appendMessage = (msg, who) => this.pushMessage(who === 'user' ? 'user' : 'bot', msg);
+			window.__unipick_ws = () => this.ws;
+			window.__unipick_push = (role, msg, sender) => this.pushMessage(role, msg, sender);
+			window.__showAddressForm = (label) => this.showAddressForm(label);
+		} catch (e) {}
+	}
+
+	/* ------------------ Audio helpers (WebAudio) ------------------ */
+	_initAudio() {
+		try {
+			const Ctx = window.AudioContext || window.webkitAudioContext;
+			if (!Ctx) { this.audioCtx = null; return; }
+			this.audioCtx = new Ctx();
+			// small volume control node
+			this.masterGain = this.audioCtx.createGain();
+			this.masterGain.gain.value = 0.18; // global volume (gentle)
+			this.masterGain.connect(this.audioCtx.destination);
+		} catch (e) {
+			this.audioCtx = null;
+			console.warn('Audio init failed', e);
+		}
+	}
+
+	// basic single-tone play (non-blocking)
+	_playTone(freq = 440, duration = 0.08, type = 'sine', when = 0, volume = 0.8) {
+		if (!this.audioCtx) return;
+		try {
+			const osc = this.audioCtx.createOscillator();
+			const g = this.audioCtx.createGain();
+			osc.type = type;
+			osc.frequency.value = freq;
+			g.gain.value = volume;
+			osc.connect(g);
+			g.connect(this.masterGain);
+			const now = this.audioCtx.currentTime + when;
+			// quick envelope
+			g.gain.setValueAtTime(0.0001, now);
+			g.gain.exponentialRampToValueAtTime(volume, now + 0.005);
+			osc.start(now);
+			g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+			osc.stop(now + duration + 0.02);
+		} catch (e) {
+			// fail silently
+		}
+	}
+
+	// exposed sound actions
+	playSendSound() { this._playTone(1100, 0.06, 'sine', 0, 0.8); } 	 // quick bright click
+	playReceiveSound() { this._playTone(640, 0.12, 'triangle', 0, 0.7); } // softer chime
+	playErrorSound() { this._playTone(240, 0.18, 'sawtooth', 0, 0.9); } 	 // low alert
+	// typing sound loop (gentle repeated tick)
+	_startTypingSound() {
+		if (!this.audioCtx) return;
+		if (this.typingSoundTimer) return;
+		// Ensure context resumed on user gesture if needed
+		try { this.audioCtx.resume && this.audioCtx.resume(); } catch (e) {}
+		this.typingSoundTimer = setInterval(() => {
+			// a soft, quick tick
+			this._playTone(900, 0.04, 'sine', 0, 0.25);
+		}, 260);
+	}
+	_stopTypingSound() {
+		if (this.typingSoundTimer) { clearInterval(this.typingSoundTimer); this.typingSoundTimer = null; }
+	}
+
+	/* ------------------ Tab lock ------------------ */
+	_applyTabLock() {
+		try {
+			if (localStorage.getItem(this.tabLockKey) === 'locked') {
+				console.warn('Another tab controls the chat. WS disabled here.');
+				this.wsDisabled = true;
+				return;
+			}
+			localStorage.setItem(this.tabLockKey, 'locked');
+			window.addEventListener('beforeunload', () => localStorage.removeItem(this.tabLockKey));
+		} catch (e) {
+			console.warn('Tab lock failed', e);
+		}
+	}
+
+	/* ------------------ WebSocket ------------------ */
+	_makeWsUrl() {
+		const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
+		return `${proto}://${window.location.host}${this.wsPath}`;
+	}
+
+	_initWS() {
+		if (this.wsDisabled) return;
+		if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) return;
+		try {
+			this.ws = new WebSocket(this._makeWsUrl());
+		} catch (err) {
+			console.error('WS init failed', err);
+			this._scheduleReconnect();
+			return;
+		}
+
+		this.ws.onopen = () => {
+			console.log('WS connected');
+			if (this.reconnectTimer) { clearTimeout(this.reconnectTimer); this.reconnectTimer = null; }
+			try { this.ws.send(JSON.stringify({ type: 'hello', message: 'client_connected' })); } catch (e) {}
+
+            // CRITICAL FIX: INITIALIZE CALL FLOW HERE
+            if (window.initCallFlow) {
+                // Assuming session ID is available via request.session in template context
+                const sessionId = '{{ request.session.session_key|default:"UNKNOWN" }}'; 
+                
+                // initCallFlow accepts the ws object and session ID directly
+                const handlers = window.initCallFlow(this.ws, sessionId);
+                
+                // Store the handler for use in onmessage
+                this.callFlowHandler = handlers.handleServerUpdate; 
+                console.log("Call flow initialized successfully.");
+            }
+		};
+
+		this.ws.onmessage = (ev) => {
+			if (this.wsDisabled) return;
+			let payload;
+			try { payload = JSON.parse(ev.data); } catch (e) { console.warn('WS: non-json', ev.data); return; }
+			
+            // CRITICAL FIX: PASS PAYLOAD TO CALL FLOW HANDLER FIRST
+            if (this.callFlowHandler && this.callFlowHandler(payload)) {
+                return; // Message handled by call/IVR flow (e.g., status_update)
+            }
+            
+            // If not handled by call flow, continue with normal chat routing
+			this._handleServerPayload(payload);
+		};
+
+		this.ws.onclose = (ev) => { 
+            console.warn('WS closed', ev); 
+            this.callFlowHandler = null; // Reset handler on close
+            this._scheduleReconnect(); 
+        };
+		this.ws.onerror = (ev) => { console.warn('WS error', ev); try { this.ws.close(); } catch (e) {} };
+	}
+
+	_scheduleReconnect() {
+		if (this.wsDisabled) return;
+		if (this.reconnectTimer) return;
+		this.reconnectTimer = setTimeout(() => { this.reconnectTimer = null; this._initWS(); }, this.reconnectDelay);
+	}
+
+	/* ------------------ DOM helpers ------------------ */
+	escapeHtml(text) {
+		if (text === null || text === undefined) return '';
+		return String(text).replace(/[&"'<>]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+	}
+
+	// remove typing indicator if present (and stop its sound)
+	_clearTypingIndicator() {
+		if (!this.messages) return;
+		const t = this.messages.querySelector('.msg.typing-indicator');
+		if (t) t.remove();
+		this._stopTypingSound();
+		this.typingEl = null;
+	}
+
+	pushMessage(role = 'bot', message = '', sender = null) {
+		if (!this.messages) return null;
+		// if typing indicator is visible, remove it when a real message arrives
+		if (role !== 'typing') this._clearTypingIndicator();
+
+		const div = document.createElement('div');
+		// Premium minimal bubbles: user -> light green (class exists already), bot -> soft grey / white
+		div.className = `msg ${role === 'user' ? 'user' : (role === 'bot' ? 'bot' : 'agent')}`;
+		const safe = this.escapeHtml(message);
+		const who = this.escapeHtml(sender || (role === 'user' ? 'You' : 'UniPick Assistant'));
+		const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+		div.innerHTML = `<div>${safe.replace(/\n/g, '<br>')}</div><div class="meta">${who} • ${time}</div>`;
+
+		this.messages.appendChild(div);
+		this.messages.scrollTop = this.messages.scrollHeight;
+
+		// sound triggers: user send (playSend called earlier in sendPlainMessage) — here play receive sound for bot/agent
+		if (role === 'bot' || role === 'agent') {
+			// small delay so typing sound stops gracefully
+			setTimeout(() => this.playReceiveSound(), 40);
+		}
+
+		return div;
+	}
+
+	pushCard(html) {
+		if (!this.messages) return null;
+		this._clearTypingIndicator();
+		const div = document.createElement('div');
+		div.className = 'chat-card msg bot';
+		div.innerHTML = html;
+		this.messages.appendChild(div);
+		this.messages.scrollTop = this.messages.scrollHeight;
+		// card is bot content -> play receive sound
+		setTimeout(() => this.playReceiveSound(), 40);
+		return div;
+	}
+
+	/* ------------------ Typing indicator UI ------------------ */
+	_showTypingIndicator(text = 'UniPick Assistant is typing') {
+		if (!this.messages) return;
+		// already visible -> restart timer/sound
+		const existing = this.messages.querySelector('.msg.typing-indicator');
+		if (existing) {
+			this._startTypingSound();
+			return existing;
+		}
+		const div = document.createElement('div');
+		div.className = 'msg bot typing-indicator';
+		// simple animated dots using CSS inline (keeps everything inline; user can override with CSS)
+		const dots = `<span class="dots" style="display:inline-block;margin-left:6px;font-weight:700;">• • •</span>`;
+		const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+		div.innerHTML = `<div style="opacity:.88">${this.escapeHtml(text)} ${dots}</div><div class="meta">UniPick Assistant • ${time}</div>`;
+		this.messages.appendChild(div);
+		this.messages.scrollTop = this.messages.scrollHeight;
+		this.typingEl = div;
+		this._startTypingSound();
+		return div;
+	}
+
+	/* ------------------ Sending ------------------ */
+	sendPlainMessage(msg) {
+		if (!msg || msg.trim().length === 0) return;
+		// unlock audio context on user gesture attempt (safe)
+		try { this.audioCtx && this.audioCtx.resume && this.audioCtx.resume(); } catch (e) {}
+
+		// play send sound (immediately)
+		this.playSendSound();
+
+		this.pushMessage('user', msg);
+		if (!this.wsDisabled && this.ws && this.ws.readyState === WebSocket.OPEN) {
+			try { this.ws.send(JSON.stringify({ type: 'message', message: msg })); } catch (e) { 
+				console.warn('WS send failed', e);
+				// show existing bot error message (preserve original flow) and play error sound
+				this.pushMessage('bot', "⚠️ Connection lost — couldn't send message.");
+				this.playErrorSound();
+			}
+		} else {
+			this.pushMessage('bot', "⚠️ Connection lost — couldn't send message.");
+			this.playErrorSound();
+		}
+	}
+
+	sendStructured(type, payload) {
+		if (!this.wsDisabled && this.ws && this.ws.readyState === WebSocket.OPEN) {
+			try { this.ws.send(JSON.stringify({ type, message: payload })); } catch (e) { 
+				console.warn('WS structured send failed', e);
+				this.pushMessage('bot', '⚠️ Failed to send structured data.');
+				this.playErrorSound();
+			}
+		} else {
+			this.pushMessage('bot', "⚠️ Connection lost — couldn't send form.");
+			this.playErrorSound();
+		}
+	}
+
+	/* ------------------ UI wiring ------------------ */
+	_wireUI() {
+		try {
+			if (this.bubble) this.bubble.addEventListener('click', () => this._togglePanel());
+			if (this.closeBtn) this.closeBtn.addEventListener('click', () => this._hidePanel());
+			if (this.sendBtn) this.sendBtn.addEventListener('click', () => this._handleSend());
+			if (this.input) this.input.addEventListener('keypress', (e) => { if (e.key === 'Enter') { e.preventDefault(); this._handleSend(); } });
+			// ensure first user gesture resumes audio context for browsers that require user gesture
+			document.addEventListener('click', () => { try { this.audioCtx && this.audioCtx.resume && this.audioCtx.resume(); } catch (e) {} }, { once: true });
+		} catch (e) {
+			console.warn('UI wiring failed', e);
+		}
+	}
+
+	_togglePanel() {
+		if (!this.panel) return;
+		const open = this.panel.classList.contains('show');
+		if (!open) {
+			this.panel.classList.add('show'); this.panel.classList.remove('hidden'); this.panel.setAttribute('aria-hidden', 'false');
+			if (!this.greeted) {
+				const username = "{{ request.user.username|default:'Guest' }}";
+				this.pushMessage('bot', username !== 'Guest' ? `👋 Hi ${username}, I’m UniPick Assistant. Type 'track', 'return', or 'replace'.` : "👋 Hi! Type 'track', 'return', or 'replace'.");
+				this.greeted = true;
+				try { sessionStorage.setItem(this.greetedKey, 'true'); } catch (e) {}
+			}
+		} else { this._hidePanel(); }
+	}
+
+	_hidePanel() {
+		if (!this.panel) return;
+		this.panel.classList.remove('show'); setTimeout(() => this.panel.classList.add('hidden'), 200); this.panel.setAttribute('aria-hidden', 'true');
+	}
+
+	_handleSend() {
+		const text = (this.input && this.input.value || '').trim();
+		if (!text) return;
+		this.sendPlainMessage(text);
+		if (this.awaitingReturnReason) {
+			this.awaitingReturnReason = false;
+			setTimeout(() => { this.pushMessage('bot', '✔️ Reason received. Choose your refund method:'); this.showRefundOptions(); }, 600);
+		}
+		if (this.input) this.input.value = '';
+	}
+
+	/* ------------------ Server payload routing ------------------ */
+	_handleServerPayload(payload = {}) {
+		const type = payload.type || 'bot';
+		const text = payload.message || '';
+
+		// handle typing payloads from server: start / stop
+		if (type === 'typing') {
+			// server says agent is typing: show typing indicator
+			this._showTypingIndicator(payload.message || 'UniPick Assistant is typing');
+			return;
+		}
+		if (type === 'typing_end') {
+			// server ended typing
+			this._clearTypingIndicator();
+			return;
+		}
+
+		if (type === 'history' && Array.isArray(payload.messages)) {
+			payload.messages.forEach(m => { const role = (m.sender && /bot/i.test(m.sender)) ? 'bot' : 'agent'; this.pushMessage(role, m.message, m.sender); });
+			return;
+		}
+
+		if (type === 'categories' && Array.isArray(payload.categories)) { this.showReplaceCategories(payload.categories); return; }
+		if (type === 'replace_products' && Array.isArray(payload.products)) { this.showReplaceProducts(payload.products, payload.category || payload.query || 'Products'); return; }
+		if (type === 'replace_preview') { this._showReplacePreview(payload); return; }
+		if (type === 'request_address') { this.showAddressForm('Submit address'); this.pushMessage('bot', payload.message || 'Please provide pickup address and phone (or use form).'); return; }
+
+		if (type === 'ask_bank_form' || /please fill your bank details/i.test(text)) { this.pushMessage('bot', text || 'Please fill your bank details.'); this.showBankForm(); return; }
+		if (type === 'ask_qr_form' || /please upload your qr code/i.test(text)) { this.pushMessage('bot', text || 'Please upload your QR code.'); this.showQRForm(); return; }
+		if (type === 'ask_return_reason' || /reason for return/i.test(text)) { this.pushMessage('bot', text || 'Please provide the reason for return.'); this.showReturnReasonForm(); return; }
+
+		if (/select product to replace/i.test(text)) {
+			this.pushMessage('bot', text);
+			const items = this._extractNumberedItems(text);
+			if (items.length) this.showReplaceItemSelection(items);
+			return;
+		}
+
+		if (type === 'bank_form_received' || /bank details received/i.test(text)) { this.pushMessage('bot', payload.message || '✅ Bank details received.'); return; }
+		if (type === 'qr_received' || /qr received/i.test(text)) { this.pushMessage('bot', payload.message || '✅ QR received.'); return; }
+
+		if (['bot', 'agent', 'user'].includes(type)) {
+			// clear typing indicator (if server didn't already), then show message
+			this._clearTypingIndicator();
+			this.pushMessage(type === 'user' ? 'user' : (type === 'bot' ? 'bot' : 'agent'), text, payload.sender);
+			if (/please provide the reason for return|reason for return/i.test(text)) this.awaitingReturnReason = true;
+			return;
+		}
+
+		// default fallback
+		this._clearTypingIndicator();
+		this.pushMessage('bot', text || '[message received]');
+	}
+
+	_extractNumberedItems(text = '') {
+		const lines = text.split(/\r?\n/);
+		const items = [];
+		for (const line of lines) {
+			const m = line.match(/^\s*(\d+)\.\s*(.+?)(?:—|-\s|–|$)/);
+			if (m) items.push({ idx: Number(m[1]), label: m[2].trim(), raw: line.trim() });
+		}
+		return items;
+	}
+
+	/* ------------------ Return / Reason UI ------------------ */
+	showReturnReasonForm() {
+		const existing = document.getElementById('return-reason-card'); if (existing) existing.remove();
+		const div = this.pushCard(`
+			<div style="font-weight:700">📝 Reason for Return</div>
+			<div style="margin-top:6px;color:#555">Choose a reason or type 'Other' (2+ words).</div>
+			<div id="reason-grid" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;"></div>
+			<div id="other-reason-area" style="display:none;margin-top:8px;">
+				<textarea id="other-reason-input" class="input-field" placeholder="Write your reason (2+ words)"></textarea>
+			</div>
+			<div style="display:flex;gap:8px;margin-top:10px;">
+				<button id="submit-return" class="btn-primary" style="padding:8px 12px;border-radius:8px;">Submit</button>
+				<button id="cancel-return" style="padding:8px 12px;border-radius:8px;">Cancel</button>
+			</div>
+		`);
+		if (!div) return;
+		const reasons = ['Wrong product received','Damaged / Defective','Size / Fit issue','Quality not as expected','Missing parts','Ordered by mistake','Other'];
+		const grid = div.querySelector('#reason-grid');
+		reasons.forEach(r => {
+			const chip = document.createElement('button');
+			chip.className = 'reason-chip';
+			chip.innerText = r;
+			chip.onclick = () => {
+				if (r === 'Other') {
+					const area = div.querySelector('#other-reason-area');
+					area.style.display = area.style.display === 'none' ? 'block' : 'none';
+					chip.classList.toggle('selected', area.style.display !== 'none');
+					return;
+				}
+				chip.classList.toggle('selected');
+			};
+			grid.appendChild(chip);
+		});
+
+		div.querySelector('#submit-return').onclick = () => {
+			const selected = Array.from(grid.querySelectorAll('.reason-chip.selected')).map(n => n.innerText);
+			const otherText = (div.querySelector('#other-reason-input') || {}).value || '';
+			let final = '';
+			if (selected.length) final = selected.join(' | ');
+			if (otherText && otherText.trim().length) final = final ? (final + ' | ' + otherText.trim()) : otherText.trim();
+			if (!final || final.split(/\s+/).length < 2) { this.pushMessage('bot', '⚠️ Please select a reason or type at least 2 words for Other.'); return; }
+			this.sendPlainMessage(final);
+			if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+				try { this.ws.send(JSON.stringify({ type: 'return_reason', message: final })); } catch (e) { console.warn(e); }
+			}
+			div.remove();
+			setTimeout(() => { this.pushMessage('bot', '✔️ Reason received. Choose your refund method:'); this.showRefundOptions(); }, 450);
+		};
+		div.querySelector('#cancel-return').onclick = () => { this.pushMessage('bot', 'Return reason cancelled.'); div.remove(); };
+	}
+
+	/* ------------------ Refund options ------------------ */
+	showRefundOptions() {
+		const existing = document.getElementById('refund-method-card'); if (existing) existing.remove();
+		const div = this.pushCard(`
+			<div style="font-weight:700">💰 Choose refund method</div>
+			<div style="margin-top:8px; display:flex; gap:8px;flex-wrap:wrap;">
+				<button class="refund-btn" data-type="bank">🏦 Bank</button>
+				<button class="refund-btn" data-type="qr">📱 QR</button>
+				<button class="refund-btn" data-type="cash">💵 UniPick Cash</button>
+				<button class="refund-btn" data-type="saved">⭐ Saved Method</button>
+			</div>
+		`);
+		if (!div) return;
+		div.id = 'refund-method-card';
+		div.querySelectorAll('.refund-btn').forEach(b => {
+			b.onclick = () => {
+				const t = b.getAttribute('data-type');
+				if (t === 'bank') { this.sendStructured('request_bank_form', ''); this.showBankForm(); }
+				if (t === 'qr') { this.sendStructured('request_qr_form', ''); this.showQRForm(); }
+				if (t === 'cash') { this.pushMessage('user', 'UniPick Cash selected'); this.sendStructured('refund_method', 'wallet'); this.pushMessage('bot', '❓ Are you sure? (yes/no)'); }
+				if (t === 'saved') { this.sendStructured('get_saved_methods', ''); this.pushMessage('bot', 'Requesting saved methods...'); }
+			};
+		});
+	}
+
+	showSavedMethods(methods = []) {
+		const existing = document.getElementById('saved-card'); if (existing) existing.remove();
+		const div = this.pushCard(`<div style="font-weight:700">⭐ Saved Payment Methods</div><div id="saved-list" style="margin-top:8px"></div>`);
+		if (!div) return;
+		div.id = 'saved-card';
+		const cont = div.querySelector('#saved-list');
+		if (!methods || !methods.length) { cont.innerText = 'No saved methods found.'; return; }
+		methods.forEach(m => {
+			const btn = document.createElement('button');
+			btn.className = 'reason-chip';
+			btn.innerText = m.display || (`Method ${m.id}`);
+			btn.onclick = () => { this.pushMessage('user', `Selected saved method: ${m.display || m.id}`); this.sendStructured('use_saved_method', m); div.remove(); };
+			cont.appendChild(btn);
+		});
+	}
+
+	/* ------------------ Bank form ------------------ */
+	showBankForm() {
+		const existing = document.getElementById('bank-card'); if (existing) existing.remove();
+		const banks = ['Nabil Bank Ltd.','NIC Asia Bank Ltd.','Global IME Bank Ltd.','NMB Bank Ltd.','Nepal Bank Ltd.','Rastriya Banijya Bank','Himalayan Bank Ltd.','Nepal Investment Mega Bank Ltd.','Prime Commercial Bank Ltd.'];
+		const options = banks.map(b => `<option value="${this.escapeHtml(b)}">${this.escapeHtml(b)}</option>`).join('');
+		const div = this.pushCard(`
+			<div style="font-weight:700">🏦 Bank Refund Details</div>
+			<div style="margin-top:8px"><select id="bank_name" class="input-field"><option value="">Select bank</option>${options}</select></div>
+			<div style="margin-top:8px"><input id="acc_name" class="input-field" placeholder="Account holder name"></div>
+			<div style="margin-top:8px"><input id="acc_no" class="input-field" placeholder="Account number"></div>
+			<div style="margin-top:8px"><input id="branch" class="input-field" placeholder="Branch / IFSC"></div>
+			<div style="margin-top:8px"><input id="mobile" class="input-field" placeholder="Mobile number"></div>
+			<div style="display:flex;gap:8px;margin-top:10px;"><button id="submit-bank" class="btn-primary">Submit</button><button id="cancel-bank">Cancel</button></div>
+		`);
+		if (!div) return;
+		div.id = 'bank-card';
+		div.querySelector('#submit-bank').onclick = () => {
+			const payload = {
+				bank_name: div.querySelector('#bank_name').value,
+				account_holder: (div.querySelector('#acc_name').value || '').trim(),
+				account_number: (div.querySelector('#acc_no').value || '').trim(),
+				branch_ifsc: (div.querySelector('#branch').value || '').trim(),
+				phone_number: (div.querySelector('#mobile').value || '').trim()
+			};
+			if (!payload.bank_name) { this.pushMessage('bot', '⚠️ Please select a bank'); return; }
+			if (!payload.account_holder || payload.account_holder.length < 2) { this.pushMessage('bot', '⚠️ Invalid account name'); return; }
+			if (!payload.account_number || payload.account_number.length < 5) { this.pushMessage('bot', '⚠️ Invalid account number'); return; }
+			this.sendStructured('bank_form', payload);
+			this.pushMessage('user', `Bank: ${payload.bank_name}\nName: ${payload.account_holder}\nAcc: ${payload.account_number}`);
+			div.remove();
+		};
+		div.querySelector('#cancel-bank').onclick = () => { this.pushMessage('bot','Bank form cancelled.'); div.remove(); };
+	}
+
+	/* ------------------ QR upload ------------------ */
+	showQRForm() {
+		const existing = document.getElementById('qr-card'); if (existing) existing.remove();
+		const div = this.pushCard(`
+			<div style="font-weight:700">📱 Upload QR Code</div>
+			<div style="margin-top:8px"><input type="file" id="qrFile" accept="image/*"></div>
+			<div style="display:flex;gap:8px;margin-top:8px;"><button id="uploadQR" class="btn-primary">Upload</button><button id="cancelQR">Cancel</button></div>
+			<div id="qr-preview" style="margin-top:8px;display:none;"></div>
+		`);
+		if (!div) return;
+		div.id = 'qr-card';
+		div.querySelector('#uploadQR').onclick = () => {
+			const f = div.querySelector('#qrFile').files[0];
+			if (!f) { this.pushMessage('bot','⚠️ No file selected.'); return; }
+			if (f.size > 2 * 1024 * 1024) { this.pushMessage('bot','⚠️ File too large (max 2MB).'); return; }
+			const reader = new FileReader();
+			reader.onload = (ev) => {
+				const base64 = ev.target.result;
+				const prev = div.querySelector('#qr-preview');
+				prev.style.display = 'block';
+				prev.innerHTML = `<img src="${base64}" style="max-width:100%;border-radius:10px;">`;
+				this.sendStructured('qr_upload', { base64 });
+				this.pushMessage('user', 'QR image uploaded.');
+				div.remove();
+			};
+			reader.readAsDataURL(f);
+		};
+		div.querySelector('#cancelQR').onclick = () => { this.pushMessage('bot','QR upload cancelled.'); div.remove(); };
+	}
+
+	/* ------------------ Replace helpers ------------------ */
+	showReplaceItemSelection(items = []) {
+		const existing = document.getElementById('replace-items-card'); if (existing) existing.remove();
+		const htmlItems = items.map(it => `<button class="replace-item-btn" data-idx="${it.idx}">${this.escapeHtml(it.idx + '. ' + it.label)}</button>`).join('');
+		const div = this.pushCard(`<div style="font-weight:700">🔁 Select product to replace</div><div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">${htmlItems}</div>`);
+		if (!div) return;
+		div.id = 'replace-items-card';
+		div.querySelectorAll('.replace-item-btn').forEach(btn => {
+			btn.onclick = () => { const idx = btn.getAttribute('data-idx'); this.sendPlainMessage(String(idx)); div.remove(); };
+		});
+	}
+
+	showReplaceCategories(categories = []) {
+		const existing = document.getElementById('replace-cats-card'); if (existing) existing.remove();
+		const buttons = categories.map(c => `<button class="cat-btn" data-id="${this.escapeHtml(c.id)}">${this.escapeHtml(c.name)}</button>`).join('');
+		const div = this.pushCard(`
+			<div style="font-weight:700">📂 Choose Category</div>
+			<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;">${buttons}</div>
+			<div style="margin-top:8px"><input id="replace-search" class="input-field" placeholder="Search products (type 'search <term>')"></div>
+			<div style="display:flex;gap:8px;margin-top:8px;"><button id="replace-search-btn" class="btn-primary">Search</button></div>
+		`);
+		if (!div) return;
+		div.id = 'replace-cats-card';
+		div.querySelectorAll('.cat-btn').forEach(b => { b.onclick = () => { const id = b.getAttribute('data-id'); this.sendPlainMessage(String(id)); div.remove(); }; });
+		const btn = div.querySelector('#replace-search-btn');
+		if (btn) {
+			btn.onclick = () => {
+				const q = (div.querySelector('#replace-search').value || '').trim();
+				if (!q) { this.pushMessage('bot', '⚠️ Enter search term'); return; }
+				this.sendPlainMessage('search ' + q);
+				div.remove();
+			};
+		}
+	}
+
+	/**
+	 * showReplaceProducts: renders a responsive 2-column grid
+	 */
+	showReplaceProducts(products = [], title = 'Products') {
+		const existing = document.getElementById('replace-prods-card'); if (existing) existing.remove();
+		const tileHtml = (products || []).map(p => {
+			const img = p.image ? `<div style="width:100%;height:140px;background:#fafafa;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;"><img src="${this.escapeHtml(p.image)}" alt="${this.escapeHtml(p.name)}" style="max-width:100%;max-height:100%;"></div>` : `<div style="width:100%;height:140px;background:#f1f1f1;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#888;">No image</div>`;
+			return `
+				<div class="rp-tile" data-id="${this.escapeHtml(p.id)}" style="box-sizing:border-box;width:calc(50% - 8px);background:#fff;border:1px solid #e6e6e6;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;">
+					${img}
+					<div style="flex:1;min-height:44px;">
+						<div style="font-weight:600;font-size:14px;">${this.escapeHtml(p.name)}</div>
+						<div style="font-size:13px;color:#666;margin-top:4px;">Rs.${this.escapeHtml(String(p.price))}</div>
+					</div>
+					<div style="display:flex;justify-content:space-between;align-items:center;">
+						<button class="select-prod-small btn-primary" style="padding:6px 10px;border-radius:8px;">Select</button>
+						<button class="view-prod btn-link" style="padding:4px 8px;border-radius:8px;">View</button>
+					</div>
+				</div>
+			`;
+		}).join('');
+
+		const gridWrapper = `
+			<div style="font-weight:700;margin-bottom:8px;">${this.escapeHtml(title)}</div>
+			<div id="rp-grid" style="display:flex;flex-wrap:wrap;gap:16px;">${tileHtml}</div>
+			<div style="margin-top:8px;font-size:13px;color:#666;">Select a product to replace the selected item.</div>
+		`;
+
+		const div = this.pushCard(gridWrapper);
+		if (!div) return;
+		div.id = 'replace-prods-card';
+
+		// attach listeners (safe)
+		const tiles = div.querySelectorAll('.rp-tile');
+		tiles.forEach(t => {
+			const pid = t.getAttribute('data-id');
+			const selectBtn = t.querySelector('.select-prod-small');
+			const viewBtn = t.querySelector('.view-prod');
+
+			if (selectBtn) selectBtn.onclick = () => { this.sendPlainMessage(String(pid)); div.remove(); };
+
+			if (viewBtn) viewBtn.onclick = () => {
+				const tileInfo = (products || []).find(pp => String(pp.id) === String(pid));
+				if (tileInfo) {
+					const previewHtml = `
+						<div style="display:flex;gap:10px;align-items:flex-start;">
+							<div style="width:120px;height:120px;flex-shrink:0;overflow:hidden;border-radius:8px;background:#fafafa;">
+								${tileInfo.image ? `<img src="${this.escapeHtml(tileInfo.image)}" style="width:100%;height:100%;object-fit:cover;">` : ''}
+							</div>
+							<div style="flex:1;">
+								<div style="font-weight:700">${this.escapeHtml(tileInfo.name)}</div>
+								<div style="color:#666;margin-top:6px;">Rs.${this.escapeHtml(String(tileInfo.price))}</div>
+								<div style="margin-top:10px;"><button class="select-from-preview btn-primary" style="padding:6px 10px;border-radius:8px;">Select this</button></div>
+							</div>
+						</div>
+					`;
+					const previewCard = this.pushCard(previewHtml);
+					const selBtn = previewCard.querySelector('.select-from-preview');
+					if (selBtn) selBtn.onclick = () => { this.sendPlainMessage(String(pid)); previewCard.remove(); div.remove(); };
+				}
+			};
+		});
+	}
+
+	/* showAddressForm: structured + fallback text (unchanged) */
+	showAddressForm(onSubmitLabel = 'Submit address') {
+		const existing = document.getElementById('address-card'); if (existing) existing.remove();
+		const html = `
+			<form id="address-form" style="display:flex;flex-direction:column;gap:12px;padding:12px;">
+				<h4 style="margin:0;font-weight:700;font-size:16px;">📍 Pickup Address</h4>
+				<div style="display:flex;flex-direction:column;gap:4px;">
+					<label style="font-size:13px;font-weight:600;">Full Address</label>
+					<textarea id="addr-text" class="input-field" placeholder="House no / Street / Area / City / Pincode..." style="padding:10px;border-radius:8px;border:1px solid #bbb;min-height:80px;resize:vertical;"></textarea>
+				</div>
+				<div style="display:flex;flex-direction:column;gap:4px;">
+					<label style="font-size:13px;font-weight:600;">Contact Phone</label>
+					<input id="addr-phone" class="input-field" placeholder="Enter phone number" style="padding:10px;border-radius:8px;border:1px solid #bbb;">
+				</div>
+				<div style="display:flex;gap:8px;margin-top:4px;">
+					<button type="submit" id="submit-address" class="btn-primary" style="padding:10px 15px;border-radius:8px;font-weight:600;">${onSubmitLabel}</button>
+					<button type="button" id="cancel-address" style="padding:10px 15px;border-radius:8px;">Cancel</button>
+				</div>
+			</form>
+		`;
+		const div = this.pushCard(html);
+		if (!div) return;
+		div.id = 'address-card';
+		
+		const formEl = div.querySelector('#address-form');
+		formEl.onsubmit = (e) => {
+			e.preventDefault();
+			const payload = {
+				address: (div.querySelector('#addr-text').value || '').trim(),
+				phone: (div.querySelector('#addr-phone').value || '').trim()
+			};
+			if (!payload.address || payload.address.length < 10) { this.pushMessage('bot', '⚠️ Please enter a detailed address.'); return; }
+			if (!payload.phone || payload.phone.length < 7) { this.pushMessage('bot', '⚠️ Invalid phone number.'); return; }
+			
+			this.sendStructured('address_form', payload);
+			this.pushMessage('user', `Pickup Address:\n${payload.address}\nPhone: ${payload.phone}`);
+			div.remove();
+		};
+		div.querySelector('#cancel-address').onclick = () => { this.pushMessage('bot','Address form cancelled.'); div.remove(); };
+	}
+}
+
+// Global initialization of the chat widget
+document.addEventListener('DOMContentLoaded', function() {
+    // Only initialize the chat object once the DOM is ready
+    window.unipickChatInstance = new UniPickChat({
+        wsPath: '/ws/support/chat/' // Use your actual WebSocket path
+    });
+});
+</script>
+
+
+{% endblock %}
