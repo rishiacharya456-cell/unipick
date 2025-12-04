@@ -1,76 +1,208 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Login - UNI PICK</title>
-  
-  
-  <link rel="stylesheet" href="{% static 'css/auth-style.css' %}?v={{ now|date:'U' }}" />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Login - UniPick</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* DEFAULT: MOBILE VIEW BACKGROUND */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: url("{% static 'images/loginpage.png' %}") no-repeat center center/cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    transition: .4s;
+}
+
+/* DESKTOP VIEW BACKGROUND */
+@media (min-width: 900px) {
+    body {
+        background: url("{% static 'images/frontbg.png' %}") no-repeat center center/cover;
+    }
+}
+
+/* DARK MODE */
+body.dark {
+    background: #000 !important;
+}
+
+/* 3D FLOATING CARD */
+.container {
+    width: 92%;
+    max-width: 1000px;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(14px);
+    border-radius: 28px;
+    box-shadow: 0 35px 80px rgba(0,0,0,0.25);
+    display: flex;
+    overflow: hidden;
+    transform: translateY(0);
+    animation: floatCard 4s ease-in-out infinite;
+    transition: .4s;
+}
+
+@keyframes floatCard {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0); }
+}
+
+/* RIGHT PANEL */
+.right-panel {
+    flex: 1;
+    padding: 60px 50px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.logo {
+    width: 130px;
+    margin: 0 auto 15px auto;
+}
+
+.main-title {
+    font-size: 35px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ff7b00, #ffae42);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #6a6a6a;
+    margin-bottom: 25px;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 18px;
+    border: 1.3px solid #ffd9c0;
+    border-radius: 14px;
+    background: #fff7f2;
+    font-size: 15px;
+    transition: .25s;
+}
+
+input:focus {
+    border-color: #ff8a29;
+    box-shadow: 0 0 12px rgba(255,138,41,0.35);
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #ff7b00, #ff5500);
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    color: white;
+    font-weight: 700;
+    font-size: 17px;
+    box-shadow: 0 8px 22px rgba(255,94,0,0.45);
+    transition: .25s;
+}
+
+button:hover {
+    transform: scale(1.04);
+    box-shadow: 0 12px 30px rgba(255,94,0,0.6);
+}
+
+.links a {
+    color: #ff7b00;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+@media(max-width: 900px) {
+    .container { flex-direction: column; }
+    .right-panel { order: 1; padding: 40px 25px; }
+}
+
+.toggle-btn {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    background: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+</style>
+
 </head>
+
 <body>
 
-  <div class="split-container">
-    <!-- Left Side -->
-    <div class="left-panel">
-      <div class="overlay-text">
-        <h1>Welcome to UNI PICK</h1>
-        <p>"UNI PICK — गाउँदेखि सहरसम्म, सबैको रोजाइ।"</p>
-        <img src="{% static 'images/loginpage.png' %}" alt="loginpage" class="left-illustration"/>
-        <p>Your everyday online store. Fast. Local. Trusted.</p>
-      </div>
-    </div>
+<button class="toggle-btn" onclick="toggleDarkMode()">🌓 Mode</button>
 
-    <!-- Right Side (Login Form) -->
+<div class="container">
+
     <div class="right-panel">
-      <img src="{% static 'images/LogoUni.png' %}" alt="UNI PICK Logo" class="logo" />
-      <h2>Login to Your Account</h2>
 
-      <!-- Display error messages -->
-      {% if messages %}
-        <ul class="messages">
-          {% for message in messages %}
-            <li class="{{ message.tags }}">{{ message }}</li>
-          {% endfor %}
+        <img src="{% static 'images/LogoUni.png' %}" class="logo">
+
+        <div class="main-title">UniPick Login</div>
+        <div class="subtitle">Access your trusted Nepali online store</div>
+
+        {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li style="color:red; margin-bottom:12px;">{{ message }}</li>
+            {% endfor %}
         </ul>
-      {% endif %}
+        {% endif %}
 
-      <!-- Login Form -->
-      <form method="POST" action="{% url 'shop:login' %}">
-        {% csrf_token %}
-        <input type="text" name="phone" placeholder="📱 Phone Number" required />
-        <input type="password" name="password" id="login-pass" placeholder="🔒 Password" required />
+        <form method="POST" action="{% url 'shop:login' %}">
+            {% csrf_token %}
+            <input type="text" name="phone" placeholder="📱 Phone / Email" required>
+            <input type="password" name="password" id="login-pass" placeholder="🔒 Password" required>
 
-        <label>
-          <input type="checkbox" onclick="togglePassword('login-pass')" />
-          Show Password
-        </label>
+            <label style="font-size:14px; display:flex; align-items:center; margin-bottom:12px;">
+                <input type="checkbox" onclick="togglePassword()" style="margin-right:7px;"> Show Password
+            </label>
 
-        <button type="submit">Login</button>
+            <button type="submit">Login</button>
+            <div class="links" style="margin-top:20px;">
+    <a href="{% url 'shop:forgot_password' %}">Forgot Password?</a>
 
-        <div class="links">
-          <div style="display: flex; justify-content: space-between; flex-wrap: wrap;">
-            <a href="#">Forgot Password?</a>
-            <a href="{% url 'shop:signup' %}">New to UNI PICK? Sign Up</a>
-            <!-- 🚴 Rider Join/Login Link -->
-            <a href="{% url 'shop:rider' %}" style="color:#4A57E6; font-weight:600;">🚴 Join as Rider</a>
-          </div>
-          <div style="margin-top: 10px; text-align: center;">
-            <a href="{% url 'shop:admin' %}" style="color: #c94f7c;">🔐 Admin Login</a>
-          </div>
-        </div>
-      </form>
+    <a href="{% url 'shop:signup' %}">Create Account</a>
+</div>
+
+            <div class="links" style="margin-top:15px;">
+                <a href="{% url 'shop:rider' %}">🚴 Join as Rider</a><br>
+                <a href="{% url 'shop:admin' %}" style="color:#a00000;">🔐 Admin Login</a>
+            </div>
+
+        </form>
+
     </div>
-  </div>
 
-  <script>
-    function togglePassword(id) {
-      const field = document.getElementById(id);
-      field.type = field.type === 'password' ? 'text' : 'password';
-    }
-  </script>
+</div>
+
+<script>
+function togglePassword() {
+    const field = document.getElementById("login-pass");
+    field.type = field.type === "password" ? "text" : "password";
+}
+
+function toggleDarkMode() {
+    document.body.classList.toggle("dark");
+}
+</script>
+
 </body>
 </html>

@@ -4,6 +4,9 @@ from django.urls import path, include
 from . import views_auth
 from . import views_totp
 from django.contrib import admin
+from .views import reverse_geocode
+from . import views  
+
 
 
 
@@ -35,6 +38,17 @@ urlpatterns = [
     path('Rings/', views.Rings, name='Rings'),
     path('personalized/', views.personalized, name='personalized'),
     path('Nosepin/', views.Nosepin, name='Nosepin'),
+    
+    
+    
+    
+
+  # ---- Forgot Password Routes ----
+path("forgot-password/", views.forgot_password_page, name="forgot_password"),
+path("forgot-password/send-otp/", views.send_reset_otp, name="forgot_password_send_otp"),
+path("forgot-password/verify-otp/", views.verify_reset_otp, name="forgot_password_verify_otp"),
+path("forgot-password/reset/", views.reset_password, name="forgot_password_reset"),
+
 
 
 
@@ -46,11 +60,17 @@ urlpatterns = [
     path('add-to-cart/<int:product_id>/', views.add_to_cart, name='add_to_cart'),
      path('remove-from-cart/<int:product_id>/', views.remove_from_cart, name='remove_from_cart'),
     path('cart/update/', views.update_cart, name='update_cart'),
+   # Authentication pages
+path("signup/", views.signup, name="signup"),
+path("send_otp_signup/", views.send_otp_signup, name="send_otp_signup"),
+path("verify_otp_signup/", views.verify_otp_signup, name="verify_otp_signup"),
+path("check_user_exists/", views.check_user_exists, name="check_user_exists"),
+path("api/reverse-geocode/", views.reverse_geocode, name="reverse_geocode"),
 
-    # Authentication pages
-    path('signup/', views.signup, name='signup'),
-    path('send_otp_signup/', views.send_otp_signup, name='send_otp'),
-    path('verify_otp/', views.verify_otp_signup, name='verify_otp'),
+
+
+
+
 
 
     # Admin page

@@ -5,46 +5,220 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Send OTP - UNI PICK</title>
 
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f7f7f7;
+    }
+
+    .split-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* LEFT SIDE */
+    .left-panel {
+      flex: 1;
+      background: linear-gradient(135deg, #6c47ff, #8f63ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      color: white;
+      text-align: center;
+    }
+
+    .left-panel h1 {
+      font-size: 40px;
+      font-weight: 700;
+    }
+
+    .left-panel p {
+      margin-top: 10px;
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .left-illustration {
+      width: 90%;
+      margin-top: 30px;
+    }
+
+    /* RIGHT SIDE */
+    .right-panel {
+      flex: 1;
+      background: white;
+      padding: 50px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .right-panel h2 {
+      font-size: 28px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .label-head {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #444;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      transition: 0.3s ease;
+    }
+
+    .input-box:focus {
+      border-color: #7b4fff;
+      box-shadow: 0 0 5px rgba(123, 79, 255, 0.5);
+      outline: none;
+    }
+
+    .divider {
+      text-align: center;
+      margin: 15px 0;
+      font-weight: 600;
+      color: #666;
+      letter-spacing: 1px;
+    }
+
+    .phone-input-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .country-code {
+      background: #eee;
+      padding: 12px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .phone-input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      transition: 0.3s ease;
+    }
+
+    .phone-input:focus {
+      border-color: #7b4fff;
+      box-shadow: 0 0 5px rgba(123, 79, 255, 0.5);
+      outline: none;
+    }
+
+    .otp-btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 25px;
+      background: #7b4fff;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    .otp-btn:hover {
+      background: #6538ff;
+    }
+
+    .message {
+      margin-top: 15px;
+      padding: 12px;
+      background: #e8e2ff;
+      border-left: 4px solid #7b4fff;
+      border-radius: 6px;
+      color: #4d3abf;
+      font-weight: 500;
+    }
+
+    /* MOBILE RESPONSIVE */
+    @media (max-width: 768px) {
+      .split-container {
+        flex-direction: column;
+      }
+
+      .left-panel {
+        height: 40vh;
+      }
+
+      .right-panel {
+        height: auto;
+      }
+    }
+  </style>
+
   {% load static %}
-  <link rel="stylesheet" href="{% static 'css/auth-style.css' %}" />
 </head>
 <body>
   <div class="split-container">
 
-    <!-- Left Side -->
+    <!-- LEFT SIDE -->
     <div class="left-panel">
-      <div class="overlay-text">
+      <div>
         <h1>OTP Verification</h1>
-        <p>Please enter your phone number to receive an OTP for registration.</p>
+        <p>Please enter your Email or Phone number to receive an OTP.</p>
         <img src="{% static 'images/signup.png' %}" alt="Signup Illustration" class="left-illustration" />
       </div>
     </div>
 
-    <!-- Right Side -->
+    <!-- RIGHT SIDE -->
     <div class="right-panel">
-      <h2>Enter Your Phone Number</h2>
-      
-      <!-- Corrected form action -->
+      <h2>Enter Details To Get OTP</h2>
+
       <form method="POST" action="{% url 'send_otp' %}">
         {% csrf_token %}
+
+        <!-- EMAIL FIRST PRIORITY -->
+        <label class="label-head">Email (Preferred)</label>
+        <input 
+          type="email"
+          name="email"
+          placeholder="Enter your email"
+          class="input-box"
+        />
+
+        <div class="divider">OR</div>
+
+        <!-- PHONE SECOND PRIORITY -->
+        <label class="label-head">Phone Number</label>
 
         <div class="phone-input-container">
           <span class="country-code">+977</span>
           <input 
             type="text"
-            placeholder="Enter phone number after +977"
+            placeholder="Enter phone number"
             name="phone"
             id="phone"
-            maxlength="14"
-            required
+            maxlength="10"
+            class="phone-input"
             oninput="validatePhoneNumber()"
           />
         </div>
 
-        <button type="submit">Send OTP</button>
+        <button type="submit" class="otp-btn">Send OTP</button>
       </form>
 
-      <!-- Messages -->
+      <!-- Django Messages -->
       <div>
         {% if messages %}
           {% for message in messages %}
@@ -53,19 +227,15 @@
         {% endif %}
       </div>
     </div>
+
   </div>
 
   <script>
     function validatePhoneNumber() {
       const phoneInput = document.getElementById('phone');
-      let phoneValue = phoneInput.value;
-
-      if (!phoneValue.startsWith('+977')) {
-        phoneInput.value = '+977';
-      }
-
-      if (phoneValue.length > 14) {
-        phoneInput.value = phoneValue.substring(0, 14);
+      phoneInput.value = phoneInput.value.replace(/[^0-9]/g, '');
+      if (phoneInput.value.length > 10) {
+        phoneInput.value = phoneInput.value.slice(0, 10);
       }
     }
   </script>

@@ -8,6 +8,9 @@ FACE_API_KEY = os.getenv("FACE_API_KEY")
 FACE_API_SECRET = os.getenv("FACE_API_SECRET")
 FACIAL_API_URL = os.getenv("FACIAL_API_URL")
 
+GOOGLE_API_KEY = "AIzaSyBoRC1pBimJM-WSP9v-ytvlFqOHpdhHtaA"
+
+
 
 # Base directory for the project
 BASE_DIR = Path(__file__).resolve().parent.parent

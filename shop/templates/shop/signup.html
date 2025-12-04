@@ -1,221 +1,415 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Sign Up - UNI PICK</title>
+  <title>Sign Up - UniPick</title>
 
-  <!-- Load Static Files for Django -->
-  {% load static %}
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="{% static 'css/auth-style.css' %}?v={{ now|date:'U' }}" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    body { background-image: url("{% static 'images/loginpage.png' %}"); }
+
+    @media (min-width: 769px) {
+      body { background-image: url("{% static 'images/frontbg.png' %}"); }
+    }
+
+    .box-wrapper {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.48);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+      animation: fadeIn 0.6s ease;
+      box-sizing: border-box;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo { display: block; margin: 0 auto 8px; width: 80px; }
+
+    h2 {
+      text-align: center;
+      margin: 8px 0 4px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #ff6600;
+    }
+
+    .tagline {
+      text-align: center;
+      font-size: 13px;
+      color: #5a5a5a;
+      margin-bottom: 16px;
+    }
+
+    .input-field, .input-phone {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #e6e6e6;
+      font-size: 14px;
+      margin-bottom: 6px;
+      background: #ffffffd9;
+      transition: 0.18s;
+      box-sizing: border-box;
+    }
+
+    .input-field:focus, .input-phone:focus {
+      border-color: #ff8abb;
+      box-shadow: 0 0 8px rgba(255, 125, 175, 0.18);
+      outline: none;
+    }
+
+    .phone-wrapper {
+      display: flex;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      border: 1.5px solid #e6e6e6;
+      background: #fff;
+    }
+
+    .phone-code {
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fafafa;
+      border-right: 1px solid #eee;
+      font-weight: 600;
+    }
+
+    .msg-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; min-height:20px; }
+    .error-msg {
+      color: #d00000;
+      font-size: 13px;
+      display:none;
+    }
+    .success-msg {
+      color: #0a8f33;
+      font-size: 13px;
+      display:none;
+    }
+    .success-msg .tick { font-weight:700; }
+
+    .location-btn, .submit-btn {
+      width: 100%;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.18s;
+    }
+    .location-btn { background: #27ae60; color: white; }
+    .location-btn:hover { background: #1e8f52; }
+
+    .submit-btn {
+      background: linear-gradient(135deg,#ff7b00,#ff4d00);
+      color: white;
+      box-shadow: 0 6px 20px rgba(255,80,20,0.18);
+    }
+    .submit-btn[disabled] { background:#f2b48f; cursor:not-allowed; box-shadow:none; }
+
+    .show-pass { margin-top: 8px; font-size: 13px; display:flex; gap:8px; align-items:center; }
+
+    .links { text-align:center; margin-top:12px; font-size:14px; }
+    .links a { color:#ff6600; font-weight:600; text-decoration:none; }
+
+    .muted { font-size:12px; color:#7a7a7a; margin-top:6px;}
+  </style>
 </head>
+
 <body>
-  <div class="split-container">
-    <!-- Left Side -->
-    <div class="left-panel">
-      <div class="overlay-text">
-        <h1>Join the UNI PICK Family</h1>
-        <p>नेपाली जिवनशैलीका लागि एक मात्र रोजाइ – UNI PICK!</p>
-        <img src="{% static 'images/signup.png' %}" alt="Signup Illustration" class="left-illustration" />
-        <p>"घरमै बसेर किनमेल, अब नेपाली स्टाइलमा।" – UNI PICK !</p>
-      </div>
+
+<div class="box-wrapper">
+
+  <img src="{% static 'images/LogoUni.png' %}" class="logo" alt="UniPick">
+
+  <h2>Create Your UniPick Account</h2>
+  <p class="tagline">"विश्वसनीय सेवा, नेपालीपनको साथ।"</p>
+
+  <form method="POST" action="{% url 'shop:signup' %}" id="signupForm">
+    {% csrf_token %}
+
+    <input type="text" name="name" id="name" class="input-field" placeholder="👤 Full Name" required>
+
+    <div class="phone-wrapper">
+      <span class="phone-code">
+        <img src="{% static 'images/nepal.jpg' %}" width="20" alt="NP"> +977
+      </span>
+      <input type="text" name="phone" id="phone" maxlength="10" class="input-phone" placeholder="Mobile Number" required>
+    </div>
+    <div class="msg-row">
+      <div id="phone-msg" class="error-msg" aria-live="polite"></div>
+      <div id="phone-success" class="success-msg" aria-live="polite"><span class="tick">✓</span> <span id="phone-success-text"></span></div>
     </div>
 
-    <!-- Right Side (Signup Form) -->
-    <div class="right-panel">
-      <h2>Create an Account</h2>
-
-      <!-- Signup Form -->
-      <form method="POST" action="{% url 'shop:send_otp' %}" id="signup-form" onsubmit="return validateForm(event)">
-        {% csrf_token %}
-        
-        <!-- Name Field -->
-        <input type="text" placeholder="👤 Name" name="name" required />
-        
-        <!-- Phone number input with Flag icon and +977 inside the box -->
-        <div class="phone-input-container">
-          <span class="country-code">
-             <img src="{% static 'images/nepal.jpg' %}" alt="Nepal Flag" class="country-flag" />
-            <span>+977</span>
-          </span>
-          <input 
-            type="text" 
-            placeholder="Enter phone number" 
-            name="phone" 
-            id="phone" 
-            maxlength="10" 
-            required 
-            class="phone-input" 
-            oninput="validatePhoneNumber()" />
-        </div>
-        
-        <!-- Email Field -->
-        <input type="email" placeholder="📧 Email" name="email" id="email" required />
-        
-        <!-- Address Field -->
-        <textarea placeholder="✍️ Address" rows="3" name="address" id="addressField" readonly></textarea>
-        
-        <!-- Button to Get Live Location -->
-        <button type="button" id="getLocationBtn" onclick="getLiveLocation()">Get Live Location</button>
-        
-        <!-- Password Fields -->
-        <input type="password" id="signup-pass" placeholder="🔒 Password" name="password" required oninput="validatePassword()" />
-        <input type="password" id="signup-confirm" placeholder="🔒 Confirm Password" name="confirm_password" required oninput="validatePassword()" />
-        
-        <label>
-          <input type="checkbox" onclick="togglePassword('signup-pass'); togglePassword('signup-confirm');" />
-          Show Passwords
-        </label>
-
-        <!-- Password Strength Feedback -->
-        <div id="password-error"></div>
-
-        <!-- Submit Button -->
-        <button type="submit" id="submit-button">Submit</button>
-      </form>
-
-      <!-- Display success or error messages -->
-      <div>
-        {% if messages %}
-          {% for message in messages %}
-            <div class="message">{{ message }}</div>
-          {% endfor %}
-        {% endif %}
-      </div>
-
-      <!-- OTP Section (Initially Hidden) -->
-      <div id="otp-section" style="display: none;">
-        <h3>An OTP has been sent to your email. Please enter it below to verify your account.</h3>
-        <form method="POST" action="{% url 'shop:verify_otp' %}">
-          {% csrf_token %}
-          <input type="text" placeholder="Enter OTP" name="otp" required />
-          <button type="submit">Verify OTP</button>
-        </form>
-      </div>
+    <input type="email" name="email" id="email" class="input-field" placeholder="📧 Email Address" required>
+    <div class="msg-row">
+      <div id="email-msg" class="error-msg" aria-live="polite"></div>
+      <div id="email-success" class="success-msg" aria-live="polite"><span class="tick">✓</span> <span id="email-success-text"></span></div>
     </div>
+
+    <textarea name="address" id="addressField" class="input-field" placeholder="📍 Address (auto-detected)" rows="3" readonly></textarea>
+    <button type="button" class="location-btn" id="locBtn">📌 Fetch Live Location</button>
+    <div class="muted" id="loc-status"></div>
+
+    <input type="password" name="password" id="p1" class="input-field" placeholder="🔒 Password" required>
+    <input type="password" name="confirm_password" id="p2" class="input-field" placeholder="🔒 Confirm Password" required>
+
+    <label class="show-pass">
+      <input type="checkbox" id="showPass"> Show Password
+    </label>
+
+    <div class="msg-row">
+      <div id="password-msg" class="error-msg" aria-live="polite"></div>
+      <div id="password-success" class="success-msg" aria-live="polite">✓ Passwords match</div>
+    </div>
+
+    <button type="submit" id="submitBtn" class="submit-btn" disabled>Create Account</button>
+  </form>
+
+  <div class="links">
+    Already have an account? <a href="{% url 'shop:login' %}">Login</a>
   </div>
 
+</div>
+
+
+
 <script>
-  // Function to validate phone number input
-  function validatePhoneNumber() {
-    const phoneInput = document.getElementById('phone');
-    let phoneValue = phoneInput.value;
 
-    // Ensure the phone number starts with 10 digits, without +977
-    if (phoneValue.length > 10) {
-      phoneInput.value = phoneValue.substring(0, 10); // Limit input to 10 digits
-    }
-  }
+function debounce(fn, delay = 400) {
+    let t;
+    return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), delay);
+    };
+}
 
-  // Function to validate password strength
-  function validatePassword() {
-    const passwordInput = document.getElementById('signup-pass');
-    const confirmPasswordInput = document.getElementById('signup-confirm');
-    const passwordError = document.getElementById('password-error');
-    
-    const password = passwordInput.value;
-    const confirmPassword = confirmPasswordInput.value;
+/* STATE */
+let phoneAvailable = false;
+let emailAvailable = false;
+let passwordsMatch = false;
 
-    // Regular expression for password validation (min 8 chars, 1 lowercase, 1 uppercase, 1 number, 1 special char)
-    const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+/* ELEMENTS */
+const phoneInput = document.getElementById("phone");
+const emailInput = document.getElementById("email");
+const p1 = document.getElementById("p1");
+const p2 = document.getElementById("p2");
+const submitBtn = document.getElementById("submitBtn");
 
-    // Password strength check
-    if (!regex.test(password)) {
-      passwordError.textContent = 'Password must be at least 8 characters long, include an uppercase letter, a lowercase letter, a number, and a special character.';
-      passwordError.style.color = 'red';
+/* ENABLE SUBMIT ONLY WHEN:
+   - name filled
+   - password ok
+   - phoneAvailable OR emailAvailable
+*/
+function updateSubmitState() {
+    const nameFilled = document.getElementById("name").value.trim().length > 1;
+    const addressFilled = document.getElementById("addressField").value.trim().length > 0;
+
+    if ((phoneAvailable || emailAvailable) && passwordsMatch && nameFilled && addressFilled) {
+        submitBtn.disabled = false;
     } else {
-      passwordError.textContent = 'Password is strong!';
-      passwordError.style.color = 'green';
+        submitBtn.disabled = true;
+    }
+}
+
+/* FETCH WRAPPER */
+async function safeFetchJson(url) {
+    try {
+        const res = await fetch(url, { credentials: "same-origin" });
+        if (!res.ok) return { error: "HTTP " + res.status };
+        return { data: await res.json() };
+    } catch (e) {
+        return { error: e.message };
+    }
+}
+
+/* LIVE CHECK (PHONE / EMAIL) */
+async function checkExists(type, value) {
+    const msg = document.getElementById(`${type}-msg`);
+    const ok = document.getElementById(`${type}-success`);
+    const okText = document.getElementById(`${type}-success-text`);
+
+    if (!value) return;
+
+    const { data, error } = await safeFetchJson(`/check_user_exists/?${type}=${value}`);
+
+    if (error) {
+        msg.style.display = "block";
+        msg.textContent = "Server error";
+        ok.style.display = "none";
+        if (type === "phone") phoneAvailable = false;
+        if (type === "email") emailAvailable = false;
+        updateSubmitState();
+        return;
     }
 
-    // Confirm password check
-    if (password !== confirmPassword) {
-      passwordError.textContent = 'Passwords do not match.';
-      passwordError.style.color = 'red';
-    } else if (regex.test(password)) {
-      passwordError.textContent = 'Passwords match and are strong!';
-      passwordError.style.color = 'green';
-    }
-  }
-
-  // Example of how to call the validation on form submission
-  function validateForm(event) {
-    const passwordInput = document.getElementById('signup-pass');
-    const confirmPasswordInput = document.getElementById('signup-confirm');
-
-    // If password is empty or not valid, prevent form submission
-    if (passwordInput.value === '' || confirmPasswordInput.value === '') {
-      alert('Please enter and confirm your password.');
-      event.preventDefault();
-      return false;
+    if (data.exists) {
+        msg.style.display = "block";
+        msg.textContent = type === "phone" ? "Phone already registered." : "Email already registered.";
+        ok.style.display = "none";
+        if (type === "phone") phoneAvailable = false;
+        if (type === "email") emailAvailable = false;
+    } else {
+        msg.style.display = "none";
+        ok.style.display = "block";
+        okText.textContent = type === "phone" ? "Phone available" : "Email available";
+        if (type === "phone") phoneAvailable = true;
+        if (type === "email") emailAvailable = true;
     }
 
-    // Trigger password validation
-    validatePassword();
+    updateSubmitState();
+}
 
-    // If password is not strong or does not match, prevent form submission
-    if (document.getElementById('password-error').style.color === 'red') {
-      event.preventDefault();
-      return false;
+/* PHONE CHECK */
+phoneInput.addEventListener(
+    "input",
+    debounce(() => {
+        const v = phoneInput.value.trim();
+        if (v.length === 10 && /^\d{10}$/.test(v)) {
+            checkExists("phone", v);
+        } else {
+            document.getElementById("phone-msg").style.display = "none";
+            document.getElementById("phone-success").style.display = "none";
+            phoneAvailable = false;
+            updateSubmitState();
+        }
+    })
+);
+
+/* EMAIL CHECK */
+emailInput.addEventListener(
+    "input",
+    debounce(() => {
+        const v = emailInput.value.trim();
+        if (v.includes("@") && v.length > 4) {
+            checkExists("email", v);
+        } else {
+            document.getElementById("email-msg").style.display = "none";
+            document.getElementById("email-success").style.display = "none";
+            emailAvailable = false;
+            updateSubmitState();
+        }
+    })
+);
+
+/* PASSWORD MATCH CHECK */
+function checkPasswords() {
+    const pass1 = p1.value;
+    const pass2 = p2.value;
+    const msg = document.getElementById("password-msg");
+    const ok = document.getElementById("password-success");
+
+    if (!pass1 || !pass2) {
+        msg.style.display = "none";
+        ok.style.display = "none";
+        passwordsMatch = false;
+    } else if (pass1 !== pass2) {
+        msg.style.display = "block";
+        msg.textContent = "Passwords do not match.";
+        ok.style.display = "none";
+        passwordsMatch = false;
+    } else if (pass1.length < 8) {
+        msg.style.display = "block";
+        msg.textContent = "Password must be at least 8 characters.";
+        ok.style.display = "none";
+        passwordsMatch = false;
+    } else {
+        msg.style.display = "none";
+        ok.style.display = "block";
+        passwordsMatch = true;
     }
 
-    return true;  // Allow form submission if all checks pass
-  }
+    updateSubmitState();
+}
 
-  // Function to get the live location and update the address field
-  function getLiveLocation() {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(function(position) {
-        const lat = position.coords.latitude;
-        const lon = position.coords.longitude;
+p1.addEventListener("input", checkPasswords);
+p2.addEventListener("input", checkPasswords);
 
-        // Call the reverse geocoding API with the fetched coordinates
-        const apiKey = '942f6f5d3dc94bc6a067044dcbebe1dc';  // Replace with your actual Geoapify API key
-        const geocodeUrl = `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lon}&apiKey=${apiKey}`;
+/* SHOW PASSWORD */
+document.getElementById("showPass").addEventListener("change", function () {
+    const type = this.checked ? "text" : "password";
+    p1.type = type;
+    p2.type = type;
+});
+document.getElementById("locBtn").addEventListener("click", () => {
+    const status = document.getElementById("loc-status");
 
-        fetch(geocodeUrl)
-          .then(response => response.json())
-          .then(data => {
-            if (data.features && data.features.length > 0) {
-              const properties = data.features[0].properties;
+    if (!navigator.geolocation) {
+        status.textContent = "Geolocation not supported.";
+        status.style.color = "red";
+        return;
+    }
 
-              // Get individual address components
-              const street = properties.street || '';
-              const city = properties.city || '';
-              const state = properties.state || '';
-              const country = properties.country || '';
-              const postcode = properties.postcode || '';
-              const suburb = properties.suburb || '';
-              const municipality = properties.municipality || '';
-              const ward = properties.ward || '';  // This might be included in some places
+    status.textContent = "Fetching location…";
 
-              // Build the full address by combining components
-              const fullAddress = [street, suburb, city, municipality, state, postcode, country, ward].filter(Boolean).join(', ');
+    navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
 
-              // Fill the address field with the full address
-              document.getElementById('addressField').value = fullAddress;
+            // 🔥 Call Django backend
+            const res = await fetch(`/api/reverse-geocode/?lat=${lat}&lon=${lon}`);
+            const data = await res.json();
 
+            console.log("API RESPONSE:", data); // For debugging
+
+            if (data.full_address) {
+                document.getElementById("addressField").value = data.full_address;
+                status.textContent = "Address updated.";
+                status.style.color = "green";
+                updateSubmitState();
             } else {
-              document.getElementById('addressField').value = 'Address not found.';
+                status.textContent = "Failed to fetch address.";
+                status.style.color = "red";
             }
-          })
-          .catch(error => {
-            console.error('Error fetching address:', error);
-            document.getElementById('addressField').value = 'Unable to retrieve address.';
-          });
-      }, function(error) {
-        console.error('Error getting location:', error);
-        document.getElementById('addressField').value = 'Geolocation not available or permission denied.';
-      }, {
-        enableHighAccuracy: true,  // Request high accuracy
-        timeout: 5000,             // Timeout after 5 seconds
-        maximumAge: 0              // Do not use cached location
-      });
-    } else {
-      document.getElementById('addressField').value = 'Geolocation is not supported by this browser.';
-    }
-  }
+        },
+        () => {
+            status.textContent = "Permission denied.";
+            status.style.color = "red";
+        }
+    );
+});
+
+/* DEBUG LOG */
+setInterval(() => {
+    console.log(
+        "STATE =>",
+        "phoneAvailable:", phoneAvailable,
+        "emailAvailable:", emailAvailable,
+        "passwordsMatch:", passwordsMatch
+    );
+}, 2000);
+
+console.log("SCRIPT LOADED");
+
 </script>
+
+
 </body>
 </html>

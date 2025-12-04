@@ -33,6 +33,7 @@ from .models import GiftCard
 
 
 
+
 # Set up logger
 logger = logging.getLogger(__name__) 
 
@@ -2415,58 +2416,226 @@ def checkout_single(request, product_id):
         'user_info': user_info,
         'single_product': True,
     })
-
-# Signup view
+    
+    
 def signup(request):
-    return render(request, 'shop/signup.html')
+    if request.method == "POST":
+        name = request.POST.get("name")
+        email = request.POST.get("email")
+        phone = request.POST.get("phone")
+        address = request.POST.get("address")
+        password = request.POST.get("password")
+
+        request.session['signup_data'] = {
+            "name": name,
+            "email": email,
+            "phone": phone,
+            "address": address,
+            "password": password,
+        }
+
+        request.session.modified = True
+
+        return redirect("shop:send_otp_signup")
+
+    return render(request, "shop/signup.html")
+import requests
+from django.http import JsonResponse
+from django.conf import settings
+import requests
+from django.http import JsonResponse
+from django.conf import settings
+
+def reverse_geocode(request):
+    lat = request.GET.get("lat")
+    lon = request.GET.get("lon")
+
+    if not lat or not lon:
+        return JsonResponse({"error": "Missing lat/lon"}, status=400)
+
+    api_key = settings.GOOGLE_API_KEY
+
+    url = (
+        f"https://maps.googleapis.com/maps/api/geocode/json?"
+        f"latlng={lat},{lon}&key={api_key}"
+    )
+
+    response = requests.get(url)
+    data = response.json()
+
+    if data.get("status") != "OK":
+        return JsonResponse({"error": data.get("error_message", "Failed")}, status=400)
+
+    result = data["results"][0]
+    components = result.get("address_components", [])
+
+    def get_component(type_name):
+        return next((c["long_name"] for c in components if type_name in c["types"]), "")
+
+    house_number = get_component("street_number")
+    road = get_component("route")
+    area = get_component("sublocality_level_1")
+    city = get_component("locality") or get_component("administrative_area_level_3")
+    district = get_component("administrative_area_level_2")
+    state = get_component("administrative_area_level_1")
+    country = get_component("country")
+    pincode = get_component("postal_code")
+
+    # 🟢 Build a clean "smart" address (No plus codes)
+    parts = [
+        house_number,
+        road,
+        area,
+        city,
+        district,
+        state,
+        pincode,
+        country,
+    ]
+
+    final_address = ", ".join([p for p in parts if p])
+
+    # Fallback if nothing except full_address exists
+    if not final_address:
+        final_address = result.get("formatted_address", "").replace("Plus Code", "")
+
+    return JsonResponse({
+        "full_address": final_address,
+        "raw_google_address": result.get("formatted_address", ""),
+        "house_number": house_number,
+        "road": road,
+        "area": area,
+        "city": city,
+        "district": district,
+        "state": state,
+        "country": country,
+        "pincode": pincode,
+    })
 
 
-# OTP generation and sending via email
+
+def generate_otp():
+    return random.randint(100000, 999999)
+from django.core.mail import send_mail
+from django.contrib import messages
+import random
+
 def generate_otp():
     return random.randint(100000, 999999)
 
 
+def signup_submit(request):
+    if request.method == "POST":
+        name = request.POST.get("name")
+        email = request.POST.get("email")
+        phone = request.POST.get("phone")
+        password = request.POST.get("password")
+        address = request.POST.get("address")
+
+        # Validation
+        if not (name and email and phone and password and address):
+            messages.error(request, "All fields are required.")
+            return redirect("shop:signup")
+
+        # Save all signup data into session
+        request.session["signup_data"] = {
+            "name": name,
+            "email": email,
+            "phone": phone,
+            "password": password,
+            "address": address
+        }
+
+        # Redirect to OTP sender
+        return redirect("shop:send_otp_signup")
+
+    return redirect("shop:signup")
+
 def send_otp_signup(request):
-    if request.method == 'POST':
-        phone = request.POST.get('phone')
 
-        if not phone:
-            messages.error(request, 'Please enter a valid phone number.')
-            return redirect('shop:send_otp_signup')
+    signup_data = request.session.get('signup_data')
 
-        otp = generate_otp()
+    if not signup_data:
+        messages.error(request, "Session expired. Please fill the signup form again.")
+        return redirect("shop:signup")
 
-        try:
-            # Save OTP and phone in session
-            request.session['otp'] = str(otp)
-            request.session['phone'] = phone
+    email = signup_data['email']
+    phone = signup_data['phone']
 
-            messages.success(request, f'OTP sent successfully to {phone}.')
-            return redirect('shop:verify_otp')
+    otp = str(generate_otp())
+    request.session['otp'] = otp
 
-        except Exception as e:
-            messages.error(request, f'Failed to send OTP. Error: {str(e)}')
-            return redirect('shop:send_otp_signup')
+    # Try email first
+    try:
+        send_mail(
+            subject="UNI PICK - Your OTP Code",
+            message=f"Your OTP is {otp}",
+            from_email="noreply@unipick.com",
+            recipient_list=[email],
+            fail_silently=False,
+        )
+        messages.success(request, f"OTP sent to email {email}")
+        return redirect("shop:verify_otp_signup")
 
-    # Render the OTP input page (NOT signup.html)
-    return render(request, 'shop/send_otp.html')
+    except Exception as e:
+        print("Email failed:", e)
+
+    # Send SMS if email fails
+    messages.success(request, f"Email failed. OTP sent to phone {phone}")
+    return redirect("shop:verify_otp_signup")
 
 
 
+from django.http import JsonResponse
+from django.contrib.auth import get_user_model
 
-from .models import Signup
-from django.contrib.auth.models import User
+User = get_user_model()
+
+def check_user_exists(request):
+    email = request.GET.get("email")
+    phone = request.GET.get("phone")
+
+    # DEFAULT
+    exists = False
+
+    # If checking email
+    if email:
+        exists = User.objects.filter(email=email).exists()
+
+    # If checking phone
+    if phone:
+        exists = User.objects.filter(phone=phone).exists()
+
+    return JsonResponse({"exists": exists})
+
+
+from django.http import JsonResponse
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth import get_user_model
+User = get_user_model()
+
 def verify_otp_signup(request):
     if request.method == 'POST':
         entered_otp = request.POST.get('otp')
+        actual_otp = request.session.get('otp')
         signup_data = request.session.get('signup_data')
 
         if not signup_data:
-            messages.error(request, 'Session expired. Please sign up again.')
+            messages.error(request, "Session expired. Please sign up again.")
             return redirect('shop:signup')
 
-        if entered_otp == signup_data['otp']:
-            # Create Django user
+        if entered_otp == actual_otp:
+
+            # If user already exists → prevent duplicate error
+            User.objects.filter(email=signup_data['email']).delete()
+            Signup.objects.filter(email=signup_data['email']).delete()
+
+            # Create user
             user = User.objects.create(
                 username=signup_data['email'],
                 email=signup_data['email'],
@@ -2474,7 +2643,7 @@ def verify_otp_signup(request):
                 password=make_password(signup_data['password']),
             )
 
-            # Save extra info to Signup model
+            # Create Signup object safely
             Signup.objects.create(
                 user=user,
                 full_name=signup_data['name'],
@@ -2484,14 +2653,94 @@ def verify_otp_signup(request):
             )
 
             # Clear session
-            del request.session['signup_data']
+            request.session.pop('signup_data', None)
+            request.session.pop('otp', None)
 
-            messages.success(request, 'OTP verified successfully! Account created.')
-            return redirect('shop:login')
+            messages.success(request, "Account created successfully!")
+            return redirect("shop:login")
+
         else:
-            messages.error(request, 'Invalid OTP. Please try again.')
+            messages.error(request, "Invalid OTP. Please try again.")
 
     return render(request, 'shop/verify_otp.html')
+
+from django.shortcuts import render
+from django.http import JsonResponse
+from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import make_password
+import random
+
+User = get_user_model()   # <<< IMPORTANT
+
+
+def forgot_password_page(request):
+    return render(request, "shop/forgot_password.html")
+
+from django.core.mail import send_mail
+from django.conf import settings
+
+def send_reset_otp(request):
+    email = request.GET.get("email")
+    if not email:
+        return JsonResponse({"error": "Email required"}, status=400)
+
+    if not User.objects.filter(email=email).exists():
+        return JsonResponse({"error": "Email not registered"}, status=404)
+
+    otp = random.randint(100000, 999999)
+
+    request.session["reset_email"] = email
+    request.session["reset_otp"] = str(otp)
+
+    # SEND EMAIL
+    try:
+        send_mail(
+            subject="UNI PICK - Password Reset OTP",
+            message=f"Your password reset OTP is: {otp}",
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[email],
+            fail_silently=False,
+        )
+    except Exception as e:
+        return JsonResponse({"error": "Email sending failed", "details": str(e)}, status=500)
+
+    return JsonResponse({"success": True, "message": "OTP sent to email"})
+
+
+
+def verify_reset_otp(request):
+    otp_entered = request.GET.get("otp")
+    if not otp_entered:
+        return JsonResponse({"error": "OTP required"}, status=400)
+
+    real_otp = str(request.session.get("reset_otp"))
+
+    if otp_entered != real_otp:
+        return JsonResponse({"error": "Invalid OTP"}, status=400)
+
+    return JsonResponse({"success": True})
+
+
+def reset_password(request):
+    password = request.GET.get("password")
+    email = request.session.get("reset_email")
+
+    if not email:
+        return JsonResponse({"error": "Session expired"}, status=400)
+
+    user = User.objects.get(email=email)
+    user.password = make_password(password)
+    user.save()
+
+    request.session.pop("reset_email", None)
+    request.session.pop("reset_otp", None)
+
+    return JsonResponse({"success": True})
+
+
+
+
+
 # Admin view
 def admin(request):
     

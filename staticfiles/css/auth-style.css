@@ -1,320 +1,260 @@
-/* Reset and Global Styles */
+/* =====================================================
+   GLOBAL RESET + BASE STYLE
+===================================================== */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Poppins', sans-serif;
 }
 
 body {
-  background: linear-gradient(135deg, #ffe0ec, #ffd8b5);
+  font-family: "Poppins", sans-serif;
+  background: linear-gradient(135deg, #ffdde1, #f7e8ff);
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px; /* Prevent edge clipping on small screens */
-  overflow-x: hidden; /* Prevent horizontal scrolling */
+  padding: 25px;
 }
 
-/* Split Container */
-.split-container {
+/* Smooth fade-in */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* =====================================================
+   PREMIUM MAIN LAYOUT
+===================================================== */
+.lux-container {
+  width: 95%;
+  max-width: 1200px;
+  min-height: 80vh;
   display: flex;
-  flex-direction: row;
-  width: 90%;                /* use % so it scales with screen */
-  max-width: 1200px;         /* bigger max for laptop/desktop */
-  min-height: 80vh;          /* take 80% of screen height */
-  height: auto;              /* allow auto growth */
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
-  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.90);
+  border-radius: 24px;
   overflow: hidden;
-  background-color: #fff;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+  animation: fadeIn 0.9s ease;
 }
 
-/* Left Panel */
-.left-panel {
+/* =====================================================
+   LEFT SIDE — IMAGE & TEXT
+===================================================== */
+.lux-left {
   flex: 1;
-  background: url('assets/shop-illustration.svg') center center no-repeat;
-  background-size: cover;
+  background: url('/static/images/loginpage.png') center/cover no-repeat;
   position: relative;
   display: flex;
-  align-items: center;
   justify-content: center;
-  height: 100%;
+  align-items: center;
 }
 
-.left-panel::before {
+/* white glass overlay */
+.lux-left::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(3px);
+  background: rgba(255, 255, 255, 0.55);
 }
 
-.left-panel .overlay-text {
+.left-content {
   position: relative;
-  z-index: 2;
   text-align: center;
-  padding: 2rem;
-  color: #333;
+  padding: 30px;
 }
 
-.overlay-text h1 {
-  font-size: 2rem;
-  color: #c94f7c;
-  margin-bottom: 0.5rem;
+.brand-heading {
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: #d4567c;
+  margin-bottom: 10px;
 }
 
-.overlay-text p {
+.brand-heading span {
+  color: #b93f70;
+}
+
+.tagline {
   font-size: 1rem;
-  color: #555;
-}
-
-/* Right Panel */
-.right-panel {
-  flex: 1;
-  backdrop-filter: blur(12px);
-  background: rgba(255, 255, 255, 0.75);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 2rem;
-  height: 100%;
-}
-
-.right-panel h2 {
-  font-size: 1.8rem;
-  color: #333;
-  margin-bottom: 1rem;
-  text-align: center;
-}
-
-.right-panel .logo {
-  width: 150px;
-  height: auto;
-  margin-bottom: 1rem;
-}
-
-/* Form Styling */
-form {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 300px;
-}
-
-/* Phone Input Styling */
-.phone-input-container {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.country-code {
-  background: #f1f1f1;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 5px 0 0 5px;
-  font-size: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.country-flag {
-  width: 20px;
-  height: 14px;
-  margin-right: 5px;
-}
-
-.phone-input {
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 0 5px 5px 0;
-  font-size: 16px;
-  width: 100%;
-  box-sizing: border-box;
-  background-color: #fefefe;
-}
-
-/* Input Fields */
-input[type="text"],
-input[type="password"],
-input[type="email"],
-textarea {
-  padding: 12px;
+  color: #5b5b5b;
   margin-bottom: 15px;
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  font-size: 1rem;
-  background-color: #fefefe;
-  transition: all 0.3s ease;
 }
 
-/* Uniform Placeholder Styling */
-input::placeholder,
-textarea::placeholder {
-  color: #aaa;
-  font-style: italic;
-  font-size: 1rem;
-  transition: color 0.3s ease, font-size 0.3s ease;
+.center-illustration {
+  width: 75%;
+  max-width: 330px;
+  margin: 15px auto;
+  display: block;
 }
 
-/* Placeholder Focus Effect */
-input:focus::placeholder,
-textarea:focus::placeholder {
-  color: #007bff;
-  font-size: 1rem;
+.subtag {
+  font-size: 0.95rem;
+  color: #555;
+  margin-top: 10px;
 }
 
-/* Focus Input Fields */
-input:focus,
-textarea:focus {
-  border-color: #007bff;
+/* =====================================================
+   RIGHT SIDE — LOGIN CARD
+===================================================== */
+.lux-right {
+  flex: 1;
+  padding: 3.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Premium glass card */
+.glass-card {
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 22px;
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.12),
+    inset 0 0 20px rgba(255,255,255,0.4);
+  backdrop-filter: blur(10px);
+}
+
+.uni-logo {
+  width: 150px;
+  margin-bottom: 15px;
+  animation: pop 0.8s ease;
+}
+
+@keyframes pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.login-title {
+  font-size: 2rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+/* =====================================================
+   INPUT FIELDS
+===================================================== */
+.input-group {
+  width: 100%;
+  max-width: 340px;
+  margin-bottom: 18px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  background: #f4f4f4;
+  font-size: 1rem;
+  transition: 0.3s ease;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.08);
+}
+
+input:focus {
+  background: white;
+  box-shadow: 0 0 10px rgba(255, 91, 123, 0.25);
   outline: none;
 }
 
-/* Label Styling */
-label {
-  font-size: 0.9rem;
-  color: #666;
-  margin-bottom: 20px;
-}
-
-/* Show Password Toggle */
-input[type="checkbox"] {
-  margin-right: 8px;
-}
-
-/* Button Styling */
-button {
-  padding: 12px;
-  background: linear-gradient(to right, #ff4d6d, #ff9966);
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-button:hover {
-  background: linear-gradient(to right, #ff5e7e, #ffb88c);
-}
-
-/* Links Section */
-.links {
-  margin-top: 20px;
-  text-align: center;
-  font-size: 0.9rem;
-}
-
-.split-links {
+/* small text */
+.showpass {
+  font-size: 0.85rem;
+  color: #555;
   display: flex;
-  justify-content: space-between;
-  margin-top: 20px;
+  align-items: center;
   width: 100%;
-  max-width: 300px;
+  max-width: 340px;
+  margin-bottom: 10px;
 }
 
-.left-link,
-.right-link {
-  font-size: 0.9rem;
+/* =====================================================
+   BUTTON — PREMIUM
+===================================================== */
+.login-btn {
+  width: 100%;
+  max-width: 340px;
+  padding: 13px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(45deg, #ff4d6d, #ff8f6b);
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s ease;
+  margin-top: 8px;
+  box-shadow: 0 8px 18px rgba(255, 105, 130, 0.35);
+}
+
+.login-btn:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(45deg, #ff5f7e, #ffa07a);
+}
+
+/* =====================================================
+   LINKS SECTION
+===================================================== */
+.links {
+  margin-top: 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+.links a {
   text-decoration: none;
   color: #c94f7c;
+  font-weight: 500;
+  transition: 0.25s;
 }
 
-.left-link:hover,
-.right-link:hover {
-  color: #ff5e7e;
+.links a:hover {
+  color: #ff4d6d;
+  transform: scale(1.05);
 }
 
-/* ✅ Desktop Enhancements */
-@media (min-width: 1024px) {
-  .overlay-text h1 {
-    font-size: 2.5rem;
-  }
-
-  .overlay-text p {
-    font-size: 1.2rem;
-  }
-
-  .right-panel h2 {
-    font-size: 2rem;
-  }
-
-  form {
-    max-width: 400px;
-  }
+/* Special links */
+.rider {
+  color: #4A57E6 !important;
 }
 
-/* ✅ Mobile Responsive Adjustments */
+.admin {
+  color: #b93f70 !important;
+}
+
+/* =====================================================
+   RESPONSIVE — MOBILE VIEW
+===================================================== */
 @media (max-width: 768px) {
-  .split-container {
+
+  .lux-container {
     flex-direction: column;
-    height: auto;
-    width: 100%;
-    max-width: none;
+    border-radius: 18px;
   }
 
-  .left-panel,
-  .right-panel {
-    flex: none;
-    width: 100%;
-    padding: 1.5rem;
+  .lux-left {
+    height: 260px;
   }
 
-  .left-panel {
-    border-bottom: 1px solid #eee;
-    min-height: 250px;
+  .brand-heading {
+    font-size: 1.9rem;
   }
 
-  .overlay-text h1 {
-    font-size: 1.2rem;
+  .lux-right {
+    padding: 2rem 1.2rem;
   }
 
-  .overlay-text p {
-    font-size: 0.8rem;
+  .uni-logo {
+    width: 130px;
   }
 
-  .right-panel h2 {
-    font-size: 1.4rem;
-  }
-
-  form {
-    max-width: 100%;
-    width: 100%;
-  }
-
-  .right-panel .logo {
-    width: 120px;
-  }
-
-  .split-links {
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .left-panel, .right-panel {
-    overflow: hidden;
-  }
-}
-
-/* Prevent over-zoom on mobile */
-@media (max-width: 768px) {
-  html {
-    font-size: 14px;
-  }
-
-  body {
-    overflow-x: hidden;
-    padding: 0;
-  }
-
-  .split-container {
-    height: 100%;
-    width: 100%;
-    max-width: none;
+  .login-title {
+    font-size: 1.6rem;
   }
 }
